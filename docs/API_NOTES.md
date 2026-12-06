@@ -180,6 +180,24 @@ Plano de ingestão seguro: usar `GET /exams/{year}` como lista canônica de pare
 - Fonte B (enemhubAPI): somente inspiração de formato/taxonomia; nada de texto deles entrará no repositório, em fixtures ou em testes.
 - Fonte C (INEP): gabaritos oficiais para conferência; divergência → `answer_verified = false` e `reports/divergencias.md`, sem correção automática.
 
+## Fonte C — gabaritos oficiais do INEP (descobertos na Fase 2)
+
+Página oficial descoberta por um link real na área do ENEM: `https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos`. O conteúdo das abas é carregado por JavaScript; a leitura foi feita no navegador real. URLs de gabaritos (lidas na página, **não inventadas**):
+
+```
+https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD{1,2,3,4,9,10}.pdf
+https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D2_CD{5,6,7,8,11,12}.pdf
+https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD{1,2,3,4,9,10}.pdf
+https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D2_CD{5,6,7,8,11,12}.pdf
+```
+
+Particularidades verificadas nos PDFs reais:
+- Gabaritos do **1º dia cobrem as questões 1–90**; os do **2º dia cobrem 91–180** (conferido em `2023_GB_impresso_D2_CD5.pdf`).
+- PDFs trazem **inglês e espanhol em colunas separadas** nas questões 1–5 (2023 CD1: q1 inglês B / espanhol A — confere com a Fonte A).
+- `2023_GB_impresso_D2_CD5.pdf` marca a questão **177 como "Anulado"**; a Fonte A traz `correctAlternative = A` para ela. Não vou alterar esse gabarito: registro divergência e marco `status = 'anulada'`.
+- O extrator `pdfjs-dist` devolve números como `12 1` (para 121); o parser reagrupa esses casos.
+- `curl.exe` e `fetch` do Node falham com `ECONNRESET` em `download.inep.gov.br`; `Invoke-WebRequest` do PowerShell funciona. O download é feito via PowerShell, um PDF por vez, e o arquivo é apagado imediatamente após a extração.
+
 ## Plano final proposto (Fases 1–5)
 
 1. **Fase 1**: repo + pnpm/TS strict + ESLint/Prettier + Drizzle/better-sqlite3 + migrations + scripts (`typecheck`, `lint`, `test`, `db:migrate`, `clean:cache`, `du`). Schema conforme prompt, com `questions` usando chave única `(exam_id, index, language_canonical)` porque índice se repete entre idiomas; `language NULL` será normalizado para `''` na coluna de chave/índice (decisão a confirmar com a realidade dos dados na Fase 1).

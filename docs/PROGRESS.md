@@ -1,10 +1,10 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-06 (Fase 1 concluída)
+Atualizado em: 2026-12-06 (Fase 2 em execução)
 
 ## (a) Fase atual
 
-**Fase 1 — Estrutura: CONCLUÍDA em 2026-12-06.** Aguardando o "aprovado" do usuário para iniciar a Fase 2.
+**Fase 2 — Ingestão (2023 + 2022, em execução em 2026-12-06).** A Fase 1 foi concluída e aprovada; o usuário autorizou continuar sem responder às 3 perguntas, então adotei os padrões já recomendados: 2022 no lugar de 2024, pular a checagem extra de PRAGMA e manter o e-mail placeholder nos commits.
 
 Fase 0: concluída e aprovada. Fase 1: repo criado em `E:\API-VESTIBULAR` (unidade E, conforme pedido do usuário), com `node_modules`, `data` e `reports` também no disco E. Os dois documentos da Fase 0 foram copiados de `D:\API\docs` para `E:\API-VESTIBULAR\docs`. A sessão do OpenCode foi movida para `E:\API-VESTIBULAR`.
 
@@ -44,6 +44,11 @@ Ordem de trabalho acordada pelo usuário:
 - **FTS5 verificado:** `better-sqlite3@13.2.0` declara `engines.node >=22`; `pragma compile_options` contém `ENABLE_FTS5`; SQLite 3.54.1.
 - **`language_key`:** coluna extra (não prevista literalmente no contrato) para fazer cumprir a unicidade `(exam_id, number, language)` quando a fonte dá `language = null` — SQLite UNIQUE ignora NULL. `language` continua nullable para a API.
 - **Identidade local do git:** como não havia configuração global, usei `Thg1337 <Thg1337@users.noreply.github.com>` (baseado no usuário do GitHub informado). Se o usuário preferir outro e-mail, basta `git config user.email ...` e emendar os commits.
+- **Fase 2 — anos:** 2023 e 2022 (2024 não existe na Fonte A: 404 real). Decisão padrão adotada por não ter havido resposta às perguntas.
+- **Fase 2 — dependências verificadas:** `pdfjs-dist@6.5.438` (engines `>=22.13 || >=24`), `marked@18.4.0`, `sanitize-html@2.18.2`, `@types/sanitize-html@2.16.2`. Exports reais conferidos: `getDocument` em `pdfjs-dist/legacy/build/pdf.mjs`, `marked.parse`, `sanitize-html` default. `isEvalSupported` **não existe** nos tipos do pdfjs 6.5.438 (removido após erro real do typecheck).
+- **Fase 2 — INEP:** página oficial "Provas e Gabaritos" descoberta por link real; PDFs D1 (1–90) e D2 (91–180). O gabarito oficial nunca é alterado; questão 177/2023 está "Anulado" no PDF e A na Fonte A → `status='anulada'`, `answer_verified=0` e linha em `reports/divergencias.md`.
+- **Fase 2 — download de PDF:** `curl.exe` e `fetch` do Node falham com `ECONNRESET`; `Invoke-WebRequest` funciona. PDF baixado um por vez em `data/tmp` e apagado imediatamente.
+- **Fase 2 — validação:** itens inválidos não entram no banco, mas são listados em `reports/invalidas.md` (não descartados em silêncio).
 
 ## (c) Comandos úteis
 
@@ -87,12 +92,13 @@ Comandos úteis no repo `E:\API-VESTIBULAR` (use `pnpm.cmd` no PowerShell):
 1. **RESOLVIDO (Fase 0):** divergência de versão do Node — o usuário escolheu usar o v24.22.3 instalado e documentar o desvio da spec "Node 20".
 2. **RESOLVIDO (Fase 0):** PATH/shims — `corepack enable` + PATH do usuário autorizados e executados; confirmado `du (GNU coreutils) 8.32` em `D:\Program Files\Git\usr\bin\du.exe`.
 3. **Python real** (para o adendo de PDFs) está em `D:\Python314\versions\cpython-3.14.10-windows-x86_64-none`, fora do PATH; só será necessário depois da Fase 4 do ENEM.
-4. **Gabaritos INEP:** definir na Fase 2 como obter/comparar (download automático dos PDFs oficiais, arquivos fornecidos pelo usuário ou adiar).
+4. **RESOLVIDO (Fase 2):** gabaritos INEP obtidos da página oficial "Provas e Gabaritos"; PDFs processados um por vez e apagados.
 5. **Termos de reuso de imagens da enem.dev:** Fase 0 não encontrou termos específicos → registrar "ponto a confirmar" no README e manter `--dry-run` por padrão; se o usuário tiver fonte oficial, fornecer.
-6. **Ano substituto de 2024:** a fonte só tem até 2023 (404 para 2024), mas o critério de aceite da Fase 2 pede "2023 e 2024". Perguntar ao usuário qual ano usar no lugar de 2024 (sugestão: 2022) **antes** da Fase 2.
+6. **RESOLVIDO (Fase 2):** ano substituto de 2024 = 2022 (padrão recomendado adotado na ausência de resposta).
 7. **Questões anuladas:** não apareceram nas 181 questões de 2023 analisadas; verificar 2009–2022 na Fase 2 antes de implementar `status='anulada'`.
 8. **Qualidade dos dados da fonte:** questões 34 e 174 ausentes em 2023; `context` com `broken-image.svg` e trechos em cirílico (`ТЕХТО II`) em questões reais. Não reescrever: registrar em relatórios.
 9. **RESOLVIDO (Fase 1):** tipos/exports reais confirmados para drizzle-kit (`defineConfig`), `drizzle-orm/sqlite-core` (`sqliteTable`, `integer`, `text`, `uniqueIndex`, `index`, `check`), `drizzle-orm` (`sql`), `drizzle-orm/better-sqlite3/migrator` (`migrate`), better-sqlite3 (SQLite 3.54.1, FTS5 habilitado), tsx e Vitest. Pendente para fases seguintes: Hono, Zod, sharp e @aws-sdk/client-s3.
 10. **Verificação de PRAGMA via one-liner não concluída:** três tentativas falharam por quoting do PowerShell (erros completos no relatório da Fase 1). Conforme regra 4, parei; a funcionalidade não é bloqueante porque `db:migrate` aplica os PRAGMAs e os testes cobrem o schema. **Peço ajuda/autorização para uma quarta tentativa** (arquivo `.mjs` dentro do repo, onde a resolução de `better-sqlite3` funciona), se desejar essa verificação extra.
 11. **Push ao GitHub:** repo local inicializado com 3 commits; `git ls-remote https://github.com/Thg1337/API-VESTIBULAR HEAD` funcionou e não retornou refs (repo vazio). Push ainda não executado — credenciais não confirmadas.
-12. **Ano substituto de 2024:** continua em aberto para a Fase 2 (sugestão: 2022).
+12. **Ingestão em segundo plano:** comandos `pnpm.cmd ingest` rodando; ao concluir, conferir `reports/ingestao.md`, `reports/invalidas.md`, `reports/divergencias.md`, contagens e idempotência (segunda execução).
+13. **Aba do navegador do INEP:** tentativa de fechar retornou `browser.tab_unavailable` porque a sessão já não tinha abas abertas — sem ação pendente.
