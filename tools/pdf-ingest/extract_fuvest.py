@@ -8,11 +8,14 @@ from pathlib import Path
 
 import pdfplumber
 
-MARKER_RE = re.compile(r"\{(\d{1,3})\}|(\d{1,3})\s*\{\s*\}")
+MARKER_RE = re.compile(
+    r"\{(\d{1,3})\}|(\d{1,3})\s*\{\s*\}|^(\d{1,2})$",
+    re.MULTILINE | re.IGNORECASE,
+)
 
 
 def marker_number(match: re.Match[str]) -> int:
-    return int(match.group(1) or match.group(2))
+    return int(match.group(1) or match.group(2) or match.group(3))
 ALT_RE = re.compile(r"\(([A-E])\)\s*")
 ANULADA_RE = re.compile(r"^\*|anulad", re.I)
 

@@ -149,7 +149,7 @@ const samples = payload.questions
   );
 
 const report = [
-  `# Fuvest ${year} — 1ª fase, prova V1 (importação local)`,
+  `# Fuvest ${year} — 1ª fase, prova selecionada (importação local)`,
   '',
   `PDF: ${payload.sourceDocument.url}`,
   `SHA-256: ${payload.sourceDocument.sha256}`,
@@ -163,7 +163,7 @@ const report = [
   `| inseridas nesta execução | ${inserted} |`,
   `| já existiam | ${skipped} |`,
   `| total Fuvest no banco | ${totalNoBanco} |`,
-  `| com gabarito V1 | ${payload.questions.filter((q) => q.answer).length} |`,
+  `| com gabarito oficial | ${payload.questions.filter((q) => q.answer).length} |`,
   `| anuladas oficialmente | ${payload.questions.filter((q) => q.anuladaOficial).length} |`,
   `| área definida no PDF | não encontrada — todas com area = indefinida e review_status = revisar |`,
   '',
