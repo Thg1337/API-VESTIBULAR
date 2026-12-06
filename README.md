@@ -1,0 +1,81 @@
+# API ENEM aberta
+
+API REST **pública, somente leitura e sem chave**, com questões do ENEM: enunciado, alternativas, gabarito, área, ano e imagens. Os dados são reproduzíveis por scripts abertos.
+
+> [Leia em English](README.en.md) · [Fontes e licenças](DATA_SOURCES.md) · [Notas da API](docs/API_NOTES.md) · [Memória de trabalho](docs/PROGRESS.md)
+
+## O que existe hoje
+
+- Banco SQLite (`data/enem.db`) com FTS5, WAL e `foreign_keys = ON`.
+- Ingestão retomável da enem.dev com cache `.json.gz` por prova, rate limit, retry e verificação contra gabaritos oficiais do INEP.
+- API Hono com OpenAPI **3.1**, `/docs`, Zod, paginação, erros padronizados, CORS, ETag/Cache-Control e rate limit por IP.
+- Export estático em `dist-static/` (JSON + `.gz`).
+- Pipeline de imagens em memória (WebP via sharp), com `--dry-run` por padrão.
+
+## Requisitos e desvio documentado
+
+O projeto pede Node 20, mas a máquina de desenvolvimento tem **Node v24.22.3** (decisão do usuário, registrada em `docs/PROGRESS.md`). Use `pnpm@12.26.0`. No PowerShell, chame `pnpm.cmd` (o `pnpm.ps1` é bloqueado pela política de execução).
+
+Tudo foi colocado no disco **E:**, em `E:\API-VESTIBULAR`.
+
+## Começo rápido
+
+```powershell
+pnpm.cmd install
+pnpm.cmd db:migrate
+pnpm.cmd ingest                 # usa cache; anos padrão: 2023,2022
+pnpm.cmd dev                    # http://localhost:3000
+```
+
+Outros comandos:
+
+| Comando | Função |
+|---|---|
+| `pnpm.cmd test` | Vitest (unitários, integração, contrato OpenAPI, idempotência) |
+| `pnpm.cmd typecheck` | TypeScript strict |
+| `pnpm.cmd lint` | ESLint |
+| `pnpm.cmd images` | dry-run: conta imagens e bytes WebP, sem gravar |
+| `pnpm.cmd images:confirm` | converte/envia imagens e reescreve `<img>` no banco |
+| `pnpm.cmd export:static` | gera `dist-static/` com JSON e `.gz` |
+| `pnpm.cmd clean:cache` | apaga `data/cache/*.json.gz` |
+| `pnpm.cmd space` | mede espaço com GNU `du` |
+
+Para ingerir outros anos: `INGEST_YEARS=2021,2020,... pnpm.cmd ingest`. Use `ENEM_DELAY_MS` (padrão `2000`) para controlar o intervalo entre requisições.
+
+## Endpoints (v1)
+
+- `GET /v1/exams`
+- `GET /v1/exams/:year`
+- `GET /v1/exams/:year/questions?area=&subject=&topic=&language=&limit=&offset=`
+- `GET /v1/questions/:id`
+- `GET /v1/questions/random?area=&subject=&year=`
+- `GET /v1/subjects`
+- `GET /v1/search?q=&limit=&offset=`
+- `GET /v1/health`
+- `GET /openapi.json` e `GET /docs`
+
+Paginação: `limit` padrão 20, máximo 100; resposta `{ data, pagination: { total, limit, offset } }`.
+Erros: `{ "error": { "code", "message" } }` com 400/404/429/500.
+
+Exemplo real:
+
+```powershell
+curl.exe http://localhost:3000/v1/health
+# {"status":"ok","exams":2,"questions":365}
+```
+
+## Configuração de imagens
+
+Variáveis em `.env` (veja `.env.example`; **nunca commite valores reais**):
+
+- `STORAGE_DRIVER=local` (padrão) ou `s3`
+- `LOCAL_ASSETS_DIR=data/assets`, `PUBLIC_ASSET_BASE_URL=/assets`
+- Para R2/B2: `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`
+
+## Situação legal
+
+Código MIT. Dados da enem.dev conforme a declaração deles (domínio público, Art. 8º da Lei 9.610); **não copiamos o código GPL-2.0 deles**. A amostra do enemhubAPI serviu apenas de inspiração de formato — nenhum texto dela entrou no repositório. Gabaritos oficiais do INEP são usados só para conferência. **Reuso de imagens: ponto a confirmar** — por isso `--dry-run` é o padrão. Detalhes em `DATA_SOURCES.md`.
+
+## DAO / bancas de vestibular
+
+Este repositório entrega primero o ENEM. O adendo de vestibulares (Fuvest, Unicamp, Unesp…) virá depois, com `publish = false` por padrão e `docs/LICENCAS.md` antes de qualquer download.

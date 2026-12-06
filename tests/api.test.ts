@@ -1,0 +1,170 @@
+import { resolve } from 'node:path';
+import Ajv2020 from 'ajv/dist/2020.js';
+import Database from 'better-sqlite3';
+import { drizzle } from 'drizzle-orm/better-sqlite3';
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { clearRateLimitBuckets, createApp } from '../src/api/app.js';
+
+function fixtureDatabase(): Database.Database {
+  const sqlite = new Database(':memory:');
+  sqlite.pragma('foreign_keys = ON');
+  migrate(drizzle(sqlite), { migrationsFolder: resolve(process.cwd(), 'drizzle') });
+
+  sqlite
+    .prepare("insert into exams (year, day, source, source_url) values (2023, null, 'enem.dev', ?)")
+    .run('https://api.enem.dev/v1/exams/2023');
+
+  const insertQuestion = sqlite.prepare(`
+    insert into questions
+      (external_id, source, exam_id, number, area, subject, topic, language, language_key,
+       statement_html, statement_text, answer, status, has_image, answer_verified)
+    values (?, 'enem.dev', 1, ?, 'linguagens', 'Gramática', 'Sintaxe', null, '', ?, ?, 'A', 'ok', ?, 1)
+  `);
+  const insertAlternative = sqlite.prepare(
+    'insert into alternatives (question_id, letter, text, is_correct) values (?, ?, ?, ?)',
+  );
+
+  for (let number = 1; number <= 2; number += 1) {
+    insertQuestion.run(
+      `2023:${number}:`,
+      number,
+      `<p>Enunciado sintético ${number}</p>`,
+      `Enunciado sintético ${number}`,
+      number === 1 ? 1 : 0,
+    );
+    for (const letter of ['A', 'B', 'C', 'D', 'E']) {
+      insertAlternative.run(number, letter, `Alternativa sintética ${letter}`, letter === 'A' ? 1 : 0);
+    }
+  }
+
+  sqlite
+    .prepare(
+      'insert into assets (question_id, url, hash, alt_text, width, height, bytes) values (?, ?, ?, ?, ?, ?, ?)',
+    )
+    .run(1, '/assets/aa/sintetica.webp', 'abc123', 'alt sintético', 1200, 600, 1234);
+  return sqlite;
+}
+
+const db = fixtureDatabase();
+const app = createApp(db);
+
+beforeEach(() => clearRateLimitBuckets());
+
+type JsonBody = Record<string, unknown>;
+
+async function getJson(path: string): Promise<{ status: number; body: JsonBody; response: Response }> {
+  const response = await app.request(path);
+  const body = (await response.json()) as JsonBody;
+  return { status: response.status, body, response };
+}
+
+function validateWithOpenApi(doc: Record<string, unknown>, path: string, body: unknown): void {
+  const pointer = path.replace(/\//g, '~1');
+  const schema = {
+    ...doc,
+    $ref: `#/paths/${pointer}/get/responses/200/content/application~1json/schema`,
+  };
+  const ajv = new Ajv2020({ strict: false, allErrors: true });
+  const validate = ajv.compile(schema);
+  expect(validate(body), JSON.stringify(validate.errors)).toBe(true);
+}
+
+describe('endpoints v1 (banco SQLite em memória)', () => {
+  it('GET /v1/exams', async () => {
+    const { status, body } = await getJson('/v1/exams');
+    expect(status).toBe(200);
+    expect(body.data).toHaveLength(1);
+    expect(body.pagination).toEqual({ total: 1, limit: 20, offset: 0 });
+  });
+
+  it('GET /v1/exams/:year', async () => {
+    const { status, body } = await getJson('/v1/exams/2023');
+    expect(status).toBe(200);
+    expect(body.year).toBe(2023);
+  });
+
+  it('GET /v1/exams/:year/questions com filtros e paginação', async () => {
+    const { status, body } = await getJson('/v1/exams/2023/questions?limit=1&offset=1&area=linguagens');
+    expect(status).toBe(200);
+    expect(body.data).toHaveLength(1);
+    expect(body.pagination).toEqual({ total: 2, limit: 1, offset: 1 });
+  });
+
+  it('GET /v1/questions/:id', async () => {
+    const { status, body } = await getJson('/v1/questions/1');
+    expect(status).toBe(200);
+    expect(body.alternatives).toHaveLength(5);
+    expect(body.assets).toHaveLength(1);
+    expect(body.answer).toBe('A');
+  });
+
+  it('GET /v1/questions/random', async () => {
+    const { status, body } = await getJson('/v1/questions/random?area=linguagens&year=2023');
+    expect(status).toBe(200);
+    expect(body.area).toBe('linguagens');
+  });
+
+  it('GET /v1/subjects', async () => {
+    const { status, body } = await getJson('/v1/subjects');
+    expect(status).toBe(200);
+    expect(body).toEqual([{ area: 'linguagens', subject: 'Gramática', topic: 'Sintaxe', total: 2 }]);
+  });
+
+  it('GET /v1/search via FTS5', async () => {
+    const { status, body } = await getJson('/v1/search?q=sintetico');
+    expect(status).toBe(200);
+    expect((body.pagination as { total: number }).total).toBeGreaterThanOrEqual(1);
+  });
+
+  it('GET /v1/health', async () => {
+    const { status, body } = await getJson('/v1/health');
+    expect(status).toBe(200);
+    expect(body).toEqual({ status: 'ok', exams: 1, questions: 2 });
+  });
+
+  it('retorna 404 para recursos inexistentes e 400 para entradas inválidas', async () => {
+    expect((await getJson('/v1/exams/1999')).status).toBe(404);
+    expect((await getJson('/v1/questions/999999')).status).toBe(404);
+    expect((await getJson('/v1/nao-existe')).status).toBe(404);
+    expect((await getJson('/v1/exams?limit=101')).status).toBe(400);
+    expect((await getJson('/v1/exams/2023/questions?area=invalida')).status).toBe(400);
+    expect((await getJson('/v1/search')).status).toBe(400);
+    const notFound = (await getJson('/v1/exams/1999')).body as { error: { code: string } };
+    expect(notFound.error.code).toBe('not_found');
+  });
+
+  it('envia ETag, Cache-Control, CORS e responde 304 com If-None-Match', async () => {
+    const first = await app.request('/v1/exams');
+    const etag = first.headers.get('ETag');
+    expect(etag).toBeTruthy();
+    expect(first.headers.get('Cache-Control')).toContain('max-age=');
+    expect(first.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(first.headers.get('X-RateLimit-Limit')).toBe('60');
+
+    const second = await app.request('/v1/exams', { headers: { 'If-None-Match': etag ?? '' } });
+    expect(second.status).toBe(304);
+  });
+
+  it('gera OpenAPI 3.1 e valida cada resposta contra o schema gerado', async () => {
+    const docResponse = await app.request('/openapi.json');
+    const doc = (await docResponse.json()) as Record<string, unknown>;
+    expect(doc.openapi).toBe('3.1.0');
+
+    const cases: Array<[string, string]> = [
+      ['/v1/exams', '/v1/exams'],
+      ['/v1/exams/2023', '/v1/exams/{year}'],
+      ['/v1/exams/2023/questions', '/v1/exams/{year}/questions'],
+      ['/v1/questions/random', '/v1/questions/random'],
+      ['/v1/questions/1', '/v1/questions/{id}'],
+      ['/v1/subjects', '/v1/subjects'],
+      ['/v1/search?q=sintetico', '/v1/search'],
+      ['/v1/health', '/v1/health'],
+    ];
+    for (const [url, specPath] of cases) {
+      const { status, body } = await getJson(url);
+      expect(status).toBe(200);
+      validateWithOpenApi(doc, specPath, body);
+    }
+  });
+});

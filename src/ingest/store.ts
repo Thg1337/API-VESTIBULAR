@@ -1,10 +1,21 @@
 import type Database from 'better-sqlite3';
-import { extractImageUrls, statementToHtml, statementToText } from './normalize.js';
+import {
+  extractImageUrls,
+  statementMarkdown,
+  statementToHtml,
+  statementToText,
+} from './normalize.js';
 import type { SourceQuestion } from './types.js';
 
 export function ensureExam(db: Database.Database, year: number): number {
+  // UNIQUE(year, day) não impede duplicatas quando day é NULL: verificar antes de inserir.
+  const existing = db.prepare('select id from exams where year = ? and day is null').get(year) as
+    | { id: number }
+    | undefined;
+  if (existing) return existing.id;
+
   db.prepare(
-    "insert or ignore into exams (year, day, source, source_url) values (?, null, 'enem.dev', ?)",
+    "insert into exams (year, day, source, source_url) values (?, null, 'enem.dev', ?)",
   ).run(year, `https://api.enem.dev/v1/exams/${year}`);
   const row = db.prepare('select id from exams where year = ? and day is null').get(year) as
     | { id: number }
@@ -47,8 +58,9 @@ export function storeQuestion(
 ): void {
   const languageKey = question.language ?? '';
   const externalId = questionKey(question);
-  const html = statementToHtml(question.context);
-  const text = statementToText(question.context);
+  const markdown = statementMarkdown(question);
+  const html = statementToHtml(markdown);
+  const text = statementToText(markdown);
   const hasImage = extractImageUrls(html).length > 0 || question.files.length > 0 ? 1 : 0;
 
   const insertQuestion = db.prepare(`
@@ -82,7 +94,13 @@ export function storeQuestion(
     const row = findQuestion.get(examId, question.index, languageKey) as { id: number } | undefined;
     if (!row) throw new Error(`Questão não inserida: ${externalId}`);
     for (const alternative of question.alternatives) {
-      insertAlternative.run(row.id, alternative.letter, alternative.text ?? '', alternative.isCorrect ? 1 : 0);
+      // Preserva a URL real do arquivo como texto simples quando a alternativa é uma imagem.
+      insertAlternative.run(
+        row.id,
+        alternative.letter,
+        alternative.text ?? alternative.file ?? '',
+        alternative.isCorrect ? 1 : 0,
+      );
     }
     markCheckpoint(db, `question:${externalId}`);
   })();

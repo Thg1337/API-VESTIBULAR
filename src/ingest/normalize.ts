@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
+import type { SourceQuestion } from './types.js';
 
 const ALLOWED_TAGS = [
   'p', 'br', 'b', 'strong', 'i', 'em', 'u', 'sub', 'sup', 'img',
@@ -21,6 +22,17 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   disallowedTagsMode: 'discard',
   nonTextTags: ['script', 'style', 'textarea', 'option'],
 };
+
+/**
+ * A Fonte A usa `context` para o texto principal e, em muitas questões, deixa esse campo nulo
+ * e coloca o enunciado em `alternativesIntroduction`. Concatenar os dois campos reais preserva
+ * o conteúdo sem inventar nada.
+ */
+export function statementMarkdown(question: SourceQuestion): string {
+  return [question.context, question.alternativesIntroduction]
+    .filter((part): part is string => Boolean(part && part.trim() !== ''))
+    .join('\n\n');
+}
 
 export function statementToHtml(markdown: string | null): string {
   const raw = marked.parse(markdown ?? '', { async: false, gfm: true }) as string;

@@ -48,6 +48,33 @@ describe('validação de questão (fixtures sintéticas)', () => {
     expect(validateQuestion(syntheticQuestion())).toEqual({ ok: true, reasons: [] });
   });
 
+  it('aceita alternativa-imagem (texto nulo com URL em file) e rejeita alternativa totalmente vazia', () => {
+    const withFile = syntheticQuestion({
+      alternatives: syntheticQuestion().alternatives.map((alternative) => ({
+        ...alternative,
+        text: null,
+        file: 'https://example.test/alternativa.png',
+      })),
+    });
+    expect(validateQuestion(withFile).ok).toBe(true);
+
+    const empty = syntheticQuestion({
+      alternatives: syntheticQuestion().alternatives.map((alternative) => ({
+        ...alternative,
+        text: null,
+      })),
+    });
+    expect(validateQuestion(empty).ok).toBe(false);
+  });
+
+  it('usa alternativesIntroduction quando context está vazio', () => {
+    const onlyIntro = syntheticQuestion({
+      context: null,
+      alternativesIntroduction: 'Enunciado sintético na introdução das alternativas',
+    });
+    expect(validateQuestion(onlyIntro).ok).toBe(true);
+  });
+
   it('rejeita enunciado vazio, alternativa repetida, duas corretas e gabarito divergente', () => {
     const empty = validateQuestion(syntheticQuestion({ context: '   ' }));
     expect(empty.ok).toBe(false);

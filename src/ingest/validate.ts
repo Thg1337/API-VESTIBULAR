@@ -1,3 +1,4 @@
+import { statementMarkdown } from './normalize.js';
 import type { Letter, SourceQuestion } from './types.js';
 
 const LETTERS: readonly Letter[] = ['A', 'B', 'C', 'D', 'E'];
@@ -10,7 +11,7 @@ export interface ValidationResult {
 export function validateQuestion(question: SourceQuestion): ValidationResult {
   const reasons: string[] = [];
 
-  if (!question.context || question.context.trim() === '') {
+  if (statementMarkdown(question).trim() === '') {
     reasons.push('enunciado vazio');
   }
 
@@ -38,8 +39,10 @@ export function validateQuestion(question: SourceQuestion): ValidationResult {
   }
 
   for (const alternative of question.alternatives) {
-    if (!alternative.text || alternative.text.trim() === '') {
-      reasons.push(`alternativa ${alternative.letter} sem texto`);
+    // A Fonte A usa `text = null` + `file` para alternativas que são imagens.
+    const hasText = Boolean(alternative.text && alternative.text.trim() !== '');
+    if (!hasText && !alternative.file) {
+      reasons.push(`alternativa ${alternative.letter} sem texto e sem arquivo`);
     }
   }
 

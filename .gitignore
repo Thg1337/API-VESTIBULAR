@@ -6,6 +6,7 @@ data/cache/*
 !data/cache/.gitkeep
 data/assets/*
 !data/assets/.gitkeep
+data/tmp/
 reports/*
 !reports/.gitkeep
 dist/

@@ -23,15 +23,16 @@ const YEARS = (process.env.INGEST_YEARS ?? '2023,2022')
   .map((value) => Number(value.trim()))
   .filter((value) => Number.isInteger(value));
 
-// URLs lidas na página oficial "Provas e Gabaritos" do INEP (não inventadas).
-const GABARITOS: Record<number, string[]> = {
-  2023: ['D1_CD1', 'D1_CD2', 'D1_CD3', 'D1_CD4', 'D1_CD9', 'D1_CD10',
-    'D2_CD5', 'D2_CD6', 'D2_CD7', 'D2_CD8', 'D2_CD11', 'D2_CD12']
-    .map((id) => `${BASE}/2023_GB_impresso_${id}.pdf`),
-  2022: ['D1_CD1', 'D1_CD2', 'D1_CD3', 'D1_CD4', 'D1_CD9', 'D1_CD10',
-    'D2_CD5', 'D2_CD6', 'D2_CD7', 'D2_CD8', 'D2_CD11', 'D2_CD12']
-    .map((id) => `${BASE}/2022_GB_impresso_${id}.pdf`),
-};
+// Padrão de nomes lido nas abas de 2022 e 2023 da página oficial "Provas e Gabaritos".
+// Para anos anteriores, cada URL candidata é verificada por download real; falhas são ignoradas.
+const CADERNOS = [
+  'D1_CD1', 'D1_CD2', 'D1_CD3', 'D1_CD4', 'D1_CD9', 'D1_CD10',
+  'D2_CD5', 'D2_CD6', 'D2_CD7', 'D2_CD8', 'D2_CD11', 'D2_CD12',
+];
+
+function gabaritoUrls(year: number): string[] {
+  return CADERNOS.map((id) => `${BASE}/${year}_GB_impresso_${id}.pdf`);
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -93,8 +94,7 @@ function mergeOfficial(a: OfficialAnswers, b: OfficialAnswers): OfficialAnswers 
 }
 
 async function loadOfficialAnswers(year: number, questions: SourceQuestion[]): Promise<OfficialAnswers | null> {
-  const urls = GABARITOS[year];
-  if (!urls) return null;
+  const urls = gabaritoUrls(year);
   mkdirSync(TMP_DIR, { recursive: true });
 
   const bestByDay: OfficialAnswers[] = [];
@@ -111,6 +111,8 @@ async function loadOfficialAnswers(year: number, questions: SourceQuestion[]): P
           best = parsed;
           bestScore = currentScore;
         }
+      } catch {
+        // URL inexistente para este ano: seguir para o próximo caderno.
       } finally {
         rmSync(path, { force: true });
       }
@@ -142,7 +144,7 @@ interface YearReport {
 async function ingestYear(
   db: Database.Database,
   year: number,
-  lines: { invalidas: string[]; divergencias: string[] },
+  lines: { invalidas: string[]; divergencias: string[]; alternativasImagem: string[] },
 ): Promise<YearReport> {
   const { bundle, cached } = await loadOrFetchExam(year);
   const official = await loadOfficialAnswers(year, bundle.questions);
@@ -163,9 +165,12 @@ async function ingestYear(
   };
 
   for (const question of bundle.questions) {
-    if (hasCheckpoint(db, `question:${questionKey(question)}`)) {
-      report.skipped += 1;
-      continue;
+    for (const alternative of question.alternatives) {
+      if (!alternative.text && alternative.file) {
+        lines.alternativasImagem.push(
+          `| ${year} | ${question.index} | ${question.language ?? '—'} | ${alternative.letter} | ${alternative.file} |`,
+        );
+      }
     }
 
     const validation = validateQuestion(question);
@@ -195,6 +200,12 @@ async function ingestYear(
     }
     if (verified) report.verified += 1;
 
+    // Relatórios são gerados para todas as questões, mesmo nas reexecuções.
+    if (hasCheckpoint(db, `question:${questionKey(question)}`)) {
+      report.skipped += 1;
+      continue;
+    }
+
     storeQuestion(db, examId, question, verified, anulada ? 'anulada' : 'ok');
     report.inserted += 1;
   }
@@ -212,7 +223,7 @@ async function ingestYear(
 
 function writeReports(
   reports: YearReport[],
-  lines: { invalidas: string[]; divergencias: string[] },
+  lines: { invalidas: string[]; divergencias: string[]; alternativasImagem: string[] },
 ): void {
   mkdirSync(REPORTS_DIR, { recursive: true });
 
@@ -238,6 +249,17 @@ function writeReports(
     '',
   ].join('\n'));
 
+  writeFileSync(resolve(REPORTS_DIR, 'alternativas_imagem.md'), [
+    '# Alternativas compostas por imagem',
+    '',
+    'A Fonte A preenche `text = null` e `file` com uma URL. O texto simples gravado na alternativa é essa URL real (não inventada).',
+    '',
+    '| ano | número | idioma | letra | URL original |',
+    '|---|---|---|---|---|',
+    ...lines.alternativasImagem,
+    '',
+  ].join('\n'));
+
   writeFileSync(resolve(REPORTS_DIR, 'ingestao.md'), [
     '# Relatório de ingestão ENEM',
     '',
@@ -260,7 +282,11 @@ async function main(): Promise<void> {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
 
-  const lines = { invalidas: [] as string[], divergencias: [] as string[] };
+  const lines = {
+    invalidas: [] as string[],
+    divergencias: [] as string[],
+    alternativasImagem: [] as string[],
+  };
   const reports: YearReport[] = [];
   for (const year of YEARS) reports.push(await ingestYear(db, year, lines));
 

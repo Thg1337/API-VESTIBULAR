@@ -1,0 +1,256 @@
+import { createHash } from 'node:crypto';
+import type Database from 'better-sqlite3';
+import { swaggerUI } from '@hono/swagger-ui';
+import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+import type { Context } from 'hono';
+import {
+  ErrorSchema,
+  ExamListSchema,
+  ExamParamsSchema,
+  ExamSchema,
+  HealthSchema,
+  ListQuestionsQuerySchema,
+  PaginationQuerySchema,
+  QuestionListSchema,
+  QuestionParamsSchema,
+  QuestionSchema,
+  RandomQuerySchema,
+  SearchQuerySchema,
+  SubjectSchema,
+} from './schemas.js';
+import {
+  getExam,
+  getQuestion,
+  getRandomQuestion,
+  healthCounts,
+  listExams,
+  listQuestions,
+  listSubjects,
+  searchQuestions,
+} from './repository.js';
+
+const RATE_LIMIT = 60;
+const WINDOW_MS = 60_000;
+const buckets = new Map<string, { count: number; resetAt: number }>();
+
+export function clearRateLimitBuckets(): void {
+  buckets.clear();
+}
+
+type AppContext = Context;
+
+class ApiError extends Error {
+  constructor(
+    readonly status: 400 | 404,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function jsonWithCache(c: AppContext, data: unknown, maxAge = 60) {
+  const etag = `"${createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 16)}"`;
+  c.header('ETag', etag);
+  c.header('Cache-Control', `public, max-age=${maxAge}`);
+  return c.json(data as Parameters<typeof c.json>[0], 200);
+}
+
+function errorResponse(c: AppContext, status: 400 | 404 | 429 | 500, code: string, message: string) {
+  return c.json({ error: { code, message } }, status);
+}
+
+const responses = {
+  400: { description: 'Requisição inválida', content: { 'application/json': { schema: ErrorSchema } } },
+  404: { description: 'Não encontrado', content: { 'application/json': { schema: ErrorSchema } } },
+  429: { description: 'Limite excedido', content: { 'application/json': { schema: ErrorSchema } } },
+  500: { description: 'Erro interno', content: { 'application/json': { schema: ErrorSchema } } },
+} as const;
+
+const ok = (schema: z.ZodTypeAny) => ({
+  200: { description: 'OK', content: { 'application/json': { schema } } },
+});
+
+export function createApp(db: Database.Database) {
+  const app = new OpenAPIHono({
+    defaultHook: (result, c) => {
+      if (!result.success) {
+        return errorResponse(c, 400, 'bad_request', 'Parâmetros de requisição inválidos');
+      }
+      return undefined;
+    },
+  });
+
+  app.use('*', async (c, next) => {
+    c.header('Access-Control-Allow-Origin', '*');
+    c.header('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    c.header('Access-Control-Allow-Headers', 'Content-Type');
+    if (c.req.method === 'OPTIONS') return c.body(null, 204);
+
+    const ip = c.req.header('x-forwarded-for')?.split(',')[0]?.trim()
+      ?? c.req.header('x-real-ip')
+      ?? 'local';
+    const now = Date.now();
+    const bucket = buckets.get(ip);
+    if (!bucket || bucket.resetAt <= now) {
+      buckets.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    } else if (bucket.count >= RATE_LIMIT) {
+      c.header('X-RateLimit-Limit', String(RATE_LIMIT));
+      c.header('X-RateLimit-Remaining', '0');
+      c.header('X-RateLimit-Reset', String(Math.ceil((bucket.resetAt - now) / 1000)));
+      return errorResponse(c, 429, 'rate_limit_exceeded', 'Muitas requisições');
+    } else {
+      bucket.count += 1;
+    }
+
+    const current = buckets.get(ip);
+    c.header('X-RateLimit-Limit', String(RATE_LIMIT));
+    c.header('X-RateLimit-Remaining', String(Math.max(0, RATE_LIMIT - (current?.count ?? 1))));
+    c.header('X-RateLimit-Reset', String(Math.ceil(((current?.resetAt ?? now) - now) / 1000)));
+    await next();
+  });
+
+  // ETag condicional: o handler já gravou o ETag; aqui transformamos 200 em 304 quando aplicável.
+  app.use('*', async (c, next) => {
+    await next();
+    const etag = c.res.headers.get('ETag');
+    if (c.res.status === 200 && etag && c.req.header('If-None-Match') === etag) {
+      c.res = new Response(null, { status: 304, headers: c.res.headers });
+    }
+  });
+
+  app.onError((error, c) => {
+    if (error instanceof ApiError) {
+      return c.json({ error: { code: error.code, message: error.message } }, error.status);
+    }
+    return c.json({ error: { code: 'internal_server_error', message: 'Erro interno do servidor' } }, 500);
+  });
+  app.notFound((c) => errorResponse(c, 404, 'not_found', 'Recurso não encontrado'));
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/exams',
+      request: { query: PaginationQuerySchema },
+      responses: { ...ok(ExamListSchema), ...responses },
+    }),
+    (c) => {
+      const { limit, offset } = c.req.valid('query');
+      return jsonWithCache(c, listExams(db, limit, offset));
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/exams/{year}',
+      request: { params: ExamParamsSchema },
+      responses: { ...ok(ExamSchema), ...responses },
+    }),
+    (c) => {
+      const { year } = c.req.valid('param');
+      const exam = getExam(db, year);
+      if (!exam) throw new ApiError(404, 'not_found', 'Prova não encontrada');
+      return jsonWithCache(c, exam);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/exams/{year}/questions',
+      request: { params: ExamParamsSchema, query: ListQuestionsQuerySchema },
+      responses: { ...ok(QuestionListSchema), ...responses },
+    }),
+    (c) => {
+      const { year } = c.req.valid('param');
+      const query = c.req.valid('query');
+      if (!getExam(db, year)) {
+        throw new ApiError(404, 'not_found', 'Prova não encontrada');
+      }
+      return jsonWithCache(c, listQuestions(db, { ...query, year }, query.limit, query.offset));
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/questions/random',
+      request: { query: RandomQuerySchema },
+      responses: { ...ok(QuestionSchema), ...responses },
+    }),
+    (c) => {
+      const filters = c.req.valid('query');
+      const question = getRandomQuestion(db, filters);
+      if (!question) throw new ApiError(404, 'not_found', 'Nenhuma questão encontrada');
+      return jsonWithCache(c, question, 0);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/questions/{id}',
+      request: { params: QuestionParamsSchema },
+      responses: { ...ok(QuestionSchema), ...responses },
+    }),
+    (c) => {
+      const { id } = c.req.valid('param');
+      const question = getQuestion(db, id);
+      if (!question) throw new ApiError(404, 'not_found', 'Questão não encontrada');
+      return jsonWithCache(c, question);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/subjects',
+      responses: {
+        ...ok(z.array(SubjectSchema)),
+        ...responses,
+      },
+    }),
+    (c) => jsonWithCache(c, listSubjects(db)),
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/search',
+      request: { query: SearchQuerySchema },
+      responses: { ...ok(QuestionListSchema), ...responses },
+    }),
+    (c) => {
+      const { q, limit, offset } = c.req.valid('query');
+      try {
+        return jsonWithCache(c, searchQuestions(db, q, limit, offset));
+      } catch {
+        throw new ApiError(400, 'bad_request', 'Termo de busca inválido');
+      }
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/health',
+      responses: { ...ok(HealthSchema), ...responses },
+    }),
+    (c) => jsonWithCache(c, { status: 'ok' as const, ...healthCounts(db) }, 0),
+  );
+
+  app.get('/docs', swaggerUI({ url: '/openapi.json' }));
+
+  app.doc31('/openapi.json', {
+    openapi: '3.1.0',
+    info: {
+      title: 'API ENEM aberta',
+      version: '1.0.0',
+      description: 'API somente leitura de questões do ENEM. Dados: enem.dev e INEP.',
+    },
+    servers: [{ url: '/', description: 'Servidor local' }],
+  });
+
+  return app;
+}

@@ -1,0 +1,35 @@
+# Fontes de dados
+
+## Fonte A — conteúdo das questões (enem.dev)
+
+- API pública: `https://api.enem.dev/v1`, sem autenticação.
+- Spec real: `GET https://api.enem.dev/v1` (OpenAPI 3.0.3). Documentação: `https://docs.enem.dev`.
+- Anos disponíveis: **2009 a 2023**. `GET /exams/2024` responde 404 (verificado).
+- Código do projeto deles: **GPL-2.0** (`https://github.com/yunger7/enem-api`). **Não copiamos código**: apenas consumimos a API pública.
+- O site afirma que os dados são públicos/domínio público (Art. 8º da Lei 9.610/1998). Detalhes e exemplos reais em `docs/API_NOTES.md`.
+
+### Imagens
+
+As imagens vêm de URLs `https://enem.dev/...` e `https://enem.dev/broken-image.svg`. O `robots.txt` permite acesso (`Allow: /`), mas **não encontrei termos específicos que autorizem explicitamente a redistribuição das imagens**. Tratamos isso como **ponto a confirmar**: o processamento de imagens roda em `--dry-run` por padrão; só use `pnpm images:confirm` depois de confirmar os termos.
+
+## Fonte B — apenas referência de formato (enemhubAPI)
+
+- Amostra: `https://platform.enemhub.com.br/amostra-dataset.jsonl` (200 questões).
+- Uso exclusivo como inspiração de organização de campos (enunciado, alternativas com flag de correta, matéria/assunto) e taxonomia.
+- **Proibido e não feito**: commitar a amostra, servir esses dados, raspar o site, copiar texto de questão ou usar a amostra em testes. Nenhum texto dessa fonte está neste repositório.
+
+## Fonte C — verificação de gabaritos (INEP)
+
+- Página oficial: `https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos`.
+- PDFs oficiais de prova e gabarito por ano/caderno, descobertos nessa página. URLs e particularidades em `docs/API_NOTES.md`.
+- Divergências são **reportadas**, nunca corrigidas: `reports/divergencias.md`. Questões anuladas oficialmente recebem `status = 'anulada'`, mantendo o gabarito original da Fonte A.
+
+## Licenças
+
+- Código deste repositório: **MIT** (`LICENSE`).
+- Código da enem.dev: **GPL-2.0** — não reutilizado.
+- Dados do ENEM: conforme a declaração pública da enem.dev; verifique antes de redistribuir imagens.
+
+## Vestibulares (adendo, não iniciado nesta entrega)
+
+Bancas privadas (Fuvest, Unicamp, Unesp etc.) começam com `publish = false`. Antes de qualquer download, será criado `docs/LICENCAS.md` com os termos oficiais e a conclusão `PERMITIDO | PROIBIDO | INCERTO`.
