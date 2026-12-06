@@ -67,6 +67,12 @@ describe('validação de questão (fixtures sintéticas)', () => {
     expect(validateQuestion(empty).ok).toBe(false);
   });
 
+  it('rejeita área desconhecida da fonte em vez de assumir linguagens', () => {
+    const unknown = validateQuestion(syntheticQuestion({ discipline: 'educacao-fisica' }));
+    expect(unknown.ok).toBe(false);
+    expect(unknown.reasons.some((reason) => reason.includes('área da fonte'))).toBe(true);
+  });
+
   it('usa alternativesIntroduction quando context está vazio', () => {
     const onlyIntro = syntheticQuestion({
       context: null,

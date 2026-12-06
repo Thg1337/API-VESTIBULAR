@@ -42,7 +42,9 @@ export function mapDiscipline(discipline: string | null): string {
     'ciencias-natureza': 'natureza',
     matematica: 'matematica',
   };
-  return (discipline && mapping[discipline]) || 'linguagens';
+  const area = discipline ? mapping[discipline] : undefined;
+  if (!area) throw new Error(`Área da fonte não mapeada: ${String(discipline)}`);
+  return area;
 }
 
 export function questionKey(question: SourceQuestion): string {

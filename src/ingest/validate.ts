@@ -2,6 +2,12 @@ import { statementMarkdown } from './normalize.js';
 import type { Letter, SourceQuestion } from './types.js';
 
 const LETTERS: readonly Letter[] = ['A', 'B', 'C', 'D', 'E'];
+const SOURCE_AREAS: Record<string, string> = {
+  linguagens: 'linguagens',
+  'ciencias-humanas': 'humanas',
+  'ciencias-natureza': 'natureza',
+  matematica: 'matematica',
+};
 
 export interface ValidationResult {
   ok: boolean;
@@ -13,6 +19,9 @@ export function validateQuestion(question: SourceQuestion): ValidationResult {
 
   if (statementMarkdown(question).trim() === '') {
     reasons.push('enunciado vazio');
+  }
+  if (!question.discipline || !SOURCE_AREAS[question.discipline]) {
+    reasons.push(`área da fonte desconhecida: ${String(question.discipline)}`);
   }
 
   const letters = question.alternatives.map((alternative) => alternative.letter);

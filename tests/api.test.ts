@@ -146,6 +146,27 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
     expect(second.status).toBe(304);
   });
 
+  it('devolve language null quando o banco guarda string vazia', async () => {
+    const sqlite = new Database(':memory:');
+    sqlite.pragma('foreign_keys = ON');
+    migrate(drizzle(sqlite), { migrationsFolder: resolve(process.cwd(), 'drizzle') });
+    sqlite
+      .prepare("insert into exams (year, day, source) values (2099, null, 'enem.dev')")
+      .run();
+    sqlite
+      .prepare(
+        `insert into questions
+          (external_id, exam_id, number, area, language, language_key, statement_html, statement_text)
+         values ('2099:1:', 1, 1, 'linguagens', '', '', '<p>teste</p>', 'teste')`,
+      )
+      .run();
+    const localApp = createApp(sqlite);
+    const response = await localApp.request('/v1/questions/1');
+    const body = (await response.json()) as { language: string | null };
+    expect(body.language).toBeNull();
+    sqlite.close();
+  });
+
   it('gera OpenAPI 3.1 e valida cada resposta contra o schema gerado', async () => {
     const docResponse = await app.request('/openapi.json');
     const doc = (await docResponse.json()) as Record<string, unknown>;

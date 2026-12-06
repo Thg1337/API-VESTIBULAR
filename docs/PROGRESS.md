@@ -65,6 +65,7 @@ Ordem de trabalho acordada pelo usuário:
 - **Fase 5 — CI:** versões de actions verificadas nos releases oficiais: checkout v7.0.1, setup-node v7.2.0, pnpm/action-setup v6.1.1. CI ainda não executado no GitHub (configuração local apenas).
 - **Pesquisa de extração (pedido do usuário):** `docs/PESQUISA_EXTRACAO.md` compara pdfjs-dist 6.5.438 (manter), pdf-parse 2.4.5 (não adotar: duplica pdfjs), pdfplumber 0.11.11 (adotar na V1 da Fuvest, pinned, para tabelas/colunas/coordenadas), PyMuPDF 2.2 (não adotar: AGPL + dependências pesadas), pypdf 7.2.0 (só verificação pontual). Nenhuma dependência nova adicionada ao projeto por causa dessa pesquisa.
 - **Busca web:** integração de busca retornou HTTP 402; a pesquisa foi feita nos registros oficiais npm/PyPI e READMEs publicados nesses registros.
+- **Correções de auditoria:** API converte `language = ''` do banco para `null` na saída (confirmado por curl: q35 → `language: null`); rate limit remove buckets expirados; validação rejeita `discipline` desconhecida em vez de assumir `linguagens`. Conferido nos caches: 1654 questões, **zero** `discipline` nula (linguagens 429, humanas 467, natureza 370, matematica 388). 28 testes passando.
 
 ## (c) Comandos úteis
 

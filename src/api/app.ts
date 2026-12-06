@@ -93,6 +93,9 @@ export function createApp(db: Database.Database) {
     const now = Date.now();
     const bucket = buckets.get(ip);
     if (!bucket || bucket.resetAt <= now) {
+      for (const [address, value] of buckets) {
+        if (value.resetAt <= now) buckets.delete(address);
+      }
       buckets.set(ip, { count: 1, resetAt: now + WINDOW_MS });
     } else if (bucket.count >= RATE_LIMIT) {
       c.header('X-RateLimit-Limit', String(RATE_LIMIT));

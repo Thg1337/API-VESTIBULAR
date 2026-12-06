@@ -82,7 +82,8 @@ function mapQuestion(db: Database.Database, row: QuestionRow): Question {
     area: row.area as Question['area'],
     subject: row.subject,
     topic: row.topic,
-    language: row.language,
+    // No banco, '' representa o idioma ausente (UNIQUE com NULL não funciona no SQLite).
+    language: row.language === '' ? null : row.language,
     statementHtml: row.statement_html,
     statementText: row.statement_text,
     answer: row.answer as Question['answer'],
