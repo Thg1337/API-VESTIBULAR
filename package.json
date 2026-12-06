@@ -15,7 +15,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "clean:cache": "tsx scripts/clean-cache.ts",
-    "space": "tsx scripts/measure-space.ts"
+    "space": "tsx scripts/measure-space.ts",
+    "ingest": "tsx src/ingest/ingest.ts"
   },
   "dependencies": {
     "better-sqlite3": "13.2.0",
@@ -25,10 +26,14 @@
     "@eslint/js": "10.0.1",
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "24.19.4",
+    "@types/sanitize-html": "2.16.2",
     "drizzle-kit": "0.31.11",
     "eslint": "10.16.0",
     "globals": "17.15.0",
+    "marked": "18.4.0",
+    "pdfjs-dist": "6.5.438",
     "prettier": "3.10.2",
+    "sanitize-html": "2.18.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0",

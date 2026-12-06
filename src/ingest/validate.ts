@@ -1,0 +1,47 @@
+import type { Letter, SourceQuestion } from './types.js';
+
+const LETTERS: readonly Letter[] = ['A', 'B', 'C', 'D', 'E'];
+
+export interface ValidationResult {
+  ok: boolean;
+  reasons: string[];
+}
+
+export function validateQuestion(question: SourceQuestion): ValidationResult {
+  const reasons: string[] = [];
+
+  if (!question.context || question.context.trim() === '') {
+    reasons.push('enunciado vazio');
+  }
+
+  const letters = question.alternatives.map((alternative) => alternative.letter);
+  if (question.alternatives.length !== 5) {
+    reasons.push(`esperadas 5 alternativas, encontradas ${question.alternatives.length}`);
+  }
+  for (const letter of LETTERS) {
+    const count = letters.filter((value) => value === letter).length;
+    if (count !== 1) {
+      reasons.push(`alternativa ${letter} presente ${count} vez(es)`);
+    }
+  }
+
+  const correct = question.alternatives.filter((alternative) => alternative.isCorrect);
+  if (correct.length !== 1) {
+    reasons.push(`esperada 1 alternativa correta, encontradas ${correct.length}`);
+  }
+
+  const answer = question.correctAlternative;
+  if (answer === null || !LETTERS.includes(answer)) {
+    reasons.push('gabarito da fonte ausente ou inválido');
+  } else if (correct.length === 1 && correct[0]?.letter !== answer) {
+    reasons.push(`gabarito ${answer} diverge da alternativa marcada ${correct[0]?.letter ?? '?'}`);
+  }
+
+  for (const alternative of question.alternatives) {
+    if (!alternative.text || alternative.text.trim() === '') {
+      reasons.push(`alternativa ${alternative.letter} sem texto`);
+    }
+  }
+
+  return { ok: reasons.length === 0, reasons };
+}

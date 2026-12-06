@@ -1,0 +1,89 @@
+import type Database from 'better-sqlite3';
+import { extractImageUrls, statementToHtml, statementToText } from './normalize.js';
+import type { SourceQuestion } from './types.js';
+
+export function ensureExam(db: Database.Database, year: number): number {
+  db.prepare(
+    "insert or ignore into exams (year, day, source, source_url) values (?, null, 'enem.dev', ?)",
+  ).run(year, `https://api.enem.dev/v1/exams/${year}`);
+  const row = db.prepare('select id from exams where year = ? and day is null').get(year) as
+    | { id: number }
+    | undefined;
+  if (!row) throw new Error(`Não foi possível obter exam_id de ${year}`);
+  return row.id;
+}
+
+export function hasCheckpoint(db: Database.Database, key: string): boolean {
+  return Boolean(db.prepare('select value from ingest_state where key = ?').get(key));
+}
+
+export function markCheckpoint(db: Database.Database, key: string): void {
+  db.prepare(
+    'insert into ingest_state (key, value, updated_at) values (?, ?, ?) ' +
+      'on conflict(key) do update set value = excluded.value, updated_at = excluded.updated_at',
+  ).run(key, 'ok', new Date().toISOString());
+}
+
+export function mapDiscipline(discipline: string | null): string {
+  const mapping: Record<string, string> = {
+    linguagens: 'linguagens',
+    'ciencias-humanas': 'humanas',
+    'ciencias-natureza': 'natureza',
+    matematica: 'matematica',
+  };
+  return (discipline && mapping[discipline]) || 'linguagens';
+}
+
+export function questionKey(question: SourceQuestion): string {
+  return `${question.year}:${question.index}:${question.language ?? ''}`;
+}
+
+export function storeQuestion(
+  db: Database.Database,
+  examId: number,
+  question: SourceQuestion,
+  verified: boolean,
+  status: 'ok' | 'anulada' = 'ok',
+): void {
+  const languageKey = question.language ?? '';
+  const externalId = questionKey(question);
+  const html = statementToHtml(question.context);
+  const text = statementToText(question.context);
+  const hasImage = extractImageUrls(html).length > 0 || question.files.length > 0 ? 1 : 0;
+
+  const insertQuestion = db.prepare(`
+    insert or ignore into questions
+      (external_id, source, exam_id, number, area, subject, topic, language, language_key,
+       statement_html, statement_text, answer, status, has_image, answer_verified)
+    values (?, 'enem.dev', ?, ?, ?, null, null, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const findQuestion = db.prepare(
+    'select id from questions where exam_id = ? and number = ? and language_key = ?',
+  );
+  const insertAlternative = db.prepare(`
+    insert or ignore into alternatives (question_id, letter, text, is_correct) values (?, ?, ?, ?)
+  `);
+
+  db.transaction(() => {
+    insertQuestion.run(
+      externalId,
+      examId,
+      question.index,
+      mapDiscipline(question.discipline),
+      languageKey,
+      languageKey,
+      html,
+      text,
+      question.correctAlternative,
+      status,
+      hasImage,
+      verified ? 1 : 0,
+    );
+    const row = findQuestion.get(examId, question.index, languageKey) as { id: number } | undefined;
+    if (!row) throw new Error(`Questão não inserida: ${externalId}`);
+    for (const alternative of question.alternatives) {
+      insertAlternative.run(row.id, alternative.letter, alternative.text ?? '', alternative.isCorrect ? 1 : 0);
+    }
+    markCheckpoint(db, `question:${externalId}`);
+  })();
+}
