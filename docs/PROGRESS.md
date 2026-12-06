@@ -4,7 +4,11 @@ Atualizado em: 2026-12-06 (Fase 2 em execução)
 
 ## (a) Fase atual
 
-**Fase 2 — Ingestão (2023 + 2022, em execução em 2026-12-06).** A Fase 1 foi concluída e aprovada; o usuário autorizou continuar sem responder às 3 perguntas, então adotei os padrões já recomendados: 2022 no lugar de 2024, pular a checagem extra de PRAGMA e manter o e-mail placeholder nos commits.
+**Fases 2–5 em andamento contínuo em 2026-12-06.** O usuário pediu para continuar até o final sem pedir aprovação entre fases.
+
+Fase 2 concluída para 2023/2022: 182/183 e 183/185 questões inseridas (as 3 restantes têm 4 alternativas na fonte); 365 questões no banco; idempotência comprovada por duas execuções seguidas com hashes idênticos nos 4 relatórios e nenhuma prova duplicada. Correções reais aplicadas: `context + alternativesIntroduction` formam o enunciado; alternativas com `text=null` usam a URL real de `file`; `ensureExam` verifica antes de inserir para não duplicar `exams` com `day NULL`; relatórios são gerados mesmo nas reexecuções.
+
+Fase 4 concluída: API Hono/OpenAPI 3.1 rodando, 26 testes passando, curl real executado para todos os endpoints. Fase 5 em execução: export estático gerado (2 provas/365 questões, 851524 bytes JSON, 182576 bytes .gz); ingestão de 2009–2021 rodando em segundo plano.
 
 **Fase 3 — Imagens:** por instrução explícita do usuário ("pode continuar mesmo sem ele ter terminado"), o código da Fase 3 está sendo escrito em paralelo. **Nenhum processamento de imagem, escrita no banco ou upload será executado** até a ingestão da Fase 2 terminar e ser conferida.
 
@@ -51,6 +55,12 @@ Ordem de trabalho acordada pelo usuário:
 - **Fase 2 — INEP:** página oficial "Provas e Gabaritos" descoberta por link real; PDFs D1 (1–90) e D2 (91–180). O gabarito oficial nunca é alterado; questão 177/2023 está "Anulado" no PDF e A na Fonte A → `status='anulada'`, `answer_verified=0` e linha em `reports/divergencias.md`.
 - **Fase 2 — download de PDF:** `curl.exe` e `fetch` do Node falham com `ECONNRESET`; `Invoke-WebRequest` funciona. PDF baixado um por vez em `data/tmp` e apagado imediatamente.
 - **Fase 2 — validação:** itens inválidos não entram no banco, mas são listados em `reports/invalidas.md` (não descartados em silêncio).
+- **Fase 2 — composição do enunciado:** Fonte A usa `context` e `alternativesIntroduction`; quando `context` é nulo, o enunciado está no segundo campo. Concatenar os dois campos reais evitou descartar 55 questões de 2023.
+- **Fase 2 — alternativas-imagem:** `text=null` + `file` é a forma real da fonte; a URL real é gravada como texto simples e listada em `reports/alternativas_imagem.md`.
+- **Fase 4 — dependências verificadas:** hono 4.13.23, zod 4.6.7, @hono/zod-openapi 1.6.4, @hono/swagger-ui 0.6.3, @hono/node-server 2.1.11, ajv 8.17.1. Exports reais conferidos: `OpenAPIHono` (não `OpenApiHono`), `createRoute`, `getOpenAPI31Document`, `swaggerUI`, `serve`, `Ajv2020`.
+- **Fase 4 — erros:** handlers do `openapi()` só retornam 200; erros 400/404 são lançados como `ApiError` e formatados em `onError`. 429 sai direto do middleware de rate limit.
+- **Fase 4 — 304:** implementado em middleware porque o handler tipado só pode retornar JSON 200. Confirmado por `Invoke-WebRequest` (curl não repassou o header condicional no teste manual).
+- **Fase 5 — CI:** versões de actions verificadas nos releases oficiais: checkout v7.0.1, setup-node v7.2.0, pnpm/action-setup v6.1.1. CI ainda não executado no GitHub (configuração local apenas).
 
 ## (c) Comandos úteis
 

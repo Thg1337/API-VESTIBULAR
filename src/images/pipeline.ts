@@ -74,6 +74,7 @@ export async function runImagePipeline(
   storage: Storage,
   confirm: boolean,
   reportsDir: string,
+  limit = 0,
 ): Promise<ImagePipelineReport> {
   const rows = db
     .prepare('select id, statement_html from questions where has_image = 1 and statement_html like ?')
@@ -101,7 +102,9 @@ export async function runImagePipeline(
     const urls = extractImageUrls(row.statement_html);
     let html = row.statement_html;
 
+    if (limit > 0 && report.images >= limit) break;
     for (const url of urls) {
+      if (limit > 0 && report.images >= limit) break;
       try {
         let image = cache.get(url);
         if (!image) {
@@ -135,6 +138,50 @@ export async function runImagePipeline(
     }
 
     if (confirm && html !== row.statement_html) updateHtml.run(html, row.id);
+  }
+
+  // Alternativas cujo "texto" é a URL real de uma imagem (Fonte A: text=null + file).
+  const alternativeRows = db
+    .prepare("select id, question_id, text from alternatives where text like 'https://enem.dev/%'")
+    .all() as Array<{ id: number; question_id: number; text: string }>;
+  for (const alternative of alternativeRows) {
+    if (limit > 0 && report.images >= limit) break;
+    try {
+      let image = cache.get(alternative.text);
+      if (!image) {
+        image = await processImage(await downloadImage(alternative.text), alternative.text, null);
+        cache.set(alternative.text, image);
+      }
+      report.images += 1;
+      report.bytes += image.bytes;
+      if (!confirm) continue;
+
+      let newUrl: string;
+      const existing = findAsset.get(image.hash) as { url: string } | undefined;
+      if (existing) {
+        newUrl = existing.url;
+        report.reused += 1;
+      } else {
+        newUrl = await storage.put(assetKey(image.hash), image.webp);
+        report.uploaded += 1;
+      }
+      insertAsset.run(
+        alternative.question_id,
+        newUrl,
+        image.hash,
+        null,
+        image.width,
+        image.height,
+        image.bytes,
+      );
+      db.prepare('update alternatives set text = ? where id = ?').run(newUrl, alternative.id);
+    } catch (error) {
+      report.failures.push({
+        questionId: alternative.question_id,
+        url: alternative.text,
+        reason: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
   mkdirSync(resolve(reportsDir), { recursive: true });

@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 export interface Storage {
@@ -18,8 +18,9 @@ class LocalStorage implements Storage {
   }
 
   async put(key: string, bytes: Buffer): Promise<string> {
-    mkdirSync(this.directory, { recursive: true });
-    writeFileSync(join(this.directory, key), bytes);
+    const destination = join(this.directory, key);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, bytes);
     return `${this.baseUrl}/${key}`;
   }
 }

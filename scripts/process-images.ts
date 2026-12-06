@@ -7,6 +7,7 @@ const confirm = process.argv.includes('--confirm');
 const db = new Database(resolve(process.cwd(), 'data', 'enem.db'));
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
+db.pragma('busy_timeout = 10000');
 
 const storage = createStorageFromEnv();
 const report = await runImagePipeline(
@@ -14,6 +15,7 @@ const report = await runImagePipeline(
   storage,
   confirm,
   resolve(process.cwd(), 'reports'),
+  Number(process.env.IMAGES_LIMIT ?? '0'),
 );
 db.close();
 
