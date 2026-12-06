@@ -10,6 +10,7 @@ mkdirSync(dirname(dbPath), { recursive: true });
 const sqlite = new Database(dbPath);
 sqlite.pragma('journal_mode = WAL');
 sqlite.pragma('foreign_keys = ON');
+sqlite.pragma('busy_timeout = 30000');
 
 const db = drizzle(sqlite);
 migrate(db, { migrationsFolder: resolve(process.cwd(), 'drizzle') });
