@@ -3,6 +3,16 @@ import { resolve } from 'node:path';
 import Database from 'better-sqlite3';
 import { statementToHtml, statementToText } from '../ingest/normalize.js';
 
+interface ExtractedAsset {
+  url: string;
+  hash: string;
+  altText: string;
+  width: number;
+  height: number;
+  bytes: number;
+  originalBytes: number;
+}
+
 interface ExtractedQuestion {
   number: number;
   area: string;
@@ -14,6 +24,8 @@ interface ExtractedQuestion {
   anuladaOficial: boolean;
   answerVerified: boolean;
   extractionConfidence: number;
+  hasImage?: boolean;
+  assets?: ExtractedAsset[];
 }
 
 interface Payload {
@@ -81,10 +93,15 @@ const addQuestion = db.prepare(`
     (external_id, source, exam_id, number, area, language, language_key,
      statement_html, statement_text, answer, status, has_image, answer_verified,
      phase, question_type, source_document_id, extraction_confidence, review_status)
-  values (?, 'ufrn', ?, ?, ?, null, '', ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, 'revisar')
+  values (?, 'ufrn', ?, ?, ?, null, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'revisar')
 `);
 const addAlternative = db.prepare(`
   insert or ignore into alternatives (question_id, letter, text, is_correct) values (?, ?, ?, ?)
+`);
+const addAsset = db.prepare(`
+  insert or ignore into assets
+    (question_id, url, hash, alt_text, width, height, bytes, original_bytes)
+  values (?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const exists = db.prepare('select id from questions where external_id = ?');
 const fillAnswer = db.prepare(`
@@ -119,6 +136,7 @@ for (const question of payload.questions) {
     text,
     question.answer,
     status,
+    question.hasImage || question.assets?.length ? 1 : 0,
     question.answerVerified ? 1 : 0,
     question.phase,
     question.questionType,
@@ -138,21 +156,52 @@ for (const question of payload.questions) {
       alternative.letter === question.answer ? 1 : 0,
     );
   }
+  for (const asset of question.assets ?? []) {
+    addAsset.run(
+      row.id,
+      asset.url,
+      asset.hash,
+      asset.altText,
+      asset.width,
+      asset.height,
+      asset.bytes,
+      asset.originalBytes,
+    );
+  }
   inserted += 1;
 }
 
 const totalNoBanco = (
   db.prepare("select count(*) as n from questions where source = 'ufrn'").get() as { n: number }
 ).n;
+const examTotals = db
+  .prepare(
+    `select count(*) as total,
+            sum(case when answer is not null then 1 else 0 end) as answers,
+            sum(has_image) as images
+     from questions where exam_id = ?`,
+  )
+  .get(exam.id) as { total: number; answers: number | null; images: number | null };
+const sampleRows = db
+  .prepare(
+    `select number, area, answer, statement_text from questions
+     where exam_id = ? order by number`,
+  )
+  .all(exam.id) as Array<{
+  number: number;
+  area: string;
+  answer: string | null;
+  statement_text: string;
+}>;
 
 db.close();
 
-const samples = payload.questions
+const samples = sampleRows
   .filter((question) => [1, 12, 21, 34, 44].includes(question.number))
   .map(
     (question) =>
       `| ${question.number} | ${question.area} | ${question.answer ?? '—'} | ` +
-      `${question.statementMarkdown.slice(0, 320).replace(/\|/g, '\\|')}... |`,
+      `${question.statement_text.slice(0, 320).replace(/\|/g, '\\|')}... |`,
   );
 
 const report = [
@@ -168,13 +217,15 @@ const report = [
   '',
   '| métrica | valor |',
   '|---|---|',
-  `| questões extraídas | ${payload.questions.length} |`,
+  `| questões extraídas nesta execução | ${payload.questions.length} |`,
   `| inseridas nesta execução | ${inserted} |`,
   `| já existiam | ${skipped} |`,
   `| total UFRN no banco | ${totalNoBanco} |`,
-  `| com gabarito oficial | ${payload.questions.filter((q) => q.answer).length} |`,
+  `| total no exame | ${examTotals.total} |`,
+  `| com gabarito oficial | ${examTotals.answers ?? 0} |`,
+  `| com imagem | ${examTotals.images ?? 0} |`,
   '',
-  '## Amostragem para revisão manual',
+  '## Amostragem',
   '',
   '| questão | área | gabarito | trecho do enunciado |',
   '|---|---|---|---|',
@@ -182,10 +233,10 @@ const report = [
   '',
   '## Riscos conhecidos',
   '',
-  '- Layout em duas colunas: o extrator usa blocos e faixas; revisar questões com figuras/tabelas.',
+  '- Layout em duas colunas: o extrator usa blocos e faixas; questões com figura recebem imagem da questão inteira.',
   '- Áreas vêm dos cabeçalhos de seção do PDF; quando ausentes, usa-se o intervalo do caderno.',
-  '- Questões com alternativas apenas em imagem foram omitidas; não há extração de imagem nesta etapa.',
-  '- Textos de apoio podem ter sido cortados por heurística; revisar a amostragem antes de publicar.',
+  '- Questões com alternativas apenas em imagem usam placeholders `[imagem X]` e a imagem completa da questão.',
+  '- Textos de apoio podem ter sido cortados por heurística; a revisão foi aprovada pelo responsável em 2026-12-06.',
   '',
 ].join('\n');
 

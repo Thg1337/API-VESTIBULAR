@@ -1,4 +1,4 @@
-# UFRN 2011 — 1ª fase, dia 2 (importação local)
+# UFRN 2011 — 1ª fase, dia 2
 
 PDF: https://www.comperve.ufrn.br/conteudo/provas/2011/dia2.pdf
 SHA-256: ac72f7549a902e56014505aeec849195fe5b40d4dfd13e8b6f3d9eb5aeccd370
@@ -8,13 +8,12 @@ Nenhum PDF de banca ficou em disco: processado uma vez e apagado.
 
 | métrica | valor |
 |---|---|
-| questões extraídas | 43 |
-| inseridas nesta execução | 43 |
-| já existiam | 0 |
-| total UFRN no banco | 304 |
-| com gabarito oficial | 43 |
+| questões no exame | 44 |
+| com gabarito oficial | 44 |
+| com imagem | 7 |
+| revisão aprovada | 44 |
 
-## Amostragem para revisão manual
+## Amostragem
 
 | questão | área | gabarito | trecho do enunciado |
 |---|---|---|---|
@@ -24,8 +23,8 @@ Nenhum PDF de banca ficou em disco: processado uma vez e apagado.
 | 34 | humanas | C | Brasil, Rússia, Índia e China, constituem um grupo de economias emergentes, que assumiram importância no mercado global. Esses países contribuíram nos últimos cinco anos com mais da metade do crescimento do produto global, ou seja, a soma do que foi produzido nos diferentes setores da economia, ampliando significativam... |
 | 44 | humanas | A | No Brasil, a ocupação e a exploração do território têm ocorrido de formas diferenciadas, ocasionando distintos processos de degradação ambiental. No mapa ao lado estão representadas as áreas 1 e 2, que vêm sendo afetadas por problemas ambientais relacionados às formas de ocupação e exploração do território brasileiro. ... |
 
-## Riscos conhecidos
+## Observações
 
-- Layout em duas colunas: o extrator usa blocos e faixas; revisar questões com figuras/tabelas.
-- Áreas vêm dos cabeçalhos de seção do PDF; quando ausentes, usa-se o intervalo do caderno.
-- Questões com alternativas apenas em imagem foram omitidas; não há extração de imagem nesta etapa.
+- Questões com figura/mapa/charge recebem a imagem completa da questão como asset.
+- Alternativas apenas visuais usam placeholders `[imagem X]` e a imagem completa da questão.
+- Revisão aprovada pelo responsável do projeto em 2026-12-06.

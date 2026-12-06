@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { swaggerUI } from '@hono/swagger-ui';
+import { serveStatic } from '@hono/node-server/serve-static';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import {
@@ -130,6 +131,11 @@ export function createApp(db: Database.Database) {
     }
     return c.json({ error: { code: 'internal_server_error', message: 'Erro interno do servidor' } }, 500);
   });
+
+  // Assets locais (imagens de questoes). Em producao, PUBLIC_ASSET_BASE_URL pode
+  // apontar para um storage externo; esta rota atende o modo local.
+  app.use('/assets/*', serveStatic({ root: './data' }));
+
   app.notFound((c) => errorResponse(c, 404, 'not_found', 'Recurso não encontrado'));
 
   app.openapi(

@@ -1,3 +1,4 @@
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import Database from 'better-sqlite3';
@@ -199,6 +200,24 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
       await (await localApp.request('/v1/questions/random?institution=ufrn')).status,
     ).toBe(404);
     sqlite.close();
+  });
+
+  it('serve assets locais em /assets', async () => {
+    const directory = resolve(process.cwd(), 'data', 'assets', '__test__');
+    const file = resolve(directory, 'pixel.webp');
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(file, Buffer.from('test'));
+    const sqlite = new Database(':memory:');
+    const localApp = createApp(sqlite);
+    try {
+      const response = await localApp.request('/assets/__test__/pixel.webp');
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toContain('image/webp');
+      expect(Buffer.from(await response.arrayBuffer()).toString()).toBe('test');
+    } finally {
+      sqlite.close();
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   it('gera OpenAPI 3.1 e valida cada resposta contra o schema gerado', async () => {

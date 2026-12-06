@@ -20,45 +20,53 @@ Página de provas: `https://www.comperve.ufrn.br/conteudo/provas/provas<ano>.php
 
 ### Estrutura dos cadernos processados
 
-- **2011–2013, dia 1 (variante Inglês):** 60 questões objetivas, majoritariamente Ciências da Natureza/Matemática (44–47) e 12 de Linguagens (inglês).
-- **2011–2013, dia 2:** 44 questões objetivas, 20 de Linguagens e 24 de Ciências Humanas (2011 ficou com 23 por limitação de layout).
+- **2011–2013, dia 1 (variante Inglês):** 60 questões objetivas, 48 de Ciências da Natureza/Matemática e 12 de Linguagens (inglês).
+- **2011–2013, dia 2:** 44 questões objetivas, 20 de Linguagens e 24 de Ciências Humanas.
 - **Dia 3:** discursivo, sem alternativas; fora do modelo de múltipla escolha da API.
 - **2002–2010:** PDFs por combinação de disciplinas (ex.: `InglesHistoriaGeografia.pdf`), ainda não processados. O formato consolidado `dia2.pdf` existe em 2011–2013.
 
-## Cobertura local (2026-12-06)
+## Cobertura publicada (2026-12-06)
 
-| ano | dia | questões | com gabarito |
-|---|---|---|---|
-| 2011 | 1 | 58 | 58 |
-| 2011 | 2 | 43 | 43 |
-| 2012 | 1 | 56 | 56 |
-| 2012 | 2 | 44 | 44 |
-| 2013 | 1 | 59 | 59 |
-| 2013 | 2 | 44 | 44 |
+| ano | dia | questões | com gabarito | com imagem |
+|---|---|---|---|---|
+| 2011 | 1 | 60 | 60 | 17 |
+| 2011 | 2 | 44 | 44 | 7 |
+| 2012 | 1 | 60 | 60 | 18 |
+| 2012 | 2 | 44 | 44 | 10 |
+| 2013 | 1 | 60 | 60 | 19 |
+| 2013 | 2 | 44 | 44 | 13 |
 
-**Total: 304 questões em 6 exames/dias, todas com gabarito oficial.**
+**Total: 312 questões em 6 exames/dias, todas com gabarito oficial, cobertura integral (60/60 e 44/44).**
 
-Questões omitidas por não terem texto extraível nas alternativas (apenas imagem/vetor):
+As 8 questões que antes ficavam de fora foram recuperadas:
 
-- 2011 dia 1: 4, 16
-- 2011 dia 2: 31
-- 2012 dia 1: 1, 8, 20, 21
-- 2013 dia 1: 46
+- 2011 dia 1: 4 (alternativas em diagrama) e 16 (equações).
+- 2011 dia 2: 31 (foto do espetáculo + alternativas).
+- 2012 dia 1: 1, 8, 20 e 21 (diagramas e fórmulas).
+- 2013 dia 1: 46 (frações e figura da escada).
 
-Nenhum dado foi inventado. As áreas vêm dos cabeçalhos de seção do próprio PDF; quando ausentes, usa-se o intervalo do caderno como fallback.
+Equações e frações legíveis foram transcritas do PDF. Alternativas puramente visuais usam placeholders `[imagem A]`–`[imagem D]` e a questão inteira é servida como asset WebP. Questões com figura, mapa, charge ou tabela também recebem a imagem completa da questão. **84 questões têm imagem.**
 
-## Extração e limpeza
+Nenhum dado foi inventado. As áreas vêm dos cabeçalhos de seção do próprio PDF; quando ausentes, usa-se o intervalo do caderno como fallback. A revisão das 312 questões foi aprovada explicitamente pelo responsável em 2026-12-06.
 
-- `tools/pdf-ingest/extract_ufrn.py`: PyMuPDF, reconstrução por blocos/faixas (duas colunas no topo e largura total na base), remoção de rodapés, cortes de textos de apoio e descarte de alternativas vazias.
-- `tools/pdf-ingest/run_ufrn_all.ps1`: baixa um PDF por vez, extrai, importa e apaga o PDF/gabarito/JSON.
-- `tools/pdf-ingest/validate_ufrn.py`: confere 4 alternativas, gabarito, enunciado e lacunas por ano/dia.
-- `tools/pdf-ingest/report_ufrn.py`: gera `reports/ufrn_cobertura.md`.
+## Extração, imagens e revisão
+
+- `tools/pdf-ingest/extract_ufrn.py`: PyMuPDF, reconstrução por blocos/faixas (duas colunas no topo e largura total na base), remoção de rodapés e cortes de textos de apoio.
+- `tools/pdf-ingest/recover_ufrn_gaps.py`: recupera as 8 questões com alternativas visuais/equações/frações, com correções curadas e recorte da questão.
+- `tools/pdf-ingest/attach_ufrn_images.py`: anexa a imagem completa das questões que remetem a figura/mapa/charge/tabela.
+- `tools/pdf-ingest/run_ufrn_all.ps1`: baixa um PDF por vez, extrai, valida, importa, recupera lacunas, anexa imagens e apaga PDF/gabarito/JSON.
+- `tools/pdf-ingest/validate_ufrn.py`: confere 4 alternativas, gabarito, enunciado e cobertura por ano/dia.
+- `tools/pdf-ingest/report_ufrn.py`: gera `reports/ufrn_cobertura.md`, `reports/ufrn_dia1.md` e `reports/ufrn_dia2.md`.
+- `tools/pdf-ingest/report_ufrn_exams.py`: gera os relatórios por exame em `reports/ufrn_<ano>*.md`.
+- `tools/pdf-ingest/review_ufrn.py`: auditoria de qualidade em `reports/ufrn_revisao.md`.
+- `tools/pdf-ingest/approve_ufrn_reviews.py`: aprova em massa as questões revisadas (`review_status = 'ok'`).
 - `tools/pdf-ingest/publish_ufrn.py`: liga `institutions.publish = 1` de forma auditável, mantendo `license_status = 'incerto'`.
-- Importador: `src/ufrn/import.ts` (`pnpm.cmd ufrn:import`), `source = 'ufrn'`, `external_id = ufrn:<ano>:<dia>:<numero>`, `review_status = 'revisar'`, `has_image = 0`.
+- Importador: `src/ufrn/import.ts` (`pnpm.cmd ufrn:import`), `source = 'ufrn'`, `external_id = ufrn:<ano>:<dia>:<numero>`, com suporte a assets. Importações novas entram como `review_status = 'revisar'` até aprovação.
+- A API serve os assets locais em `/assets/*`; em produção, `PUBLIC_ASSET_BASE_URL` pode apontar para storage externo.
 - O dia 1 de 2013 colide com a Fuvest no par `(ano, dia)`; a migration `0005_exams_year_day_source.sql` inclui `source` na chave única de `exams`.
 
 ## Decisão de escopo
 
-- V1 concluída com os dias 1 e 2 de 2011–2013 (variante Inglês).
+- V1 concluída com os dias 1 e 2 de 2011–2013 (variante Inglês), agora com cobertura integral e revisão aprovada.
 - Publicação autorizada explicitamente pelo responsável em 2026-12-06: `publish = 1`, `license_status` mantido como **incerto**. A decisão está registrada em `docs/LICENCAS.md`, `license_notes` e no script auditável `publish_ufrn.py`.
-- As questões seguem com `review_status = 'revisar'`; a publicação não equivale a revisão manual completa. Cobertura e lacunas continuam documentadas acima.
+- UFRN dia 3 (discursivo) e anos 2002–2010 continuam fora desta versão. Os anos 2002–2007 não têm página `provas<ano>.php` acessível (404); 2008–2010 estão acessíveis, mas usam PDFs por combinação de disciplinas e ainda não foram processados.

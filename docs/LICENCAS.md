@@ -32,7 +32,7 @@ Estado no banco: `publish = 1` (visível na API) e `license_status = 'incerto'`,
 
 **INCERTO.** Os cadernos são públicos, mas não há termo de redistribuição. A ingestão foi **local** e a publicação foi autorizada explicitamente pelo responsável do projeto em 2026-12-06, que assumiu a responsabilidade pelo uso: `publish = 1`, `license_status = 'incerto'`.
 
-Estado em 2026-12-06: **304 questões em 6 exames/dias** (2011–2013, dias 1 e 2), todas com gabarito oficial, `review_status = 'revisar'`. Questões com alternativas apenas em imagem foram omitidas; cobertura e lacunas em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`. PDFs processados um por vez e apagados.
+Estado em 2026-12-06: **312 questões em 6 exames/dias** (2011–2013, dias 1 e 2), todas com gabarito oficial, cobertura integral e `review_status = 'ok'` por aprovação explícita do responsável. **84 questões têm imagem** (figura/mapa/charge/tabela ou alternativas visuais), servida como asset da questão. Cobertura em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`; revisão em `reports/ufrn_revisao.md`. PDFs processados um por vez e apagados.
 
 A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_ufrn.py --confirm`, que registra a decisão em `license_notes`. A licença continua registrada como incerta.
 

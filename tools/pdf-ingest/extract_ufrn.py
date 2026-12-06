@@ -39,11 +39,11 @@ HEADER_RE = re.compile(
     re.MULTILINE,
 )
 PASSAGE_RE = re.compile(
-    r"\s+(?:Leia o texto|O texto abaixo|O enunciado abaixo|O poema abaixo|"
+    r"(?:^|\n)\s*(?:Leia o texto|O texto abaixo|O enunciado abaixo|O poema abaixo|"
     r"O fragmento abaixo|O trecho abaixo|O excerto abaixo|Os textos\s+\d|"
     r"As questões\s+\d|A questão\s+\d|Para responder|Texto\s+\d|TEXTO\s+\d|"
     r"FÓRMULAS E TABELA|TABELA PERIÓDICA|Disponível em)",
-    re.IGNORECASE,
+    re.MULTILINE | re.IGNORECASE,
 )
 PASSAGE_START_RE = re.compile(
     r"^\s*(?:Leia o texto|O texto abaixo|O enunciado abaixo|O poema abaixo|"

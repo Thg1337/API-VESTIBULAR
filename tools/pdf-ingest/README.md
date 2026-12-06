@@ -21,7 +21,10 @@ Cada PDF é baixado um por vez em `data/tmp`, processado e apagado. Nenhuma ques
 
 ## UFRN (COMPERVE)
 
-- `run_ufrn_all.ps1`: baixa e processa os dias 1 e 2 de 2011–2013, um PDF por vez, e apaga PDF/gabarito/JSON ao final.
-- `validate_ufrn.py`: confere alternativas, gabarito e lacunas; `audit_ufrn.py` mostra os maiores textos e possíveis vazamentos.
+- `run_ufrn_all.ps1`: baixa e processa os dias 1 e 2 de 2011–2013, um PDF por vez, executa as recuperações e o anexo de imagens, e apaga PDF/gabarito/JSON ao final.
+- `recover_ufrn_gaps.py`: recupera as 8 questões com alternativas visuais/equações/frações; `attach_ufrn_images.py` anexa a imagem completa das questões com figura/mapa/charge/tabela.
+- `validate_ufrn.py`: confere alternativas, gabarito e cobertura; `review_ufrn.py` gera a auditoria; `approve_ufrn_reviews.py` aprova as questões revisadas.
+- `report_ufrn.py` e `report_ufrn_exams.py`: geram a cobertura e os relatórios por exame.
 - O importador é `pnpm.cmd ufrn:import`; a publicação foi autorizada em 2026-12-06 e aplicada por `publish_ufrn.py --confirm` (`publish = 1`, `license_status = 'incerto'`).
-- Detalhes de fontes, cobertura e lacunas em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`.
+- Estado: **312 questões**, cobertura integral 60/60 e 44/44, **84 com imagem**, `review_status = 'ok'`.
+- Detalhes em `docs/FONTES_ufrn.md`, `reports/ufrn_cobertura.md` e `reports/ufrn_revisao.md`.

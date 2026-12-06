@@ -1,4 +1,4 @@
-"""Validação somente leitura do acervo UFRN importado (publish = 0)."""
+"""Validação somente leitura do acervo UFRN importado."""
 
 import sqlite3
 
