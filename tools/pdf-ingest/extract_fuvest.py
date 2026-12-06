@@ -11,6 +11,7 @@ import pdfplumber
 MARKER_RE = re.compile(
     r"\{(\d{1,3})\}|(\d{1,3})\s*\{\s*\}|^(\d{1,2})$|^(\d{1,2})\s+|"
     r"QUEST[ÃA]O\s*(\d{1,3})|^T\.?\s*(\d{1,2})\s*[-–]|^(\d{1,2})\.\s+|"
+    r"^[Vv]\.\s*(\d{1,3})\s*[-–.]|"
     r"QUEST[ÕO]ES\s+(\d{1,3})",
     re.MULTILINE | re.IGNORECASE,
 )
@@ -19,6 +20,7 @@ MARKER_RE = re.compile(
 STRICT_MARKER_RE = re.compile(
     r"\{(\d{1,3})\}|(\d{1,3})\s*\{\s*\}|"
     r"QUEST[ÃA]O\s*(\d{1,3})|^T\.?\s*(\d{1,2})\s*[-–]|^(\d{1,2})\.\s+|"
+    r"^[Vv]\.\s*(\d{1,3})\s*[-–.]|"
     r"QUEST[ÕO]ES\s+(\d{1,3})",
     re.MULTILINE | re.IGNORECASE,
 )
@@ -220,6 +222,7 @@ def main() -> None:
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--url", required=True)
     parser.add_argument("--day", type=int, default=1)
+    parser.add_argument("--sha-pdf", type=Path)
     args = parser.parse_args()
 
     questions, markers, stats = extract(args.pdf)
@@ -233,13 +236,14 @@ def main() -> None:
         if anulada:
             question["extractionConfidence"] = 0.5
 
+    sha_source = args.sha_pdf or args.pdf
     payload = {
         "year": args.year,
         "day": args.day,
         "institution": {"slug": "fuvest", "name": "FUVEST", "sourceSite": "https://www.fuvest.br"},
         "sourceDocument": {
             "url": args.url,
-            "sha256": hashlib.sha256(args.pdf.read_bytes()).hexdigest(),
+            "sha256": hashlib.sha256(sha_source.read_bytes()).hexdigest(),
             "kind": "prova",
             "pages": markers,
         },

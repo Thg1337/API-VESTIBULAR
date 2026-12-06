@@ -34,6 +34,6 @@ A enem.dev encerra em 2023. Por decisão do usuário, os anos 2024, 2025 e 2026 
 - Código da enem.dev: **GPL-2.0** — não reutilizado.
 - Dados do ENEM: conforme a declaração pública da enem.dev; verifique antes de redistribuir imagens.
 
-## Vestibulares (adendo, não iniciado nesta entrega)
+## Vestibulares (adendo)
 
-Bancas privadas (Fuvest, Unicamp, Unesp etc.) começam com `publish = false`. Antes de qualquer download, será criado `docs/LICENCAS.md` com os termos oficiais e a conclusão `PERMITIDO | PROIBIDO | INCERTO`.
+A Fuvest é a única banca de vestibular publicada nesta entrega: **2.916 questões em 57 exames/dias**, `publish = 1` por decisão do responsável, com `license_status = 'incerto'` e histórico em `docs/LICENCAS.md`. Não há termo oficial da banca. Unicamp e UERJ estão bloqueadas por `robots.txt`; Unesp e as demais seguem sem download até decisão/autorização.

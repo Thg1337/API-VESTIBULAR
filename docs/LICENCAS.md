@@ -1,7 +1,7 @@
 # Licenças e termos das bancas de vestibular
 
 > Este arquivo é obrigatório **antes** de baixar qualquer PDF de vestibular (regra do adendo).
-> Nenhum PDF de banca permanece em disco. Fuvest foi processado localmente com `publish = 0`; Unicamp não teve nenhum PDF baixado por causa do `robots.txt`.
+> Nenhum PDF de banca permanece em disco. A Fuvest foi publicada em 2026-12-06 por decisão explícita do responsável pelo projeto, que assumiu a responsabilidade; a licença continua registrada como **incerta**. Unicamp não teve nenhum PDF baixado por causa do `robots.txt`.
 
 ## Fuvest (Fundação Universitária para o Vestibular / USP)
 
@@ -14,9 +14,11 @@
 
 ### Conclusão Fuvest
 
-**INCERTO.** O fato de os PDFs estarem públicos não implica permissão para redistribuir as questões. A banca é titular das provas. Até que você confirme uma autorização oficial (ou decida assumir o risco com uso estritamente local), **nenhum PDF será baixado e nenhuma questão Fuvest será ingerida**.
+**INCERTO, com publicação autorizada pelo responsável.** O fato de os PDFs estarem públicos não implica permissão para redistribuir as questões; a banca é titular das provas e não foi localizado termo oficial de reuso.
 
-Estado padrão da instituição no banco, quando implementada: `publish = 0`, `license_status = 'incerto'`.
+Em **2026-12-06**, o responsável pelo projeto autorizou explicitamente o OCR dos anos digitalizados e a publicação da Fuvest na API, declarando assumir a responsabilidade pelo uso. Não há documento da banca que sustente essa publicação.
+
+Estado no banco: `publish = 1` (visível na API) e `license_status = 'incerto'`, com a decisão registrada em `license_notes`. Os PDFs continuam sendo processados um por vez e apagados; nenhum arquivo de banca fica em disco.
 
 ## Unicamp (Comvest)
 

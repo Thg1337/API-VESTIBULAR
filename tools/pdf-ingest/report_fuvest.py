@@ -42,8 +42,11 @@ for year, day, row_total, row_answers, row_anuladas in rows:
 
 lines += [
     "",
-    "Gerado de `data/enem.db`; nenhum dado foi publicado. Anos sem texto extraivel "
-    "(digitalizados) ou com fonte codificada permanecem fora, sem OCR.",
+    f"Gerado de `data/enem.db`; instituicao "
+    f"{'publicada na API' if institution[1] == 1 else 'nao publicada'} "
+    f"(`publish = {institution[1]}`). Anos sem texto extraivel foram recuperados "
+    "com OCR local quando possivel; o que falhou permanece fora, sem invencao de dados. "
+    "Detalhes em `reports/fuvest_ocr.md`.",
     "",
 ]
 Path("reports/fuvest_cobertura.md").write_text("\n".join(lines), encoding="utf-8")

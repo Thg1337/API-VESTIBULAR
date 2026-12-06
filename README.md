@@ -80,4 +80,4 @@ Código MIT. Dados da enem.dev conforme a declaração deles (domínio público,
 
 ## DAO / bancas de vestibular
 
-Este repositório entrega primero o ENEM. O adendo de vestibulares (Fuvest, Unicamp, Unesp…) virá depois, com `publish = false` por padrão e `docs/LICENCAS.md` antes de qualquer download.
+O ENEM é a base pública (18 provas/3.285 questões). A Fuvest foi implementada e publicada em 2026-12-06 por decisão explícita do responsável, que assumiu a responsabilidade pelo uso: **2.916 questões em 57 exames/dias, 2.197 com gabarito**, `license_status = 'incerto'`. Detalhes em `docs/LICENCAS.md` e `reports/fuvest_cobertura.md`. Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.

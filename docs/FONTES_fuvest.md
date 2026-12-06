@@ -1,4 +1,4 @@
-# Fontes oficiais — Fuvest (V0, sem downloads)
+# Fontes oficiais — Fuvest
 
 Páginas oficiais lidas (URLs reais, descobertas a partir de `https://www.fuvest.br`):
 
@@ -8,7 +8,7 @@ Páginas oficiais lidas (URLs reais, descobertas a partir de `https://www.fuvest
 - `https://www.fuvest.br/politica-de-privacidade/`
 - `https://www.fuvest.br/robots.txt`
 
-## PDFs listados na página oficial de 2026 (exemplo real, **não baixados**)
+## PDFs listados na página oficial de 2026 (exemplo real)
 
 1ª fase:
 
@@ -33,7 +33,8 @@ Páginas oficiais lidas (URLs reais, descobertas a partir de `https://www.fuvest
 
 ## Situação
 
-- `docs/LICENCAS.md` conclui **INCERTO** para a Fuvest.
-- **Aguardando autorização/decisão do usuário antes de baixar qualquer PDF** (regra do adendo).
-- Quando autorizado: começar por **um único ano**, processar um PDF por vez em `data/tmp`, extrair texto/imagens em memória, gravar no banco e apagar o PDF. `publish = false` até autorização explícita "liberado para Fuvest".
-- A Fuvest 1ª fase costuma ter 5 alternativas, mas isso **será confirmado no PDF real**; nada será assumido.
+- Licença: **INCERTO** (não há termo oficial de reuso), com publicação autorizada pelo responsável do projeto em 2026-12-06; `publish = 1` no banco.
+- Ingestão concluída: **2.916 questões em 57 exames/dias**, 2.197 com gabarito; PDFs processados um por vez em `data/tmp` e apagados.
+- OCR local (Tesseract 5.4, português) usado somente quando a extração de texto falhou; resultados em `reports/fuvest_ocr.md` e `reports/fuvest_dia1_recuperado.md`.
+- A 1ª fase usa 5 alternativas (confirmado nos PDFs). Anos sem gabarito publicado ficam com `answer = null` e `review_status = 'revisar'`.
+- Cobertura parcial em parte dos anos 1980–1997 por layout em subcolunas ou digitalização de baixa qualidade; nenhum dado foi inventado.

@@ -8,6 +8,7 @@ data/assets/*
 !data/assets/.gitkeep
 data/tmp/
 tools/pdf-ingest/.venv/
+tools/pdf-ingest/tessdata/
 reports/*
 !reports/.gitkeep
 dist/
