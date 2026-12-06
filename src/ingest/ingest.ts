@@ -97,7 +97,47 @@ function mergeOfficial(a: OfficialAnswers, b: OfficialAnswers): OfficialAnswers 
   return { byNumber, anuladas, byLanguage, sourceUrl: `${a.sourceUrl} + ${b.sourceUrl}` };
 }
 
-async function loadOfficialAnswers(year: number, questions: SourceQuestion[]): Promise<OfficialAnswers | null> {
+function serializeOfficial(official: OfficialAnswers): string {
+  return JSON.stringify({
+    byNumber: [...official.byNumber],
+    byLanguage: {
+      ingles: [...official.byLanguage.ingles],
+      espanhol: [...official.byLanguage.espanhol],
+    },
+    anuladas: [...official.anuladas],
+    sourceUrl: official.sourceUrl,
+  });
+}
+
+function deserializeOfficial(value: string): OfficialAnswers {
+  const parsed = JSON.parse(value) as {
+    byNumber: Array<[number, Letter]>;
+    byLanguage: { ingles: Array<[number, Letter]>; espanhol: Array<[number, Letter]> };
+    anuladas: number[];
+    sourceUrl: string;
+  };
+  return {
+    byNumber: new Map(parsed.byNumber),
+    byLanguage: {
+      ingles: new Map(parsed.byLanguage.ingles),
+      espanhol: new Map(parsed.byLanguage.espanhol),
+    },
+    anuladas: new Set(parsed.anuladas),
+    sourceUrl: parsed.sourceUrl,
+  };
+}
+
+async function loadOfficialAnswers(
+  db: Database.Database,
+  year: number,
+  questions: SourceQuestion[],
+): Promise<OfficialAnswers | null> {
+  const cacheKey = `gabarito:${year}`;
+  const cached = db.prepare('select value from ingest_state where key = ?').get(cacheKey) as
+    | { value: string }
+    | undefined;
+  if (cached) return deserializeOfficial(cached.value);
+
   const urls = gabaritoUrls(year);
   mkdirSync(TMP_DIR, { recursive: true });
 
@@ -127,6 +167,10 @@ async function loadOfficialAnswers(year: number, questions: SourceQuestion[]): P
 
   if (bestByDay.length === 0) return null;
   const merged = bestByDay.reduce((acc, current) => mergeOfficial(acc, current));
+  db.prepare(
+    'insert into ingest_state (key, value, updated_at) values (?, ?, ?) ' +
+      'on conflict(key) do update set value = excluded.value, updated_at = excluded.updated_at',
+  ).run(cacheKey, serializeOfficial(merged), new Date().toISOString());
   console.log(`Gabarito oficial ${year}: ${bestByDay.map((item) => item.sourceUrl.split('/').pop()).join(' + ')}`);
   return merged;
 }
@@ -151,7 +195,7 @@ async function ingestYear(
   lines: { invalidas: string[]; divergencias: string[]; alternativasImagem: string[] },
 ): Promise<YearReport> {
   const { bundle, cached } = await loadOrFetchExam(year);
-  const official = await loadOfficialAnswers(year, bundle.questions);
+  const official = await loadOfficialAnswers(db, year, bundle.questions);
   const examId = ensureExam(db, year);
 
   const report: YearReport = {
