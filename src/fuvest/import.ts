@@ -129,6 +129,10 @@ for (const question of payload.questions) {
   inserted += 1;
 }
 
+const totalNoBanco = (
+  db.prepare("select count(*) as n from questions where source = 'fuvest'").get() as { n: number }
+).n;
+
 db.close();
 
 const reviewNumbers = [4, 22, 40, 58, 76];
@@ -152,8 +156,9 @@ const report = [
   '| métrica | valor |',
   '|---|---|',
   `| questões extraídas | ${payload.questions.length} |`,
-  `| inseridas agora | ${inserted} |`,
+  `| inseridas nesta execução | ${inserted} |`,
   `| já existiam | ${skipped} |`,
+  `| total Fuvest no banco | ${totalNoBanco} |`,
   `| com gabarito V1 | ${payload.questions.filter((q) => q.answer).length} |`,
   `| anuladas oficialmente | ${payload.questions.filter((q) => q.anuladaOficial).length} |`,
   `| área definida no PDF | não encontrada — todas com area = indefinida e review_status = revisar |`,
