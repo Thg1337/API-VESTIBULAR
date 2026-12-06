@@ -63,6 +63,8 @@ Ordem de trabalho acordada pelo usuário:
 - **Fase 4 — erros:** handlers do `openapi()` só retornam 200; erros 400/404 são lançados como `ApiError` e formatados em `onError`. 429 sai direto do middleware de rate limit.
 - **Fase 4 — 304:** implementado em middleware porque o handler tipado só pode retornar JSON 200. Confirmado por `Invoke-WebRequest` (curl não repassou o header condicional no teste manual).
 - **Fase 5 — CI:** versões de actions verificadas nos releases oficiais: checkout v7.0.1, setup-node v7.2.0, pnpm/action-setup v6.1.1. CI ainda não executado no GitHub (configuração local apenas).
+- **Pesquisa de extração (pedido do usuário):** `docs/PESQUISA_EXTRACAO.md` compara pdfjs-dist 6.5.438 (manter), pdf-parse 2.4.5 (não adotar: duplica pdfjs), pdfplumber 0.11.11 (adotar na V1 da Fuvest, pinned, para tabelas/colunas/coordenadas), PyMuPDF 2.2 (não adotar: AGPL + dependências pesadas), pypdf 7.2.0 (só verificação pontual). Nenhuma dependência nova adicionada ao projeto por causa dessa pesquisa.
+- **Busca web:** integração de busca retornou HTTP 402; a pesquisa foi feita nos registros oficiais npm/PyPI e READMEs publicados nesses registros.
 
 ## (c) Comandos úteis
 
