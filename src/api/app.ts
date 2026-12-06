@@ -9,6 +9,7 @@ import {
   ExamParamsSchema,
   ExamSchema,
   HealthSchema,
+  InstitutionSchema,
   ListQuestionsQuerySchema,
   PaginationQuerySchema,
   QuestionListSchema,
@@ -24,6 +25,7 @@ import {
   getRandomQuestion,
   healthCounts,
   listExams,
+  listInstitutions,
   listQuestions,
   listSubjects,
   searchQuestions,
@@ -232,6 +234,18 @@ export function createApp(db: Database.Database) {
         throw new ApiError(400, 'bad_request', 'Termo de busca inválido');
       }
     },
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/institutions',
+      responses: {
+        ...ok(z.array(InstitutionSchema)),
+        ...responses,
+      },
+    }),
+    (c) => jsonWithCache(c, listInstitutions(db)),
   );
 
   app.openapi(

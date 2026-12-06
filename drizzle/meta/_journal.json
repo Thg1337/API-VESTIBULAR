@@ -22,6 +22,20 @@
       "when": 1796567969771,
       "tag": "0002_free_lockheed",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796589644774,
+      "tag": "0003_round_gorilla_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796589858780,
+      "tag": "0004_area_indefinida",
+      "breakpoints": true
     }
   ]
 }

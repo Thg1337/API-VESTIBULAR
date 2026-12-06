@@ -110,18 +110,41 @@ function paged<T>(data: T[], total: number, limit: number, offset: number): Page
 }
 
 export function listExams(db: Database.Database, limit: number, offset: number): Paged<Exam> {
-  const total = (db.prepare('select count(*) as n from exams').get() as { n: number }).n;
+  const total = (
+    db
+      .prepare(
+        `select count(*) as n from exams e left join institutions i on i.id = e.institution_id where ${PUBLIC_ONLY}`,
+      )
+      .get() as { n: number }
+  ).n;
   const rows = db
-    .prepare('select id, year, day, source, source_url from exams order by year desc, id limit ? offset ?')
+    .prepare(
+      `select e.id, e.year, e.day, e.source, e.source_url from exams e ` +
+        `left join institutions i on i.id = e.institution_id where ${PUBLIC_ONLY} ` +
+        'order by e.year desc, e.id limit ? offset ?',
+    )
     .all(limit, offset) as ExamRow[];
   return paged(rows.map(mapExam), total, limit, offset);
 }
 
 export function getExam(db: Database.Database, year: number): Exam | null {
   const row = db
-    .prepare('select id, year, day, source, source_url from exams where year = ? and day is null')
+    .prepare(
+      `select e.id, e.year, e.day, e.source, e.source_url from exams e ` +
+        `left join institutions i on i.id = e.institution_id where e.year = ? and e.day is null and ${PUBLIC_ONLY}`,
+    )
     .get(year) as ExamRow | undefined;
   return row ? mapExam(row) : null;
+}
+
+export function listInstitutions(db: Database.Database): Array<{
+  slug: string;
+  name: string;
+  licenseStatus: string;
+}> {
+  return db
+    .prepare('select slug, name, license_status as licenseStatus from institutions where publish = 1')
+    .all() as Array<{ slug: string; name: string; licenseStatus: string }>;
 }
 
 export interface QuestionFilters {
@@ -130,7 +153,12 @@ export interface QuestionFilters {
   subject?: string | undefined;
   topic?: string | undefined;
   language?: string | undefined;
+  institution?: string | undefined;
+  phase?: string | undefined;
+  questionType?: string | undefined;
 }
+
+const PUBLIC_ONLY = 'coalesce(i.publish, 1) = 1';
 
 function whereClause(filters: QuestionFilters, alias = 'q'): { sql: string; params: unknown[] } {
   const clauses: string[] = [];
@@ -155,7 +183,24 @@ function whereClause(filters: QuestionFilters, alias = 'q'): { sql: string; para
     clauses.push(`${alias}.language = ?`);
     params.push(filters.language);
   }
-  return { sql: clauses.length ? `where ${clauses.join(' and ')}` : '', params };
+  if (filters.institution !== undefined) {
+    clauses.push('i.slug = ?');
+    params.push(filters.institution);
+  }
+  if (filters.phase !== undefined) {
+    clauses.push(`${alias}.phase = ?`);
+    params.push(filters.phase);
+  }
+  if (filters.questionType !== undefined) {
+    clauses.push(`${alias}.question_type = ?`);
+    params.push(filters.questionType);
+  }
+  clauses.push(PUBLIC_ONLY);
+  return { sql: `where ${clauses.join(' and ')}`, params };
+}
+
+function questionJoins(): string {
+  return 'join exams e on e.id = q.exam_id left join institutions i on i.id = e.institution_id';
 }
 
 export function listQuestions(
@@ -172,7 +217,7 @@ export function listQuestions(
     .prepare(
       `select q.id, q.external_id, q.exam_id, q.number, q.area, q.subject, q.topic, q.language, ` +
         `q.statement_html, q.statement_text, q.answer, q.status, q.has_image, q.answer_verified ` +
-        `from questions q join exams e on e.id = q.exam_id ${sql} ` +
+        `from questions q ${aliasJoin()} ${sql} ` +
         `order by e.year desc, q.number, q.language_key limit ? offset ?`,
     )
     .all(...params, limit, offset) as QuestionRow[];
@@ -180,11 +225,16 @@ export function listQuestions(
 }
 
 function aliasJoin(): string {
-  return 'join exams e on e.id = q.exam_id';
+  return questionJoins();
 }
 
 export function getQuestion(db: Database.Database, id: number): Question | null {
-  const row = db.prepare('select * from questions where id = ?').get(id) as QuestionRow | undefined;
+  const row = db
+    .prepare(
+      `select q.* from questions q join exams e on e.id = q.exam_id ` +
+        `left join institutions i on i.id = e.institution_id where q.id = ? and ${PUBLIC_ONLY}`,
+    )
+    .get(id) as QuestionRow | undefined;
   return row ? mapQuestion(db, row) : null;
 }
 
@@ -194,7 +244,7 @@ export function getRandomQuestion(db: Database.Database, filters: QuestionFilter
     .prepare(
       `select q.id, q.external_id, q.exam_id, q.number, q.area, q.subject, q.topic, q.language, ` +
         `q.statement_html, q.statement_text, q.answer, q.status, q.has_image, q.answer_verified ` +
-        `from questions q join exams e on e.id = q.exam_id ${sql} order by random() limit 1`,
+        `from questions q ${questionJoins()} ${sql} order by random() limit 1`,
     )
     .get(...params) as QuestionRow | undefined;
   return row ? mapQuestion(db, row) : null;
@@ -203,8 +253,9 @@ export function getRandomQuestion(db: Database.Database, filters: QuestionFilter
 export function listSubjects(db: Database.Database): Subject[] {
   const rows = db
     .prepare(
-      'select area, subject, topic, count(*) as total from questions ' +
-        'where subject is not null group by area, subject, topic order by area, subject, topic',
+      `select q.area, q.subject, q.topic, count(*) as total from questions q ${questionJoins()} ` +
+        `where q.subject is not null and ${PUBLIC_ONLY} ` +
+        'group by q.area, q.subject, q.topic order by q.area, q.subject, q.topic',
     )
     .all() as Array<{ area: string; subject: string; topic: string | null; total: number }>;
   return rows.map((row) => ({
@@ -223,7 +274,10 @@ export function searchQuestions(
 ): Paged<Question> {
   const total = (
     db
-      .prepare('select count(*) as n from questions_fts where questions_fts match ?')
+      .prepare(
+        `select count(*) as n from questions_fts f join questions q on q.id = f.rowid ` +
+          `${questionJoins()} where questions_fts match ? and ${PUBLIC_ONLY}`,
+      )
       .get(query) as { n: number }
   ).n;
   const rows = db
@@ -231,7 +285,8 @@ export function searchQuestions(
       `select q.id, q.external_id, q.exam_id, q.number, q.area, q.subject, q.topic, q.language, ` +
         `q.statement_html, q.statement_text, q.answer, q.status, q.has_image, q.answer_verified ` +
         `from questions_fts f join questions q on q.id = f.rowid ` +
-        `where questions_fts match ? order by q.id limit ? offset ?`,
+        `${questionJoins()} where questions_fts match ? and ${PUBLIC_ONLY} ` +
+        `order by q.id limit ? offset ?`,
     )
     .all(query, limit, offset) as QuestionRow[];
   return paged(rows.map((row) => mapQuestion(db, row)), total, limit, offset);
@@ -239,7 +294,19 @@ export function searchQuestions(
 
 export function healthCounts(db: Database.Database): { exams: number; questions: number } {
   return {
-    exams: (db.prepare('select count(*) as n from exams').get() as { n: number }).n,
-    questions: (db.prepare('select count(*) as n from questions').get() as { n: number }).n,
+    exams: (
+      db
+        .prepare(
+          `select count(*) as n from exams e left join institutions i on i.id = e.institution_id where ${PUBLIC_ONLY}`,
+        )
+        .get() as { n: number }
+    ).n,
+    questions: (
+      db
+        .prepare(
+          `select count(*) as n from questions q ${questionJoins()} where ${PUBLIC_ONLY}`,
+        )
+        .get() as { n: number }
+    ).n,
   };
 }

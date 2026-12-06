@@ -10,7 +10,7 @@ Fase 2 concluída para 2023/2022: 182/183 e 183/185 questões inseridas (as 3 re
 
 Fase 4 concluída: API Hono/OpenAPI 3.1 rodando, 28 testes passando, curl real executado para todos os endpoints. Fase 5: export estático e `STORAGE_REPORT.md` serão regenerados com 18 provas ao final da rodada de relatórios em segundo plano.
 
-Adendo — Fuvest V0 **concluído sem downloads**: `docs/LICENCAS.md` registra **INCERTO** (não encontrei termos de reprodução; só a Política de Privacidade, sobre dados pessoais); `docs/FONTES_fuvest.md` lista as URLs reais dos PDFs de 2026 lidas no acervo oficial. Nenhum PDF de banca foi baixado. Próximo passo do adendo depende de decisão do usuário sobre o risco legal (permitido parar para isso, conforme regra do adendo).
+Adendo — Fuvest V0+V1 concluídos **localmente, sem publicação**: `docs/LICENCAS.md` registra **INCERTO**; o usuário autorizou prosseguir localmente com `publish = 0`. V1: migration 0003/0004 (institutions, source_documents, colunas de revisão, `area='indefinida'`), um único PDF (FUVEST 2026 1ª fase V1) baixado e apagado após extração com `pdfplumber@0.11.11`, 90 questões inseridas (89 com gabarito, questão 3 anulada), `review_status='revisar'`, `institutions.publish=0`, `license_status='incerto'`. APIs e export filtram instituições não publicadas: `/v1/health` continua 18 provas/3285 questões e `/v1/institutions` devolve `[]`. Relatório `reports/fuvest_2026.md` traz 5 questões para revisão manual antes de V2.
 
 **Fase 3 — Imagens:** por instrução explícita do usuário ("pode continuar mesmo sem ele ter terminado"), o código da Fase 3 está sendo escrito em paralelo. **Nenhum processamento de imagem, escrita no banco ou upload será executado** até a ingestão da Fase 2 terminar e ser conferida.
 

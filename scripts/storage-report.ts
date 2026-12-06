@@ -14,8 +14,22 @@ function walkSize(directory: string, predicate: (name: string) => boolean): numb
 
 const root = process.cwd();
 const db = new Database(resolve(root, 'data', 'enem.db'), { readonly: true });
-const exams = (db.prepare('select count(*) as n from exams').get() as { n: number }).n;
-const questions = (db.prepare('select count(*) as n from questions').get() as { n: number }).n;
+const publicOnly = 'coalesce(i.publish, 1) = 1';
+const exams = (
+  db
+    .prepare(
+      `select count(*) as n from exams e left join institutions i on i.id = e.institution_id where ${publicOnly}`,
+    )
+    .get() as { n: number }
+).n;
+const questions = (
+  db
+    .prepare(
+      `select count(*) as n from questions q join exams e on e.id = q.exam_id ` +
+        `left join institutions i on i.id = e.institution_id where ${publicOnly}`,
+    )
+    .get() as { n: number }
+).n;
 const assets = db
   .prepare('select count(*) as n, coalesce(sum(bytes), 0) as webp, coalesce(sum(original_bytes), 0) as original from assets')
   .get() as { n: number; webp: number; original: number };
@@ -24,7 +38,7 @@ db.close();
 const dbBytes = statSync(resolve(root, 'data', 'enem.db')).size;
 const cacheBytes = walkSize(resolve(root, 'data', 'cache'), (name) => name.endsWith('.json.gz'));
 const assetsBytes = walkSize(resolve(root, 'data', 'assets'), (name) => name.endsWith('.webp'));
-const distDir = resolve(root, 'dist-static');
+const distDir = resolve(root, process.env.EXPORT_DIR ?? 'dist-static');
 const distJson = walkSize(distDir, (name) => name.endsWith('.json'));
 const distGz = walkSize(distDir, (name) => name.endsWith('.gz'));
 const dataBytes = dbBytes + cacheBytes + assetsBytes;
@@ -59,7 +73,7 @@ const report = [
   '- O cache bruto é temporário e pode ser apagado com `pnpm clean:cache`.',
   '- PDFs de gabarito são baixados um por vez e apagados imediatamente após a extração.',
   '- Imagens são processadas em memória; apenas o WebP final fica no destino configurado.',
-  '- Anos indisponíveis na Fonte A (2024 em diante) não são ingeridos.',
+  '- 2009–2023 vêm da enem.dev; 2024–2026 vêm de PDFs oficiais do INEP.',
   '',
 ].join('\n');
 

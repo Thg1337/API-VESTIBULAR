@@ -1,5 +1,33 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import {
+  check,
+  index,
+  integer,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
+
+export const institutions = sqliteTable(
+  'institutions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    slug: text('slug').notNull(),
+    name: text('name').notNull(),
+    publish: integer('publish').notNull().default(0),
+    licenseStatus: text('license_status').notNull().default('incerto'),
+    licenseNotes: text('license_notes'),
+    sourceSite: text('source_site'),
+  },
+  (table) => [
+    uniqueIndex('institutions_slug_unique').on(table.slug),
+    check(
+      'institutions_license_status_check',
+      sql`${table.licenseStatus} in ('permitido', 'proibido', 'incerto')`,
+    ),
+  ],
+);
 
 export const exams = sqliteTable(
   'exams',
@@ -9,6 +37,9 @@ export const exams = sqliteTable(
     day: integer('day'),
     source: text('source').notNull().default('enem.dev'),
     sourceUrl: text('source_url'),
+    institutionId: integer('institution_id').references(() => institutions.id, {
+      onDelete: 'set null',
+    }),
   },
   (table) => [
     uniqueIndex('exams_year_day_unique').on(table.year, table.day),
@@ -38,6 +69,11 @@ export const questions = sqliteTable(
     status: text('status').notNull().default('ok'),
     hasImage: integer('has_image').notNull().default(0),
     answerVerified: integer('answer_verified').notNull().default(0),
+    phase: text('phase'),
+    questionType: text('question_type').notNull().default('multipla_escolha'),
+    sourceDocumentId: integer('source_document_id'),
+    extractionConfidence: real('extraction_confidence'),
+    reviewStatus: text('review_status').notNull().default('pendente'),
   },
   (table) => [
     uniqueIndex('questions_source_external_unique').on(table.source, table.externalId),
@@ -53,7 +89,15 @@ export const questions = sqliteTable(
       sql`${table.answer} is null or ${table.answer} in ('A', 'B', 'C', 'D', 'E')`,
     ),
     check('questions_status_check', sql`${table.status} in ('ok', 'anulada')`),
-    check('questions_area_check', sql`${table.area} in ('linguagens', 'humanas', 'natureza', 'matematica')`),
+    check(
+      'questions_area_check',
+      sql`${table.area} in ('linguagens', 'humanas', 'natureza', 'matematica', 'indefinida')`,
+    ),
+    check(
+      'questions_question_type_check',
+      sql`${table.questionType} in ('multipla_escolha', 'discursiva')`,
+    ),
+    check('questions_review_status_check', sql`${table.reviewStatus} in ('pendente', 'revisar', 'ok')`),
   ],
 );
 
@@ -98,6 +142,26 @@ export const ingestState = sqliteTable('ingest_state', {
   value: text('value'),
   updatedAt: text('updated_at').notNull(),
 });
+
+export const sourceDocuments = sqliteTable(
+  'source_documents',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    institutionId: integer('institution_id')
+      .notNull()
+      .references(() => institutions.id, { onDelete: 'cascade' }),
+    examId: integer('exam_id').references(() => exams.id, { onDelete: 'set null' }),
+    url: text('url').notNull(),
+    sha256: text('sha256').notNull(),
+    pages: integer('pages'),
+    kind: text('kind').notNull(),
+    fetchedAt: text('fetched_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('source_documents_sha256_unique').on(table.sha256),
+    check('source_documents_kind_check', sql`${table.kind} in ('prova', 'gabarito')`),
+  ],
+);
 
 export type Exam = typeof exams.$inferSelect;
 export type Question = typeof questions.$inferSelect;

@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
-export const AREAS = ['linguagens', 'humanas', 'natureza', 'matematica'] as const;
+export const AREAS = ['linguagens', 'humanas', 'natureza', 'matematica', 'indefinida'] as const;
 
 export const ExamSchema = z
   .object({
@@ -82,6 +82,14 @@ export const SubjectSchema = z
   .object({ area: z.enum(AREAS), subject: z.string(), topic: z.string().nullable(), total: z.number().int() })
   .openapi('Subject');
 
+export const InstitutionSchema = z
+  .object({
+    slug: z.string(),
+    name: z.string(),
+    licenseStatus: z.string(),
+  })
+  .openapi('Institution');
+
 export const ExamParamsSchema = z.object({
   year: z.coerce.number().int().min(1900).max(2100),
 });
@@ -95,6 +103,9 @@ export const ListQuestionsQuerySchema = z.object({
   subject: z.string().max(200).optional(),
   topic: z.string().max(200).optional(),
   language: z.string().max(50).optional(),
+  institution: z.string().max(50).optional(),
+  phase: z.string().max(50).optional(),
+  questionType: z.enum(['multipla_escolha', 'discursiva']).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
 });
@@ -103,6 +114,9 @@ export const RandomQuerySchema = z.object({
   area: z.enum(AREAS).optional(),
   subject: z.string().max(200).optional(),
   year: z.coerce.number().int().min(1900).max(2100).optional(),
+  institution: z.string().max(50).optional(),
+  phase: z.string().max(50).optional(),
+  questionType: z.enum(['multipla_escolha', 'discursiva']).optional(),
 });
 
 export const SearchQuerySchema = z.object({

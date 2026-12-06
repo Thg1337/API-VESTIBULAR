@@ -23,7 +23,9 @@
     "images:confirm": "tsx scripts/process-images.ts --confirm",
     "export:static": "tsx scripts/export-static.ts",
     "storage:report": "tsx scripts/storage-report.ts",
-    "import:inep": "tsx src/inep/import.ts"
+    "import:inep": "tsx src/inep/import.ts",
+    "reports:rebuild": "tsx tools/rebuild-report.ts",
+    "fuvest:import": "tsx src/fuvest/import.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1185.0",
