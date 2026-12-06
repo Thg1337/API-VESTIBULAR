@@ -1,14 +1,20 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-06
+Atualizado em: 2026-12-06 (Fase 1 concluída)
 
 ## (a) Fase atual
 
-**Fase 0 — Leitura e planejamento: CONCLUÍDA em 2026-12-06.** Aguardando o "aprovado" do usuário para iniciar a Fase 1. Nenhuma linha de código de produto foi escrita; apenas `docs/PROGRESS.md` e `docs/API_NOTES.md`.
+**Fase 1 — Estrutura: CONCLUÍDA em 2026-12-06.** Aguardando o "aprovado" do usuário para iniciar a Fase 2.
+
+Fase 0: concluída e aprovada. Fase 1: repo criado em `E:\API-VESTIBULAR` (unidade E, conforme pedido do usuário), com `node_modules`, `data` e `reports` também no disco E. Os dois documentos da Fase 0 foram copiados de `D:\API\docs` para `E:\API-VESTIBULAR\docs`. A sessão do OpenCode foi movida para `E:\API-VESTIBULAR`.
+
+Critérios de aceite da Fase 1 verificados: `pnpm.cmd typecheck` (sem saída de erro), `pnpm.cmd lint` (sem saída de erro), `pnpm.cmd test` (3 testes passaram), `pnpm.cmd db:migrate` (`Migrações aplicadas: E:\API-VESTIBULAR\data\enem.db` com todas as tabelas, incluindo `questions_fts`).
 
 Arquivos entregues na Fase 0: `docs/API_NOTES.md` (spec real, exemplos reais de cada endpoint, limites, divergências e plano final), `docs/PROGRESS.md` (esta memória).
 
 Espaço medido ao fim da Fase 0: `du -sh .` → `24K`; `du -sh node_modules data` → falhou com "cannot access 'node_modules': No such file or directory" e "cannot access 'data': No such file or directory" (pastas ainda não existem, pois não há código de produto).
+
+Espaço medido ao fim da Fase 1: `du -sh .` → `187M`; `du -sh node_modules data` → `187M node_modules`, `96K data`. Abaixo do limite de 400 MB.
 
 Ordem de trabalho acordada pelo usuário:
 1. ENEM (prompt principal) é prioridade: Fases 0 → 5.
@@ -31,6 +37,13 @@ Ordem de trabalho acordada pelo usuário:
 - **Chave única de `questions`:** o índice se repete entre `espanhol`/`ingles` com gabaritos diferentes (q1/2023: A em espanhol, B em inglês). Usar `(exam_id, index, language)`, com `language NULL` normalizado para `''` na prática (SQLite UNIQUE trata NULL como distinto). Decisão a implementar/validar na Fase 1.
 - **Mapeamento de `discipline`:** fonte usa `ciencias-humanas`/`ciencias-natureza`; contrato usa `humanas`/`natureza`. `subject`, `topic` e `day` não existem na fonte → `NULL`.
 - **Imagens da enem.dev:** robots.txt permite (`Allow: /`), site afirma dados de domínio público, mas **não encontrei termos específicos sobre reuso de imagens** → "ponto a confirmar" no README e `--dry-run` por padrão.
+- **Unidade E para tudo que ocupa espaço** (pedido do usuário em 2026-12-06): repo em `E:\API-VESTIBULAR`; `node_modules`, `data` e `reports` dentro dele. E: tem ~999 GB livres.
+- **TypeScript 5.9.3, não 7.0.2:** `pnpm view typescript version` retornou 7.0.2, mas `typescript-eslint@8.74.0` declara peer `typescript >=4.8.4 <6.1.0`. Versão 5.9.3 fixada explicitamente (verificada com `pnpm view typescript@5 version`).
+- **@types/node 24.19.4** (verificado com `pnpm view @types/node@24 version`) para acompanhar o Node 24 instalado.
+- **`pnpm approve-builds esbuild --yes`:** necessário porque o pnpm 12 bloqueia scripts de build por padrão (`ERR_PNPM_IGNORED_BUILDS`). Aprovação registrada em `pnpm-workspace.yaml` (`allowBuilds: esbuild: true`).
+- **FTS5 verificado:** `better-sqlite3@13.2.0` declara `engines.node >=22`; `pragma compile_options` contém `ENABLE_FTS5`; SQLite 3.54.1.
+- **`language_key`:** coluna extra (não prevista literalmente no contrato) para fazer cumprir a unicidade `(exam_id, number, language)` quando a fonte dá `language = null` — SQLite UNIQUE ignora NULL. `language` continua nullable para a API.
+- **Identidade local do git:** como não havia configuração global, usei `Thg1337 <Thg1337@users.noreply.github.com>` (baseado no usuário do GitHub informado). Se o usuário preferir outro e-mail, basta `git config user.email ...` e emendar os commits.
 
 ## (c) Comandos úteis
 
@@ -62,10 +75,12 @@ Verificação final real: `node -v` → v24.22.3; `pnpm.cmd -v` → 12.26.0; `gi
 - No PowerShell, usar `pnpm.cmd` em vez de `pnpm`: o `pnpm.ps1` é bloqueado pela política de execução (`PSSecurityException`).
 - `du` não está no PATH; usar `& 'D:\Program Files\Git\usr\bin\du.exe' -sh ...`.
 
-Comandos a usar quando o ambiente estiver pronto:
-- `pnpm install`, `pnpm dev`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm db:migrate`, `pnpm export:static`, `pnpm clean:cache`
+Comandos úteis no repo `E:\API-VESTIBULAR` (use `pnpm.cmd` no PowerShell):
+- `pnpm.cmd install`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cmd test`, `pnpm.cmd db:migrate`, `pnpm.cmd clean:cache`, `pnpm.cmd space`
+- `pnpm.cmd db:generate` (gera migration a partir do schema); `pnpm.cmd exec drizzle-kit generate --custom --name=<nome>` (migration SQL manual, ex.: FTS5)
 - `pnpm view <pacote> version` antes de adicionar qualquer dependência (regra anti-erro 2)
-- Medição de espaço exigida: `du -sh .` e `du -sh node_modules data` (no Windows, precisa de GNU `du` — ex.: Git for Windows — ou equivalente PowerShell a ser acordado)
+- Medição de espaço: `& 'D:\Program Files\Git\usr\bin\du.exe' -sh .` e `... -sh node_modules data`, ou `pnpm.cmd space`
+- Git: prefixar `$env:PATH = [Environment]::GetEnvironmentVariable('Path','User') + ';' + $env:PATH` antes de `git ...`
 
 ## (d) Problemas em aberto
 
@@ -77,4 +92,7 @@ Comandos a usar quando o ambiente estiver pronto:
 6. **Ano substituto de 2024:** a fonte só tem até 2023 (404 para 2024), mas o critério de aceite da Fase 2 pede "2023 e 2024". Perguntar ao usuário qual ano usar no lugar de 2024 (sugestão: 2022) **antes** da Fase 2.
 7. **Questões anuladas:** não apareceram nas 181 questões de 2023 analisadas; verificar 2009–2022 na Fase 2 antes de implementar `status='anulada'`.
 8. **Qualidade dos dados da fonte:** questões 34 e 174 ausentes em 2023; `context` com `broken-image.svg` e trechos em cirílico (`ТЕХТО II`) em questões reais. Não reescrever: registrar em relatórios.
-9. **Pendência de Fase 1:** confirmar tipos/exports reais de Hono, Zod, Drizzle, better-sqlite3, Vitest, sharp e @aws-sdk/client-s3 via `pnpm view <pacote> version` antes de fixar versões.
+9. **RESOLVIDO (Fase 1):** tipos/exports reais confirmados para drizzle-kit (`defineConfig`), `drizzle-orm/sqlite-core` (`sqliteTable`, `integer`, `text`, `uniqueIndex`, `index`, `check`), `drizzle-orm` (`sql`), `drizzle-orm/better-sqlite3/migrator` (`migrate`), better-sqlite3 (SQLite 3.54.1, FTS5 habilitado), tsx e Vitest. Pendente para fases seguintes: Hono, Zod, sharp e @aws-sdk/client-s3.
+10. **Verificação de PRAGMA via one-liner não concluída:** três tentativas falharam por quoting do PowerShell (erros completos no relatório da Fase 1). Conforme regra 4, parei; a funcionalidade não é bloqueante porque `db:migrate` aplica os PRAGMAs e os testes cobrem o schema. **Peço ajuda/autorização para uma quarta tentativa** (arquivo `.mjs` dentro do repo, onde a resolução de `better-sqlite3` funciona), se desejar essa verificação extra.
+11. **Push ao GitHub:** repo local inicializado com 3 commits; `git ls-remote https://github.com/Thg1337/API-VESTIBULAR HEAD` funcionou e não retornou refs (repo vazio). Push ainda não executado — credenciais não confirmadas.
+12. **Ano substituto de 2024:** continua em aberto para a Fase 2 (sugestão: 2022).
