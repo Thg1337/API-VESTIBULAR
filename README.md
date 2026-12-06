@@ -2,7 +2,7 @@
 
 API REST **pública, somente leitura e sem chave**, com questões do ENEM: enunciado, alternativas, gabarito, área, ano e imagens. Os dados são reproduzíveis por scripts abertos.
 
-> [Leia em English](README.en.md) · [Fontes e licenças](DATA_SOURCES.md) · [Notas da API](docs/API_NOTES.md) · [Memória de trabalho](docs/PROGRESS.md)
+> [Leia em English](README.en.md) · [Fontes e licenças](DATA_SOURCES.md) · [Notas da API](docs/API_NOTES.md) · [Pesquisa de extração de PDF](docs/PESQUISA_EXTRACAO.md) · [Memória de trabalho](docs/PROGRESS.md)
 
 ## O que existe hoje
 
