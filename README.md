@@ -7,6 +7,7 @@ API REST **pública, somente leitura e sem chave**, com questões do ENEM: enunc
 ## O que existe hoje
 
 - Banco SQLite (`data/enem.db`) com FTS5, WAL e `foreign_keys = ON`.
+- Anos **2009–2023** via enem.dev e **2024–2026** via PDFs oficiais do INEP (18 provas).
 - Ingestão retomável da enem.dev com cache `.json.gz` por prova, rate limit, retry e verificação contra gabaritos oficiais do INEP.
 - API Hono com OpenAPI **3.1**, `/docs`, Zod, paginação, erros padronizados, CORS, ETag/Cache-Control e rate limit por IP.
 - Export estático em `dist-static/` (JSON + `.gz`).
@@ -23,7 +24,8 @@ Tudo foi colocado no disco **E:**, em `E:\API-VESTIBULAR`.
 ```powershell
 pnpm.cmd install
 pnpm.cmd db:migrate
-pnpm.cmd ingest                 # usa cache; anos padrão: 2009–2023 (todos os disponíveis)
+pnpm.cmd ingest                 # anos 2009–2023 via enem.dev (usa cache)
+pnpm.cmd import:inep            # anos 2024–2026 via PDFs oficiais do INEP
 pnpm.cmd dev                    # http://localhost:3000
 ```
 

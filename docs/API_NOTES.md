@@ -198,6 +198,21 @@ Particularidades verificadas nos PDFs reais:
 - O extrator `pdfjs-dist` devolve números como `12 1` (para 121); o parser reagrupa esses casos.
 - `curl.exe` e `fetch` do Node falham com `ECONNRESET` em `download.inep.gov.br`; `Invoke-WebRequest` do PowerShell funciona. O download é feito via PowerShell, um PDF por vez, e o arquivo é apagado imediatamente após a extração.
 
+## Fonte A2 — questões 2024–2026 (PDFs oficiais do INEP)
+
+A enem.dev não publica 2024, 2025 ou 2026 (`404` real para os três). Por decisão do usuário, esses anos foram acrescentados a partir dos PDFs oficiais do INEP, lidos na página `provas-e-gabaritos/<ano>`.
+
+- Páginas: `https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2024`, `/2025`, `/2026`.
+- Para cada ano/dia foram usadas as versões **"Leitor de tela (NVDA)"** (texto linearizado, uma questão por página) e os gabaritos do mesmo caderno:
+  - 2024: D1 `2024_Dia_1_P1_LC_CH_Caderno_09_Laranja_NVDA.pdf` + `2024_GB_impresso_D1_CD9.pdf`; D2 `2024_Dia_2_P1_CN_MT_Caderno_11_Laranja_NVDA.pdf` + `2024_GB_impresso_D2_CD11.pdf`.
+  - 2025: mesmo padrão com `Laranja` e `2025_GB_impresso_D1_CD9.pdf` / `2025_GB_impresso_D2_CD11.pdf`.
+  - 2026: mesmo padrão com `Marrom` e `2026_GB_impresso_D1_CD9.pdf` / `2026_GB_impresso_D2_CD11.pdf`.
+- Formatos reais encontrados: 2024 usa alternativas `a. ...`; 2025 usa `a) ...`; 2026 volta a `a. ...`. O parser aceita ambos.
+- Seções de língua estrangeira usam **"opção inglês" (sem acento)** em 2024 e **"opção inglês/inglês" com acento em `inglês`** nos demais; o parser normaliza para `ingles`/`espanhol`.
+- 1º dia: questões 1–45 linguagens, 46–90 humanas; 2º dia: 91–135 natureza, 136–180 matematica (conferido nos PDFs reais).
+- Extração com `pdfplumber@0.11.11` em venv isolado (`tools/pdf-ingest/`), sem OCR. PDF baixado um por vez em `data/tmp` e apagado após a extração.
+- Questões sem gabarito no PDF oficial são listadas em `reports/inep_2024_2026.md` para revisão; o gabarito nunca é inventado.
+
 ## Plano final proposto (Fases 1–5)
 
 1. **Fase 1**: repo + pnpm/TS strict + ESLint/Prettier + Drizzle/better-sqlite3 + migrations + scripts (`typecheck`, `lint`, `test`, `db:migrate`, `clean:cache`, `du`). Schema conforme prompt, com `questions` usando chave única `(exam_id, index, language_canonical)` porque índice se repete entre idiomas; `language NULL` será normalizado para `''` na coluna de chave/índice (decisão a confirmar com a realidade dos dados na Fase 1).

@@ -1,14 +1,14 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-06 (Fase 2 em execução)
+Atualizado em: 2026-12-06 (conclusão em andamento)
 
 ## (a) Fase atual
 
-**Fases 2–5 em andamento contínuo em 2026-12-06.** O usuário pediu para continuar até o final sem pedir aprovação entre fases.
+**Conclusão em andamento em 2026-12-06.** O usuário pediu para continuar até o final sem pedir aprovação entre fases. Ingestão 2009–2023 concluída (2741 questões); 2024–2026 acrescentados por PDFs oficiais do INEP (544 questões, 6 inválidas reportadas). Total: 18 provas/3285 questões, confirmado por `/v1/health`.
 
 Fase 2 concluída para 2023/2022: 182/183 e 183/185 questões inseridas (as 3 restantes têm 4 alternativas na fonte); 365 questões no banco; idempotência comprovada por duas execuções seguidas com hashes idênticos nos 4 relatórios e nenhuma prova duplicada. Correções reais aplicadas: `context + alternativesIntroduction` formam o enunciado; alternativas com `text=null` usam a URL real de `file`; `ensureExam` verifica antes de inserir para não duplicar `exams` com `day NULL`; relatórios são gerados mesmo nas reexecuções.
 
-Fase 4 concluída: API Hono/OpenAPI 3.1 rodando, 26 testes passando, curl real executado para todos os endpoints. Fase 5 em execução: export estático gerado (2 provas/365 questões, 851524 bytes JSON, 182576 bytes .gz); ingestão de 2009–2021 rodando em segundo plano.
+Fase 4 concluída: API Hono/OpenAPI 3.1 rodando, 28 testes passando, curl real executado para todos os endpoints. Fase 5: export estático e `STORAGE_REPORT.md` serão regenerados com 18 provas ao final da rodada de relatórios em segundo plano.
 
 Adendo — Fuvest V0 **concluído sem downloads**: `docs/LICENCAS.md` registra **INCERTO** (não encontrei termos de reprodução; só a Política de Privacidade, sobre dados pessoais); `docs/FONTES_fuvest.md` lista as URLs reais dos PDFs de 2026 lidas no acervo oficial. Nenhum PDF de banca foi baixado. Próximo passo do adendo depende de decisão do usuário sobre o risco legal (permitido parar para isso, conforme regra do adendo).
 
@@ -63,7 +63,8 @@ Ordem de trabalho acordada pelo usuário:
 - **Fase 4 — erros:** handlers do `openapi()` só retornam 200; erros 400/404 são lançados como `ApiError` e formatados em `onError`. 429 sai direto do middleware de rate limit.
 - **Fase 4 — 304:** implementado em middleware porque o handler tipado só pode retornar JSON 200. Confirmado por `Invoke-WebRequest` (curl não repassou o header condicional no teste manual).
 - **Fase 5 — CI:** versões de actions verificadas nos releases oficiais: checkout v7.0.1, setup-node v7.2.0, pnpm/action-setup v6.1.1. CI ainda não executado no GitHub (configuração local apenas).
-- **Pesquisa de extração (pedido do usuário):** `docs/PESQUISA_EXTRACAO.md` compara pdfjs-dist 6.5.438 (manter), pdf-parse 2.4.5 (não adotar: duplica pdfjs), pdfplumber 0.11.11 (adotar na V1 da Fuvest, pinned, para tabelas/colunas/coordenadas), PyMuPDF 2.2 (não adotar: AGPL + dependências pesadas), pypdf 7.2.0 (só verificação pontual). Nenhuma dependência nova adicionada ao projeto por causa dessa pesquisa.
+- **Pesquisa de extração (pedido do usuário):** `docs/PESQUISA_EXTRACAO.md` compara pdfjs-dist 6.5.438 (manter), pdf-parse 2.4.5 (não adotar: duplica pdfjs), pdfplumber 0.11.11 (adotar, pinned), PyMuPDF 2.2 (não adotar: AGPL + dependências pesadas), pypdf 7.2.0 (só verificação pontual).
+- **2024–2026 via INEP:** opção 2 escolhida pelo usuário. `pdfplumber==0.11.11` instalado em venv isolado `tools/pdf-ingest/.venv` (gitignored). Versões NVDA (texto linearizado) + gabaritos do mesmo caderno; um PDF por vez em `data/tmp`, apagado após extração. Formatos reais: 2024 `a.`, 2025 `a)`, 2026 `a.`; seção "opção inglês/inglês" com e sem acento. Nenhum OCR. Questões sem gabarito vão para `reports/inep_2024_2026.md`.
 - **Busca web:** integração de busca retornou HTTP 402; a pesquisa foi feita nos registros oficiais npm/PyPI e READMEs publicados nesses registros.
 - **Correções de auditoria:** API converte `language = ''` do banco para `null` na saída (confirmado por curl: q35 → `language: null`); rate limit remove buckets expirados; validação rejeita `discipline` desconhecida em vez de assumir `linguagens`. Conferido nos caches: 1654 questões, **zero** `discipline` nula (linguagens 429, humanas 467, natureza 370, matematica 388). 28 testes passando.
 

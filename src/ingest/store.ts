@@ -7,16 +7,23 @@ import {
 } from './normalize.js';
 import type { SourceQuestion } from './types.js';
 
-export function ensureExam(db: Database.Database, year: number): number {
+export function ensureExam(
+  db: Database.Database,
+  year: number,
+  source = 'enem.dev',
+  sourceUrl = `https://api.enem.dev/v1/exams/${year}`,
+): number {
   // UNIQUE(year, day) não impede duplicatas quando day é NULL: verificar antes de inserir.
   const existing = db.prepare('select id from exams where year = ? and day is null').get(year) as
     | { id: number }
     | undefined;
   if (existing) return existing.id;
 
-  db.prepare(
-    "insert into exams (year, day, source, source_url) values (?, null, 'enem.dev', ?)",
-  ).run(year, `https://api.enem.dev/v1/exams/${year}`);
+  db.prepare('insert into exams (year, day, source, source_url) values (?, null, ?, ?)').run(
+    year,
+    source,
+    sourceUrl,
+  );
   const row = db.prepare('select id from exams where year = ? and day is null').get(year) as
     | { id: number }
     | undefined;
@@ -57,9 +64,10 @@ export function storeQuestion(
   question: SourceQuestion,
   verified: boolean,
   status: 'ok' | 'anulada' = 'ok',
+  source = 'enem.dev',
 ): void {
   const languageKey = question.language ?? '';
-  const externalId = questionKey(question);
+  const externalId = source === 'inep' ? `inep:${questionKey(question)}` : questionKey(question);
   const markdown = statementMarkdown(question);
   const html = statementToHtml(markdown);
   const text = statementToText(markdown);
@@ -69,7 +77,7 @@ export function storeQuestion(
     insert or ignore into questions
       (external_id, source, exam_id, number, area, subject, topic, language, language_key,
        statement_html, statement_text, answer, status, has_image, answer_verified)
-    values (?, 'enem.dev', ?, ?, ?, null, null, ?, ?, ?, ?, ?, ?, ?, ?)
+    values (?, ?, ?, ?, ?, null, null, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const findQuestion = db.prepare(
     'select id from questions where exam_id = ? and number = ? and language_key = ?',
@@ -81,6 +89,7 @@ export function storeQuestion(
   db.transaction(() => {
     insertQuestion.run(
       externalId,
+      source,
       examId,
       question.index,
       mapDiscipline(question.discipline),

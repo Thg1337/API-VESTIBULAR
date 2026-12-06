@@ -12,6 +12,10 @@
 
 As imagens vêm de URLs `https://enem.dev/...` e `https://enem.dev/broken-image.svg`. O `robots.txt` permite acesso (`Allow: /`), mas **não encontrei termos específicos que autorizem explicitamente a redistribuição das imagens**. Tratamos isso como **ponto a confirmar**: o processamento de imagens roda em `--dry-run` por padrão; só use `pnpm images:confirm` depois de confirmar os termos.
 
+## Fonte A2 — conteúdo 2024–2026 (INEP)
+
+A enem.dev encerra em 2023. Por decisão do usuário, os anos 2024, 2025 e 2026 vieram dos **PDFs oficiais do INEP** (provas em versão "Leitor de tela NVDA" e gabaritos do mesmo caderno), lidos na página `https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos`. URLs exatas e particularidades de formato em `docs/API_NOTES.md`. Extração com `pdfplumber@0.11.11` em venv isolado, sem OCR; PDFs processados um por vez e apagados. Questões sem gabarito oficial são reportadas, nunca preenchidas por palpite.
+
 ## Fonte B — apenas referência de formato (enemhubAPI)
 
 - Amostra: `https://platform.enemhub.com.br/amostra-dataset.jsonl` (200 questões).
