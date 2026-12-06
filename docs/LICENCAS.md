@@ -1,7 +1,7 @@
 # Licenças e termos das bancas de vestibular
 
 > Este arquivo é obrigatório **antes** de baixar qualquer PDF de vestibular (regra do adendo).
-> Nenhum PDF de banca foi baixado até o momento.
+> Nenhum PDF de banca permanece em disco. Fuvest foi processado localmente com `publish = 0`; Unicamp não teve nenhum PDF baixado por causa do `robots.txt`.
 
 ## Fuvest (Fundação Universitária para o Vestibular / USP)
 
@@ -18,6 +18,17 @@
 
 Estado padrão da instituição no banco, quando implementada: `publish = 0`, `license_status = 'incerto'`.
 
+## Unicamp (Comvest)
+
+- Site oficial: `https://www.comvest.unicamp.br/`.
+- Acervo de anos anteriores: `https://www.comvest.unicamp.br/vestibulares-anteriores/` (índice 2026→1987, com páginas por ano).
+- `robots.txt` lido em `https://www.comvest.unicamp.br/robots.txt`: **`User-agent: *` / `Disallow: /`**.
+- Política de Privacidade da Unicamp lida em `https://privacidade.dados.unicamp.br/politica-de-privacidade/`: trata de dados pessoais ("princípios e diretrizes gerais, aplicáveis à proteção dos dados e à privacidade das informações tratadas pela Unicamp"). **Não encontrei termos sobre reprodução/redistribuição de provas.**
+
+### Conclusão Unicamp
+
+**PROIBIDO para ingestão automatizada** (o `robots.txt` desautoriza visiting/crawling de todo o site) e **INCERTO** quanto ao reuso das questões. Não baixei nenhum PDF nem criei instituição no banco. Para seguir, preciso de autorização explícita sua com base em termos oficiais ou de arquivos que você mesmo tenha obtido; não vou burlar o `robots.txt` por conta própria.
+
 ## Outras bancas (não analisadas)
 
-Unicamp/Comvest, Unesp/Vunesp, UERJ, UFRGS, UFMG, UFPR e Albert Einstein: **não analisadas**. Cada uma exigirá seu próprio `docs/LICENCAS.md` antes de qualquer download, uma banca por vez, começando pela Fuvest.
+Unesp/Vunesp, UERJ, UFRGS, UFMG, UFPR e Albert Einstein: **não analisadas**. Cada uma exigirá seu próprio `docs/LICENCAS.md` e leitura do `robots.txt` antes de qualquer download, uma banca por vez.
