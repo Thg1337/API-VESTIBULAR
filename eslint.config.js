@@ -3,7 +3,16 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules/**', 'data/**', 'drizzle/**', 'dist-static/**'] },
+  {
+    ignores: [
+      'node_modules/**',
+      'data/**',
+      'drizzle/**',
+      'dist-static/**',
+      'tools/pdf-ingest/.venv/**',
+      '**/__pycache__/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
