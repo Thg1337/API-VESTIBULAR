@@ -1,0 +1,16 @@
+node_modules/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/cache/*
+!data/cache/.gitkeep
+data/assets/*
+!data/assets/.gitkeep
+reports/*
+!reports/.gitkeep
+dist/
+dist-static/
+.env
+.env.*
+!.env.example
+*.log
