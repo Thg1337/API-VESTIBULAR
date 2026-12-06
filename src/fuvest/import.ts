@@ -20,6 +20,7 @@ interface ExtractedQuestion {
 
 interface Payload {
   year: number;
+  day?: number;
   institution: { slug: string; name: string; sourceSite: string };
   sourceDocument: { url: string; sha256: string; kind: string; pages: number };
   questions: ExtractedQuestion[];
@@ -32,6 +33,7 @@ const path = resolve(
 );
 if (!existsSync(path)) throw new Error(`Arquivo extraído não encontrado: ${path}`);
 const payload = JSON.parse(readFileSync(path, 'utf8')) as Payload;
+const day = payload.day ?? 1;
 
 const db = new Database(resolve(process.cwd(), 'data', 'enem.db'));
 db.pragma('journal_mode = WAL');
@@ -54,12 +56,12 @@ const institution = db.prepare('select id from institutions where slug = ?').get
 
 const addExam = db.prepare(`
   insert or ignore into exams (year, day, source, source_url, institution_id)
-  values (?, 1, ?, ?, ?)
+  values (?, ?, ?, ?, ?)
 `);
-addExam.run(payload.year, 'fuvest', payload.sourceDocument.url, institution.id);
+addExam.run(payload.year, day, 'fuvest', payload.sourceDocument.url, institution.id);
 const exam = db
-  .prepare('select id from exams where year = ? and day = 1 and source = ?')
-  .get(payload.year, 'fuvest') as { id: number };
+  .prepare('select id from exams where year = ? and day = ? and source = ?')
+  .get(payload.year, day, 'fuvest') as { id: number };
 
 const addDocument = db.prepare(`
   insert or ignore into source_documents
@@ -90,12 +92,24 @@ const addAlternative = db.prepare(`
   insert or ignore into alternatives (question_id, letter, text, is_correct) values (?, ?, ?, ?)
 `);
 const exists = db.prepare('select id from questions where external_id = ?');
+// Reprocessamento com gabarito melhor (ex.: arquivo _cor) preenche respostas antes vazias.
+const fillAnswer = db.prepare(`
+  update questions set answer = ?, answer_verified = 1 where id = ? and answer is null
+`);
+const markCorrect = db.prepare(`
+  update alternatives set is_correct = case when letter = ? then 1 else 0 end where question_id = ?
+`);
 
 let inserted = 0;
 let skipped = 0;
 for (const question of payload.questions) {
-  const externalId = `fuvest:${payload.year}:1:${question.number}`;
-  if (exists.get(externalId)) {
+  const externalId = `fuvest:${payload.year}:${day}:${question.number}`;
+  const existing = exists.get(externalId) as { id: number } | undefined;
+  if (existing) {
+    if (question.answer && !question.anuladaOficial) {
+      fillAnswer.run(question.answer, existing.id);
+      markCorrect.run(question.answer, existing.id);
+    }
     skipped += 1;
     continue;
   }
@@ -149,7 +163,7 @@ const samples = payload.questions
   );
 
 const report = [
-  `# Fuvest ${year} — 1ª fase, prova selecionada (importação local)`,
+  `# Fuvest ${year} — 1ª fase, dia ${day} (importação local)`,
   '',
   `PDF: ${payload.sourceDocument.url}`,
   `SHA-256: ${payload.sourceDocument.sha256}`,
@@ -181,5 +195,6 @@ const report = [
   '',
 ].join('\n');
 
-writeFileSync(resolve(process.cwd(), 'reports', `fuvest_${year}.md`), report, 'utf8');
+const reportName = day === 1 ? `fuvest_${year}.md` : `fuvest_${year}_dia${day}.md`;
+writeFileSync(resolve(process.cwd(), 'reports', reportName), report, 'utf8');
 console.log(`Fuvest: ${inserted} inseridas, ${skipped} já existiam, ${payload.questions.length} extraídas`);

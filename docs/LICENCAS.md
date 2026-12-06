@@ -29,6 +29,31 @@ Estado padrão da instituição no banco, quando implementada: `publish = 0`, `l
 
 **PROIBIDO para ingestão automatizada** (o `robots.txt` desautoriza visiting/crawling de todo o site) e **INCERTO** quanto ao reuso das questões. Não baixei nenhum PDF nem criei instituição no banco. Para seguir, preciso de autorização explícita sua com base em termos oficiais ou de arquivos que você mesmo tenha obtido; não vou burlar o `robots.txt` por conta própria.
 
-## Outras bancas (não analisadas)
+## Unesp (Vunesp)
 
-Unesp/Vunesp, UERJ, UFRGS, UFMG, UFPR e Albert Einstein: **não analisadas**. Cada uma exigirá seu próprio `docs/LICENCAS.md` e leitura do `robots.txt` antes de qualquer download, uma banca por vez.
+- `https://www.vunesp.com.br/` retornou **HTTP 403** na leitura automatizada.
+- `https://www.vunesp.com.br/robots.txt` retornou **HTTP 403**.
+- `https://www2.vunesp.com.br/robots.txt` retornou **timeout**.
+- Registro em `docs/FONTES_unesp.md`.
+
+### Conclusão Unesp
+
+**BLOQUEADA para ingestão automatizada** por impedimento técnico da própria banca. Sem `robots.txt` e sem termos lidos, não há autorização documentada: reuso **INCERTO**. Nenhum PDF foi baixado e nenhuma instituição foi criada.
+
+## UERJ
+
+- `https://www.uerj.br/robots.txt` permite (`Disallow:` vazio), mas a página `https://www.uerj.br/vestibular/` aponta para o portal que realmente publica as provas: `https://www.vestibular.uerj.br/`.
+- `https://www.vestibular.uerj.br/robots.txt`: **`User-agent: *` / `Disallow: /`**.
+- Registro em `docs/FONTES_uerj.md`.
+
+### Conclusão UERJ
+
+**BLOQUEADA para ingestão automatizada** no domínio que hospeda provas/gabaritos. Reuso **INCERTO** (sem termos de autorização lidos). Nenhum PDF foi baixado e nenhuma instituição foi criada.
+
+## UFRGS, UFMG, UFPR e Albert Einstein (V0)
+
+Tentativas reais documentadas em `docs/FONTES_outras.md`: UFRGS (erro de transporte), UFMG (403 / timeout), UFPR (404 em ambos os domínios) e Einstein (timeout / 403). Não foi possível ler `robots.txt` nem termos de reuso.
+
+### Conclusão
+
+**BLOQUEADO/INDISPONÍVEL para ingestão automatizada** e reuso **INCERTO**. Nenhum PDF foi baixado e nenhuma instituição foi criada para essas bancas. `robots.txt` ausente (UFPR) não é autorização de reuso. Para prosseguir, seria necessário termo oficial lido ou arquivos fornecidos pelo usuário.

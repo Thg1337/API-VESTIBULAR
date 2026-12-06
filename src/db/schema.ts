@@ -42,7 +42,7 @@ export const exams = sqliteTable(
     }),
   },
   (table) => [
-    uniqueIndex('exams_year_day_unique').on(table.year, table.day),
+    uniqueIndex('exams_year_day_source_unique').on(table.year, table.day, table.source),
     index('exams_year_idx').on(table.year),
   ],
 );
