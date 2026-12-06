@@ -10,6 +10,8 @@ Fase 2 concluída para 2023/2022: 182/183 e 183/185 questões inseridas (as 3 re
 
 Fase 4 concluída: API Hono/OpenAPI 3.1 rodando, 26 testes passando, curl real executado para todos os endpoints. Fase 5 em execução: export estático gerado (2 provas/365 questões, 851524 bytes JSON, 182576 bytes .gz); ingestão de 2009–2021 rodando em segundo plano.
 
+Adendo — Fuvest V0 **concluído sem downloads**: `docs/LICENCAS.md` registra **INCERTO** (não encontrei termos de reprodução; só a Política de Privacidade, sobre dados pessoais); `docs/FONTES_fuvest.md` lista as URLs reais dos PDFs de 2026 lidas no acervo oficial. Nenhum PDF de banca foi baixado. Próximo passo do adendo depende de decisão do usuário sobre o risco legal (permitido parar para isso, conforme regra do adendo).
+
 **Fase 3 — Imagens:** por instrução explícita do usuário ("pode continuar mesmo sem ele ter terminado"), o código da Fase 3 está sendo escrito em paralelo. **Nenhum processamento de imagem, escrita no banco ou upload será executado** até a ingestão da Fase 2 terminar e ser conferida.
 
 Fase 0: concluída e aprovada. Fase 1: repo criado em `E:\API-VESTIBULAR` (unidade E, conforme pedido do usuário), com `node_modules`, `data` e `reports` também no disco E. Os dois documentos da Fase 0 foram copiados de `D:\API\docs` para `E:\API-VESTIBULAR\docs`. A sessão do OpenCode foi movida para `E:\API-VESTIBULAR`.
