@@ -10,23 +10,27 @@ import pdfplumber
 
 MARKER_RE = re.compile(
     r"\{(\d{1,3})\}|(\d{1,3})\s*\{\s*\}|^(\d{1,2})$|^(\d{1,2})\s+|"
-    r"QUEST[ÃA]O\s*(\d{1,3})|^T\.?\s*(\d{1,2})\s*[-–]|^(\d{1,2})\.\s+",
+    r"QUEST[ÃA]O\s*(\d{1,3})|^T\.?\s*(\d{1,2})\s*[-–]|^(\d{1,2})\.\s+|"
+    r"QUEST[ÕO]ES\s+(\d{1,3})",
     re.MULTILINE | re.IGNORECASE,
 )
-ALT_RE = re.compile(r"\(([A-E])\)\s*|^([a-e])[.)]\s+", re.MULTILINE | re.IGNORECASE)
+# Provas antigas numeram "33." e têm muitos números soltos em fórmulas.
+# Quando o formato pontuado predomina, os padrões soltos são desligados.
+STRICT_MARKER_RE = re.compile(
+    r"\{(\d{1,3})\}|(\d{1,3})\s*\{\s*\}|"
+    r"QUEST[ÃA]O\s*(\d{1,3})|^T\.?\s*(\d{1,2})\s*[-–]|^(\d{1,2})\.\s+|"
+    r"QUEST[ÕO]ES\s+(\d{1,3})",
+    re.MULTILINE | re.IGNORECASE,
+)
+# Aceita "(A)", "a)", "A." e alternativas inline ("... a) ... b) ...").
+ALT_RE = re.compile(r"\(([A-E])\)\s*|(?:^|\s)([a-e])[.)]\s+", re.MULTILINE | re.IGNORECASE)
 COR_RE = re.compile(r"\b([VKQXZ])\s+(\d{2})-([A-E])\b")
+# Fallback para gabaritos antigos em tabelas: "01-A", "1 A", "01. A", "01 1 E".
+PAIR_NL = re.compile(r"\b(\d{1,3})\s*[-–.:]?\s*([A-E])\b")
 
 
 def marker_number(match: re.Match[str]) -> int:
-    return int(
-        match.group(1)
-        or match.group(2)
-        or match.group(3)
-        or match.group(4)
-        or match.group(5)
-        or match.group(6)
-        or match.group(7)
-    )
+    return int(next(group for group in match.groups() if group))
 
 
 def alt_letter(match: re.Match[str]) -> str:
@@ -61,21 +65,16 @@ def column_lines(page, left: bool) -> str:
     return "\n".join(lines)
 
 
-def extract(pdf_path: Path) -> tuple[list[dict], int]:
-    questions = []
+def extract_blocks(
+    marker_re: re.Pattern[str], stream: str, columns: list[tuple[int, str]]
+) -> list[dict]:
     page_map: dict[int, int] = {}
-    with pdfplumber.open(pdf_path) as pdf:
-        page_count = len(pdf.pages)
-        columns = []
-        for page_index, page in enumerate(pdf.pages):
-            for left in (True, False):
-                text = column_lines(page, left)
-                for match in MARKER_RE.finditer(text):
-                    page_map.setdefault(marker_number(match), page_index + 1)
-                columns.append(text)
-        stream = "\n".join(columns)
+    for page_number, text in columns:
+        for match in marker_re.finditer(text):
+            page_map.setdefault(marker_number(match), page_number)
 
-    matches = list(MARKER_RE.finditer(stream))
+    questions = []
+    matches = list(marker_re.finditer(stream))
     for index, match in enumerate(matches):
         number = marker_number(match)
         start = match.end()
@@ -112,7 +111,41 @@ def extract(pdf_path: Path) -> tuple[list[dict], int]:
                 "extractionConfidence": 0.7,
             }
         )
-    return questions, page_count
+    # Marcadores repetidos (falsos positivos) podem gerar o mesmo número duas vezes.
+    # Mantém o bloco com enunciado mais completo e devolve em ordem numérica.
+    best: dict[int, dict] = {}
+    for question in questions:
+        current = best.get(question["number"])
+        if current is None or len(question["statementMarkdown"]) > len(current["statementMarkdown"]):
+            best[question["number"]] = question
+    return sorted(best.values(), key=lambda item: item["number"])
+
+
+def extract(pdf_path: Path) -> tuple[list[dict], int, dict[str, float | int]]:
+    with pdfplumber.open(pdf_path) as pdf:
+        page_count = len(pdf.pages)
+        columns: list[tuple[int, str]] = []
+        for page_index, page in enumerate(pdf.pages):
+            for left in (True, False):
+                columns.append((page_index + 1, column_lines(page, left)))
+    stream = "\n".join(text for _, text in columns)
+
+    tokens = stream.split()
+    stats: dict[str, float | int] = {
+        "pages": page_count,
+        "words": len(tokens),
+        "single_char_ratio": (
+            sum(1 for token in tokens if len(token) == 1) / len(tokens) if tokens else 1.0
+        ),
+    }
+
+    # Duas segmentacoes possiveis: marcadores soltos (2010/2019/2024) ou pontuados (1980-1993).
+    # A que produzir mais questoes completas vence.
+    candidates = [
+        extract_blocks(regex, stream, columns) for regex in (MARKER_RE, STRICT_MARKER_RE)
+    ]
+    questions = max(candidates, key=len)
+    return questions, page_count, stats
 
 
 def gabarito_v1(path: Path) -> dict[int, tuple[str | None, bool]]:
@@ -136,7 +169,13 @@ def gabarito_v1(path: Path) -> dict[int, tuple[str | None, bool]]:
             while position < len(tokens) - 1:
                 if tokens[position].upper() in LETTERS and tokens[position + 1].isdigit():
                     result[int(tokens[position + 1])] = (tokens[position].upper(), False)
-                    position += 6  # letra + 5 números de grupos (V/K/Q/X/Z)
+                    # 2010 usa letra + 5 números de grupos (V/K/Q/X/Z); os demais, letra + número.
+                    if position + 5 < len(tokens) and all(
+                        token.isdigit() for token in tokens[position + 2 : position + 6]
+                    ):
+                        position += 6
+                    else:
+                        position += 2
                 else:
                     position += 1
             continue
@@ -150,7 +189,27 @@ def gabarito_v1(path: Path) -> dict[int, tuple[str | None, bool]]:
             number = int(number_token)
             anulada = answer_token == "*"
             result[number] = (None if anulada else answer_token.upper(), anulada)
+    if len(result) < 10:
+        fallback = gabarito_pairs(text)
+        if len(fallback) > len(result):
+            result = fallback
     return result
+
+
+def gabarito_pairs(text: str) -> dict[int, tuple[str | None, bool]]:
+    """Fallback para tabelas antigas: letra mais frequente por número (1..90)."""
+    counts: dict[int, dict[str, int]] = {}
+    # Apenas número -> letra: em "01 1 E 01 70 B" isso evita ler "E 01" como questão 1.
+    for match in PAIR_NL.finditer(text):
+        number = int(match.group(1))
+        letter = match.group(2).upper()
+        if 1 <= number <= 90:
+            counts.setdefault(number, {})
+            counts[number][letter] = counts[number].get(letter, 0) + 1
+    return {
+        number: (max(letters, key=lambda letter: letters[letter]), False)
+        for number, letters in counts.items()
+    }
 
 
 def main() -> None:
@@ -163,7 +222,7 @@ def main() -> None:
     parser.add_argument("--day", type=int, default=1)
     args = parser.parse_args()
 
-    questions, markers = extract(args.pdf)
+    questions, markers, stats = extract(args.pdf)
     # Anos sem gabarito publicado ainda são úteis: ficam sem resposta e marcados para revisão.
     answers = gabarito_v1(args.gabarito) if args.gabarito else {}
     for question in questions:
@@ -188,9 +247,17 @@ def main() -> None:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    reason = ""
+    if not questions:
+        if int(stats["words"]) < int(stats["pages"]) * 20:
+            reason = " motivo=pdf_sem_texto_extraivel_ou_escaneado"
+        elif float(stats["single_char_ratio"]) > 0.5:
+            reason = " motivo=fonte_codificada_sem_mapeamento"
+        else:
+            reason = " motivo=marcadores_ou_alternativas_nao_reconhecidos"
     print(
         f"ano={args.year} marcadores={markers} questoes={len(questions)} "
-        f"com_gabarito={sum(1 for q in questions if q['answer'])}"
+        f"com_gabarito={sum(1 for q in questions if q['answer'])}{reason}"
     )
 
 

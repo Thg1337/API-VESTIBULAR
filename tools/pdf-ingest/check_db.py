@@ -19,4 +19,12 @@ for label, sql in [
 print("instituicoes", connection.execute("select slug, publish, license_status from institutions").fetchall())
 print("por_source", connection.execute("select source, count(*) from questions group by source order by source").fetchall())
 print("por_exame", connection.execute("select source, count(*) from exams group by source order by source").fetchall())
+print(
+    "fuvest_por_ano",
+    connection.execute(
+        "select e.year, e.day, count(q.id) from exams e "
+        "left join questions q on q.exam_id = e.id "
+        "where e.source = 'fuvest' group by e.year, e.day order by e.year, e.day"
+    ).fetchall(),
+)
 connection.close()

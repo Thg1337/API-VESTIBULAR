@@ -4,7 +4,8 @@ $root = (Get-Location).Path
 $python = Join-Path $root 'tools\pdf-ingest\.venv\Scripts\python.exe'
 $extractor = Join-Path $root 'tools\pdf-ingest\extract_fuvest.py'
 $tmp = Join-Path $root 'data\tmp'
-$reportPath = Join-Path $root 'reports\fuvest_todos_anos.md'
+# Relatorio consolidado completo x relatorio de um segundo passe parcial.
+$reportPath = if ($args.Count -gt 0) { Join-Path $root 'reports\fuvest_pendentes.md' } else { Join-Path $root 'reports\fuvest_todos_anos.md' }
 $summary = @()
 # Anos ja processados e validados separadamente (nao reprocessar).
 $skip = @(2020, 2022, 2023, 2024, 2025, 2026)
@@ -33,7 +34,7 @@ foreach ($year in $years) {
         # fuvest_2021_primeira_fase.pdf, fuvest_2006_1fase_prova_V.pdf.
         $provas = @($links | Where-Object {
             $_ -match 'primeira_fase|primeira|1fase|fase1|exame' -and
-            $_ -notmatch 'gab|notas|locais|analise|corte|coment|resol|convoc|manual'
+            $_ -notmatch 'gab|notas|locais|analise|corte|coment|resol|convoc|manual|indice|discriminacao|resultado'
         } | Sort-Object { Get-DocIndex $_ })
         # Gabaritos tambem aparecem como fuv2019.gabarito.oficial.pdf (sem "fase").
         $gabs = @($links | Where-Object {
@@ -71,12 +72,14 @@ foreach ($year in $years) {
             $env:PYTHONIOENCODING = 'utf-8'
             $pyArgs = @('--pdf', $provaPath, '--out', $jsonPath, '--year', "$year", '--url', $provas[$i], '--day', "$day")
             if ($gb) { $pyArgs += @('--gabarito', $gbPath) }
-            & $python $extractor @pyArgs 2>&1 | Out-String | Write-Output
+            $extractOutput = & $python $extractor @pyArgs 2>&1 | Out-String
+            Write-Output $extractOutput
             $parsed = Get-Content $jsonPath -Raw -Encoding utf8 | ConvertFrom-Json
             $count = @($parsed.questions).Count
             if ($count -eq 0) {
-                $summary += "| $year (dia $day) | formato nao extraido | 0 |"
-                Write-Output "$year dia$day SEM_EXTRACAO"
+                $reason = if ($extractOutput -match 'motivo=([a-z_]+)') { $Matches[1] } else { 'formato_nao_extraido' }
+                $summary += "| $year (dia $day) | $reason | 0 |"
+                Write-Output "$year dia$day SEM_EXTRACAO $reason"
             } else {
                 $env:FUVEST_YEAR = "$year"
                 $env:FUVEST_JSON = $jsonPath
