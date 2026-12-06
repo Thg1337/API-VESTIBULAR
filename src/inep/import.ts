@@ -59,6 +59,7 @@ db.pragma('foreign_keys = ON');
 db.pragma('busy_timeout = 30000');
 
 const lines: string[] = [];
+const details: string[] = [];
 let totalInserted = 0;
 let totalSkipped = 0;
 let totalInvalid = 0;
@@ -82,12 +83,12 @@ for (const year of YEARS) {
       const question = toSourceQuestion(item, year);
       if (!item.valid || !validateQuestion(question).ok) {
         invalid += 1;
-        lines.push(`| ${year} | ${day} | ${item.number} | ${item.language ?? '—'} | ${item.extractionConfidence} | inválida |`);
+        details.push(`| ${year} | ${day} | ${item.number} | ${item.language ?? '—'} | ${item.extractionConfidence} | inválida |`);
         continue;
       }
       if (!item.answer) {
         review += 1;
-        lines.push(`| ${year} | ${day} | ${item.number} | ${item.language ?? '—'} | ${item.extractionConfidence} | sem gabarito oficial |`);
+        details.push(`| ${year} | ${day} | ${item.number} | ${item.language ?? '—'} | ${item.extractionConfidence} | sem gabarito oficial |`);
       }
       if (hasCheckpoint(db, `question:inep:${year}:${item.number}:${question.language ?? ''}`)) {
         skipped += 1;
@@ -100,7 +101,7 @@ for (const year of YEARS) {
     totalSkipped += skipped;
     totalInvalid += invalid;
     totalReview += review;
-    lines.push(`| ${year} | ${day} | ${exam.questions.length} | ${inserted} | ${skipped} | ${invalid} inválidas, ${review} sem gabarito |`);
+    lines.push(`| ${year} | ${day} | ${exam.questions.length} | ${inserted} | ${skipped} | ${invalid} | ${review} |`);
   }
 }
 
@@ -111,11 +112,18 @@ const report = [
   '',
   `Fonte: ${PAGE_URL}. PDFs processados um por vez em \`data/tmp\` e apagados após a extração.`,
   '',
-  '| ano | dia | extraídas | inseridas | já existiam | observações |',
-  '|---|---|---|---|---|---|',
+  '| ano | dia | extraídas | inseridas | já existiam | inválidas | sem gabarito |',
+  '|---|---|---|---|---|---|---|',
   ...lines,
   '',
   `Total: ${totalInserted} inseridas, ${totalSkipped} já existiam, ${totalInvalid} inválidas, ${totalReview} sem gabarito oficial.`,
+  '',
+  '## Questões para revisão',
+  '',
+  '| ano | dia | número | idioma | confiança | motivo |',
+  '|---|---|---|---|---|---|',
+  ...details,
+  '',
   '',
 ].join('\n');
 writeFileSync(resolve(process.cwd(), 'reports', 'inep_2024_2026.md'), report, 'utf8');
