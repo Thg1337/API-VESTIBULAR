@@ -16,3 +16,6 @@ dist-static/
 .env.*
 !.env.example
 *.log
+
+__pycache__/
+*.pyc
