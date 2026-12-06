@@ -15,6 +15,7 @@ export interface ProcessedImage {
   width: number;
   height: number;
   bytes: number;
+  originalBytes: number;
   altText: string | null;
 }
 
@@ -44,6 +45,7 @@ export async function processImage(
     width: info.width,
     height: info.height,
     bytes: data.length,
+    originalBytes: bytes.length,
     altText,
   };
 }
@@ -82,8 +84,8 @@ export async function runImagePipeline(
 
   const findAsset = db.prepare('select url from assets where hash = ?');
   const insertAsset = db.prepare(`
-    insert or ignore into assets (question_id, url, hash, alt_text, width, height, bytes)
-    values (?, ?, ?, ?, ?, ?, ?)
+    insert or ignore into assets (question_id, url, hash, alt_text, width, height, bytes, original_bytes)
+    values (?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const updateHtml = db.prepare('update questions set statement_html = ? where id = ?');
 
@@ -125,7 +127,10 @@ export async function runImagePipeline(
           newUrl = await storage.put(assetKey(image.hash), image.webp);
           report.uploaded += 1;
         }
-        insertAsset.run(row.id, newUrl, image.hash, image.altText, image.width, image.height, image.bytes);
+        insertAsset.run(
+          row.id, newUrl, image.hash, image.altText, image.width, image.height,
+          image.bytes, image.originalBytes,
+        );
         html = rewriteImageTag(html, url, newUrl, image.altText ?? undefined);
       } catch (error) {
         // Falha: mantém a URL original no HTML e segue em frente.
@@ -173,6 +178,7 @@ export async function runImagePipeline(
         image.width,
         image.height,
         image.bytes,
+        image.originalBytes,
       );
       db.prepare('update alternatives set text = ? where id = ?').run(newUrl, alternative.id);
     } catch (error) {

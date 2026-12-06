@@ -1,0 +1,1 @@
+ALTER TABLE `assets` ADD `original_bytes` integer DEFAULT 0 NOT NULL;

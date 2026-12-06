@@ -88,6 +88,7 @@ export const assets = sqliteTable(
     width: integer('width').notNull(),
     height: integer('height').notNull(),
     bytes: integer('bytes').notNull(),
+    originalBytes: integer('original_bytes').notNull().default(0),
   },
   (table) => [uniqueIndex('assets_hash_unique').on(table.hash)],
 );
