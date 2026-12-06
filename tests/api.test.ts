@@ -167,6 +167,40 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
     sqlite.close();
   });
 
+  it('oculta instituicoes e questoes com publish = 0', async () => {
+    const sqlite = new Database(':memory:');
+    sqlite.pragma('foreign_keys = ON');
+    migrate(drizzle(sqlite), { migrationsFolder: resolve(process.cwd(), 'drizzle') });
+    sqlite
+      .prepare(
+        "insert into institutions (slug, name, publish, license_status) values ('ufrn', 'UFRN', 0, 'incerto')",
+      )
+      .run();
+    sqlite
+      .prepare("insert into exams (year, day, source, institution_id) values (2013, 2, 'ufrn', 1)")
+      .run();
+    sqlite
+      .prepare(
+        `insert into questions
+          (external_id, source, exam_id, number, area, language_key, statement_html, statement_text)
+         values ('ufrn:2013:2:1', 'ufrn', 1, 1, 'humanas', '', '<p>teste</p>', 'teste')`,
+      )
+      .run();
+    const localApp = createApp(sqlite);
+
+    const health = (await (await localApp.request('/v1/health')).json()) as {
+      exams: number;
+      questions: number;
+    };
+    expect(health).toEqual({ status: 'ok', exams: 0, questions: 0 });
+    expect(await (await localApp.request('/v1/institutions')).json()).toEqual([]);
+    expect(await (await localApp.request('/v1/questions/1')).status).toBe(404);
+    expect(
+      await (await localApp.request('/v1/questions/random?institution=ufrn')).status,
+    ).toBe(404);
+    sqlite.close();
+  });
+
   it('gera OpenAPI 3.1 e valida cada resposta contra o schema gerado', async () => {
     const docResponse = await app.request('/openapi.json');
     const doc = (await docResponse.json()) as Record<string, unknown>;

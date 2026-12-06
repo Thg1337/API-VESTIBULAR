@@ -80,4 +80,6 @@ Código MIT. Dados da enem.dev conforme a declaração deles (domínio público,
 
 ## DAO / bancas de vestibular
 
-O ENEM é a base pública (18 provas/3.285 questões). A Fuvest foi implementada e publicada em 2026-12-06 por decisão explícita do responsável, que assumiu a responsabilidade pelo uso: **2.916 questões em 57 exames/dias, 2.197 com gabarito**, `license_status = 'incerto'`. Detalhes em `docs/LICENCAS.md` e `reports/fuvest_cobertura.md`. Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.
+O ENEM é a base pública (18 provas/3.285 questões). A Fuvest foi implementada e publicada em 2026-12-06 por decisão explícita do responsável, que assumiu a responsabilidade pelo uso: **2.916 questões em 57 exames/dias, 2.197 com gabarito**, `license_status = 'incerto'`. Detalhes em `docs/LICENCAS.md` e `reports/fuvest_cobertura.md`.
+
+A UFRN (COMPERVE) foi ingerida **localmente, sem publicação**: **304 questões em 6 exames/dias** (2011–2013, dias 1 e 2, variante Inglês), todas com gabarito oficial, `publish = 0`, `license_status = 'incerto'`, aguardando autorização explícita. Cobertura e lacunas em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`. A API pública segue com 75 provas/6.201 questões (ENEM + Fuvest). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.

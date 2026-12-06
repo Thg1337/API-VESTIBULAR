@@ -9,7 +9,7 @@ O ambiente Python fica **fora do repositório** para economizar disco; recrie qu
 & 'tools\pdf-ingest\.venv\Scripts\python.exe' -m pip install -r 'tools\pdf-ingest\requirements.txt'
 ```
 
-Versão fixada: `pdfplumber==0.11.11` (lida no PyPI). Uso real:
+Versões fixadas: `pdfplumber==0.11.11` e `pymupdf==2.2` (UFRN). O PyMuPDF é usado apenas nesta ferramenta local de extração; é **AGPL-3.0** e precisa de revisão antes de qualquer redistribuição do repositório. Uso real:
 
 ```powershell
 & 'tools\pdf-ingest\.venv\Scripts\python.exe' 'tools\pdf-ingest\extract_enem.py' `
@@ -18,3 +18,10 @@ Versão fixada: `pdfplumber==0.11.11` (lida no PyPI). Uso real:
 ```
 
 Cada PDF é baixado um por vez em `data/tmp`, processado e apagado. Nenhuma questão real é gravada neste diretório — os JSONs temporários ficam em `data/tmp` (gitignored) e são importados por `pnpm import:inep`.
+
+## UFRN (COMPERVE)
+
+- `run_ufrn_all.ps1`: baixa e processa os dias 1 e 2 de 2011–2013, um PDF por vez, e apaga PDF/gabarito/JSON ao final.
+- `validate_ufrn.py`: confere alternativas, gabarito e lacunas; `audit_ufrn.py` mostra os maiores textos e possíveis vazamentos.
+- O importador é `pnpm.cmd ufrn:import`; `publish` permanece 0 até autorização explícita.
+- Detalhes de fontes, cobertura e lacunas em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`.

@@ -1,6 +1,6 @@
-"""Remove as questoes de um exame Fuvest para permitir reimportacao limpa.
+"""Remove as questoes de um exame para permitir reimportacao limpa.
 
-Uso: python cleanup_exam.py --year 1998 --day 1 --confirm
+Uso: python cleanup_exam.py --year 1998 --day 1 --source fuvest --confirm
 """
 
 import argparse
@@ -10,7 +10,7 @@ from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument("--year", type=int, required=True)
 parser.add_argument("--day", type=int, required=True)
-parser.add_argument("--source", default="fuvest")
+parser.add_argument("--source", required=True, choices=["fuvest", "ufrn"])
 parser.add_argument("--confirm", action="store_true")
 parser.add_argument("--db", type=Path, default=Path("data/enem.db"))
 args = parser.parse_args()

@@ -78,7 +78,7 @@ foreach ($t in $targets) {
       continue
     }
 
-    & $python $cleanup --year $t.year --day $t.day --confirm | Out-String | Write-Output
+    & $python $cleanup --year $t.year --day $t.day --source fuvest --confirm | Out-String | Write-Output
     $env:FUVEST_YEAR = "$($t.year)"
     $env:FUVEST_JSON = $jsonPath
     & pnpm.cmd fuvest:import 2>&1 | Out-String | Write-Output

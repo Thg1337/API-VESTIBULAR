@@ -1,1 +1,2 @@
 pdfplumber==0.11.11
+pymupdf==2.2
