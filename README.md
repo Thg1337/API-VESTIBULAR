@@ -23,7 +23,7 @@ Tudo foi colocado no disco **E:**, em `E:\API-VESTIBULAR`.
 ```powershell
 pnpm.cmd install
 pnpm.cmd db:migrate
-pnpm.cmd ingest                 # usa cache; anos padrão: 2023,2022
+pnpm.cmd ingest                 # usa cache; anos padrão: 2009–2023 (todos os disponíveis)
 pnpm.cmd dev                    # http://localhost:3000
 ```
 

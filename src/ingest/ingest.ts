@@ -18,7 +18,11 @@ const DB_PATH = resolve(process.cwd(), 'data', 'enem.db');
 const REPORTS_DIR = resolve(process.cwd(), 'reports');
 const TMP_DIR = resolve(process.cwd(), 'data', 'tmp');
 const BASE = 'https://download.inep.gov.br/enem/provas_e_gabaritos';
-const YEARS = (process.env.INGEST_YEARS ?? '2023,2022')
+const DEFAULT_YEARS = [
+  2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015,
+  2014, 2013, 2012, 2011, 2010, 2009,
+].join(',');
+const YEARS = (process.env.INGEST_YEARS ?? DEFAULT_YEARS)
   .split(',')
   .map((value) => Number(value.trim()))
   .filter((value) => Number.isInteger(value));
