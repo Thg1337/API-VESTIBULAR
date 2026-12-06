@@ -8,7 +8,11 @@ from pathlib import Path
 
 import pdfplumber
 
-MARKER_RE = re.compile(r"\{(\d{1,3})\}")
+MARKER_RE = re.compile(r"\{(\d{1,3})\}|(\d{1,3})\s*\{\s*\}")
+
+
+def marker_number(match: re.Match[str]) -> int:
+    return int(match.group(1) or match.group(2))
 ALT_RE = re.compile(r"\(([A-E])\)\s*")
 ANULADA_RE = re.compile(r"^\*|anulad", re.I)
 
@@ -49,24 +53,30 @@ def extract(pdf_path: Path) -> tuple[list[dict], int]:
             for left in (True, False):
                 text = column_lines(page, left)
                 for match in MARKER_RE.finditer(text):
-                    page_map.setdefault(int(match.group(1)), page_index + 1)
+                    page_map.setdefault(marker_number(match), page_index + 1)
                 columns.append(text)
         stream = "\n".join(columns)
 
-    parts = MARKER_RE.split(stream)
-    for index in range(1, len(parts), 2):
-        number = int(parts[index])
-        block = parts[index + 1].split("#####")[0]
+    matches = list(MARKER_RE.finditer(stream))
+    for index, match in enumerate(matches):
+        number = marker_number(match)
+        start = match.end()
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(stream)
+        block = stream[start:end].split("#####")[0]
         first_alt = ALT_RE.search(block)
         statement = block[: first_alt.start()] if first_alt else block
         statement = " ".join(statement.split())
         alternatives = []
         rest = block[first_alt.start():] if first_alt else ""
-        matches = list(ALT_RE.finditer(rest))
-        for position, match in enumerate(matches):
-            end = matches[position + 1].start() if position + 1 < len(matches) else len(rest)
-            text = " ".join(rest[match.end():end].split())
-            alternatives.append({"letter": match.group(1), "text": text})
+        alt_matches = list(ALT_RE.finditer(rest))
+        for position, alt_match in enumerate(alt_matches):
+            alt_end = (
+                alt_matches[position + 1].start()
+                if position + 1 < len(alt_matches)
+                else len(rest)
+            )
+            text = " ".join(rest[alt_match.end():alt_end].split())
+            alternatives.append({"letter": alt_match.group(1), "text": text})
         if len(alternatives) != 5 or not statement:
             continue
         letters = [item["letter"] for item in alternatives]

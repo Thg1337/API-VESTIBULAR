@@ -25,7 +25,11 @@ interface Payload {
   questions: ExtractedQuestion[];
 }
 
-const path = resolve(process.cwd(), 'data', 'tmp', 'fuvest_2026_f1_v1.json');
+const year = Number(process.env.FUVEST_YEAR ?? '2026');
+const path = resolve(
+  process.cwd(),
+  process.env.FUVEST_JSON ?? `data/tmp/fuvest_${year}_f1_v1.json`,
+);
 if (!existsSync(path)) throw new Error(`Arquivo extraído não encontrado: ${path}`);
 const payload = JSON.parse(readFileSync(path, 'utf8')) as Payload;
 
@@ -145,7 +149,7 @@ const samples = payload.questions
   );
 
 const report = [
-  '# Fuvest 2026 — 1ª fase, prova V1 (importação local)',
+  `# Fuvest ${year} — 1ª fase, prova V1 (importação local)`,
   '',
   `PDF: ${payload.sourceDocument.url}`,
   `SHA-256: ${payload.sourceDocument.sha256}`,
@@ -177,5 +181,5 @@ const report = [
   '',
 ].join('\n');
 
-writeFileSync(resolve(process.cwd(), 'reports', 'fuvest_2026.md'), report, 'utf8');
+writeFileSync(resolve(process.cwd(), 'reports', `fuvest_${year}.md`), report, 'utf8');
 console.log(`Fuvest: ${inserted} inseridas, ${skipped} já existiam, ${payload.questions.length} extraídas`);
