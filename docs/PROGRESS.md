@@ -6,6 +6,8 @@ Atualizado em: 2026-12-06 (Fase 2 em execução)
 
 **Fase 2 — Ingestão (2023 + 2022, em execução em 2026-12-06).** A Fase 1 foi concluída e aprovada; o usuário autorizou continuar sem responder às 3 perguntas, então adotei os padrões já recomendados: 2022 no lugar de 2024, pular a checagem extra de PRAGMA e manter o e-mail placeholder nos commits.
 
+**Fase 3 — Imagens:** por instrução explícita do usuário ("pode continuar mesmo sem ele ter terminado"), o código da Fase 3 está sendo escrito em paralelo. **Nenhum processamento de imagem, escrita no banco ou upload será executado** até a ingestão da Fase 2 terminar e ser conferida.
+
 Fase 0: concluída e aprovada. Fase 1: repo criado em `E:\API-VESTIBULAR` (unidade E, conforme pedido do usuário), com `node_modules`, `data` e `reports` também no disco E. Os dois documentos da Fase 0 foram copiados de `D:\API\docs` para `E:\API-VESTIBULAR\docs`. A sessão do OpenCode foi movida para `E:\API-VESTIBULAR`.
 
 Critérios de aceite da Fase 1 verificados: `pnpm.cmd typecheck` (sem saída de erro), `pnpm.cmd lint` (sem saída de erro), `pnpm.cmd test` (3 testes passaram), `pnpm.cmd db:migrate` (`Migrações aplicadas: E:\API-VESTIBULAR\data\enem.db` com todas as tabelas, incluindo `questions_fts`).
