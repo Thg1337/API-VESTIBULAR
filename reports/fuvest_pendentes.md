@@ -1,6 +1,6 @@
 ﻿# Fuvest - escala de anos (execucao local)
 
-Todos os PDFs processados um por vez em data/tmp e apagados. Nada publicado: institutions.publish = 0.
+Todos os PDFs processados um por vez em data/tmp e apagados. Relatório histórico de uma etapa intermediária: na época, nada havia sido publicado (`publish = 0`). Cobertura final em `reports/fuvest_cobertura.md`.
 
 | ano | URL da prova / motivo | questoes extraidas |
 |---|---|---|

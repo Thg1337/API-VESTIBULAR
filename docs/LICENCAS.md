@@ -1,7 +1,7 @@
 # Licenças e termos das bancas de vestibular
 
 > Este arquivo é obrigatório **antes** de baixar qualquer PDF de vestibular (regra do adendo).
-> Nenhum PDF de banca permanece em disco. A Fuvest foi publicada em 2026-12-06 por decisão explícita do responsável pelo projeto, que assumiu a responsabilidade; a licença continua registrada como **incerta**. A UFRN foi ingerida localmente em 2026-12-06 com `publish = 0`, aguardando autorização. Unicamp não teve nenhum PDF baixado por causa do `robots.txt`.
+> Nenhum PDF de banca permanece em disco. A Fuvest foi publicada em 2026-12-06 por decisão explícita do responsável pelo projeto, que assumiu a responsabilidade; a licença continua registrada como **incerta**. A UFRN também foi publicada em 2026-12-06 pela mesma autorização explícita, com `license_status = 'incerto'`. Unicamp não teve nenhum PDF baixado por causa do `robots.txt`.
 
 ## Fuvest (Fundação Universitária para o Vestibular / USP)
 
@@ -30,11 +30,11 @@ Estado no banco: `publish = 1` (visível na API) e `license_status = 'incerto'`,
 
 ### Conclusão UFRN
 
-**INCERTO.** Os cadernos são públicos, mas não há termo de redistribuição. A ingestão foi **local**, com `publish = 0` e `license_status = 'incerto'`; nenhuma questão foi publicada.
+**INCERTO.** Os cadernos são públicos, mas não há termo de redistribuição. A ingestão foi **local** e a publicação foi autorizada explicitamente pelo responsável do projeto em 2026-12-06, que assumiu a responsabilidade pelo uso: `publish = 1`, `license_status = 'incerto'`.
 
 Estado em 2026-12-06: **304 questões em 6 exames/dias** (2011–2013, dias 1 e 2), todas com gabarito oficial, `review_status = 'revisar'`. Questões com alternativas apenas em imagem foram omitidas; cobertura e lacunas em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`. PDFs processados um por vez e apagados.
 
-Para publicar a UFRN será necessária autorização explícita do responsável, como ocorreu com a Fuvest; a licença continuará registrada como incerta.
+A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_ufrn.py --confirm`, que registra a decisão em `license_notes`. A licença continua registrada como incerta.
 
 ## Unicamp (Comvest)
 

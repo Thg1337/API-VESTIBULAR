@@ -23,5 +23,5 @@ Cada PDF é baixado um por vez em `data/tmp`, processado e apagado. Nenhuma ques
 
 - `run_ufrn_all.ps1`: baixa e processa os dias 1 e 2 de 2011–2013, um PDF por vez, e apaga PDF/gabarito/JSON ao final.
 - `validate_ufrn.py`: confere alternativas, gabarito e lacunas; `audit_ufrn.py` mostra os maiores textos e possíveis vazamentos.
-- O importador é `pnpm.cmd ufrn:import`; `publish` permanece 0 até autorização explícita.
+- O importador é `pnpm.cmd ufrn:import`; a publicação foi autorizada em 2026-12-06 e aplicada por `publish_ufrn.py --confirm` (`publish = 1`, `license_status = 'incerto'`).
 - Detalhes de fontes, cobertura e lacunas em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`.

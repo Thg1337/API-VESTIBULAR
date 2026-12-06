@@ -1,6 +1,6 @@
 # Fuvest - cobertura local por ano/dia
 
-Instituicao: `fuvest`; `publish = 0`; `license_status = incerto`.
+Instituicao: `fuvest`; `publish = 1`; `license_status = incerto`.
 
 **Total: 2916 questoes em 57 exames/dias; 2197 com gabarito oficial; 2 anuladas.**
 
@@ -64,4 +64,4 @@ Instituicao: `fuvest`; `publish = 0`; `license_status = incerto`.
 | 2025 | 1 | 90 | 90 | 0 |
 | 2026 | 1 | 90 | 89 | 1 |
 
-Gerado de `data/enem.db`; instituicao nao publicada (`publish = 0`). Anos sem texto extraivel foram recuperados com OCR local quando possivel; o que falhou permanece fora, sem invencao de dados. Detalhes em `reports/fuvest_ocr.md`.
+Gerado de `data/enem.db`; instituicao publicada na API (`publish = 1`). Anos sem texto extraivel foram recuperados com OCR local quando possivel; o que falhou permanece fora, sem invencao de dados. Detalhes em `reports/fuvest_ocr.md`.

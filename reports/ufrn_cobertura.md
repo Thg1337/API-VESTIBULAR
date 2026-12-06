@@ -1,6 +1,6 @@
 # UFRN - cobertura local por ano/dia
 
-Instituicao: `ufrn`; `publish = 0`; `license_status = incerto`.
+Instituicao: `ufrn`; `publish = 1`; `license_status = incerto`.
 
 **Total: 304 questoes em 6 exames/dias; 304 com gabarito.**
 
@@ -27,4 +27,4 @@ Instituicao: `ufrn`; `publish = 0`; `license_status = incerto`.
 Dia 1: Ciencias da Natureza/Matematica + 12 Linguagens (variante Ingles). Dia 2: Ciencias Humanas + 20 Linguagens. O dia 3 e discursivo e nao entra no modelo de multipla escolha.
 Anos 2002-2010 usam PDFs por combinacao de disciplinas e ainda nao foram processados.
 Questoes com alternativas apenas em imagem foram omitidas; nenhum dado foi inventado.
-Nada foi publicado sem autorizacao explicita.
+Publicacao autorizada explicitamente pelo responsavel em 2026-12-06; `license_status` permanece incerto.

@@ -75,7 +75,8 @@ lines += [
     "modelo de multipla escolha.",
     "Anos 2002-2010 usam PDFs por combinacao de disciplinas e ainda nao foram processados.",
     "Questoes com alternativas apenas em imagem foram omitidas; nenhum dado foi inventado.",
-    "Nada foi publicado sem autorizacao explicita.",
+    "Publicacao autorizada explicitamente pelo responsavel em 2026-12-06; "
+    "`license_status` permanece incerto.",
     "",
 ]
 Path("reports/ufrn_cobertura.md").write_text("\n".join(lines), encoding="utf-8")

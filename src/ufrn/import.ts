@@ -46,8 +46,8 @@ addInstitution.run(
   payload.institution.sourceSite,
 );
 const institution = db
-  .prepare('select id from institutions where slug = ?')
-  .get(payload.institution.slug) as { id: number };
+  .prepare('select id, publish from institutions where slug = ?')
+  .get(payload.institution.slug) as { id: number; publish: number };
 
 const addExam = db.prepare(`
   insert or ignore into exams (year, day, source, source_url, institution_id)
@@ -161,7 +161,9 @@ const report = [
   `PDF: ${payload.sourceDocument.url}`,
   `SHA-256: ${payload.sourceDocument.sha256}`,
   '',
-  '**Publicação: DESLIGADA.** `institutions.publish = 0`, `license_status = incerto`.',
+  institution.publish === 1
+    ? '**Publicação: LIGADA.** `institutions.publish = 1`, `license_status = incerto`.'
+    : '**Publicação: DESLIGADA.** `institutions.publish = 0`, `license_status = incerto`.',
   'Nenhum PDF de banca ficou em disco: processado uma vez e apagado.',
   '',
   '| métrica | valor |',

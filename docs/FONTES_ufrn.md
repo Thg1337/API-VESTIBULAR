@@ -7,7 +7,7 @@
 - Anos listados: **2002–2013** (cada ano tem página `provas/provas<ano>.php` e páginas de gabarito por dia).
 - `robots.txt`: **404** em 2026-12-06 (arquivo ausente; nenhuma regra declarada).
 - Licença: **INCERTO**; rodapé com © COMPERVE/UFRN e sem termo de reuso localizado.
-- Estado no banco: `publish = 0` e `license_status = 'incerto'`. **Nada foi publicado.**
+- Estado no banco: `publish = 1` e `license_status = 'incerto'`. **Publicada na API em 2026-12-06 por autorização explícita do responsável**, que assumiu a responsabilidade pelo uso.
 
 ## Estrutura do acervo (2011–2013)
 
@@ -53,10 +53,12 @@ Nenhum dado foi inventado. As áreas vêm dos cabeçalhos de seção do próprio
 - `tools/pdf-ingest/run_ufrn_all.ps1`: baixa um PDF por vez, extrai, importa e apaga o PDF/gabarito/JSON.
 - `tools/pdf-ingest/validate_ufrn.py`: confere 4 alternativas, gabarito, enunciado e lacunas por ano/dia.
 - `tools/pdf-ingest/report_ufrn.py`: gera `reports/ufrn_cobertura.md`.
+- `tools/pdf-ingest/publish_ufrn.py`: liga `institutions.publish = 1` de forma auditável, mantendo `license_status = 'incerto'`.
 - Importador: `src/ufrn/import.ts` (`pnpm.cmd ufrn:import`), `source = 'ufrn'`, `external_id = ufrn:<ano>:<dia>:<numero>`, `review_status = 'revisar'`, `has_image = 0`.
 - O dia 1 de 2013 colide com a Fuvest no par `(ano, dia)`; a migration `0005_exams_year_day_source.sql` inclui `source` na chave única de `exams`.
 
 ## Decisão de escopo
 
-- V1 local concluída com os dias 1 e 2 de 2011–2013 (variante Inglês).
-- Nada será publicado sem autorização explícita do responsável. Se autorizado, a publicação deverá ser registrada em `docs/LICENCAS.md` e feita por script auditável, como na Fuvest.
+- V1 concluída com os dias 1 e 2 de 2011–2013 (variante Inglês).
+- Publicação autorizada explicitamente pelo responsável em 2026-12-06: `publish = 1`, `license_status` mantido como **incerto**. A decisão está registrada em `docs/LICENCAS.md`, `license_notes` e no script auditável `publish_ufrn.py`.
+- As questões seguem com `review_status = 'revisar'`; a publicação não equivale a revisão manual completa. Cobertura e lacunas continuam documentadas acima.

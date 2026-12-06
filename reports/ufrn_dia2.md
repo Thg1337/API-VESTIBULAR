@@ -1,6 +1,6 @@
 ﻿# UFRN - dia 2
 
-Prova + gabarito oficiais da COMPERVE. Um PDF por vez, apagado ao final. Nada publicado.
+Prova + gabarito oficiais da COMPERVE. Um PDF por vez, apagado ao final. Publicação autorizada em 2026-12-06; licença incerta.
 
 | ano | arquivo | questoes | com gabarito | areas | numeros ausentes |
 |---|---|---|---|---|---|

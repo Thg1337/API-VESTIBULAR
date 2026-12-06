@@ -3,7 +3,7 @@
 PDF: https://www.comperve.ufrn.br/conteudo/provas/2013/dia2.pdf
 SHA-256: 9ecc041c19b6d4f72b3f8715114953046d65da4054cf6824afd0be2adbe17fc6
 
-**Publicação: DESLIGADA.** `institutions.publish = 0`, `license_status = incerto`.
+**Publicação: LIGADA.** `institutions.publish = 1`, `license_status = incerto`.
 Nenhum PDF de banca ficou em disco: processado uma vez e apagado.
 
 | métrica | valor |
