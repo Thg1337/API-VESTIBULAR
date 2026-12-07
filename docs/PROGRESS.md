@@ -10,7 +10,8 @@ Atualizado em: 2026-12-07 (publicado em 4612a5a; lote de imagens local)
 - FGV 2025.1 q17: criado asset próprio da tirinha (1168×342), sem reutilizar o hash da q16; a FGV passou de 77 para **78 questões com imagem**.
 - FGV 2021.1–2027.1: 22 assets refeitos a 300 dpi com `altText` específico. Em 2025.2–2027.1, 20 recortes de coluna inteira (enunciado + figura) foram substituídos no lugar por recortes apenas da figura e do crédito — 2025.2 q16/q46/q49/q51/q57; 2026.1 q16/q47/q48/q50/q52/q53; 2026.2 q46/q54/q60; 2027.1 q46/q48/q54/q57/q59/q60. Em 2021.1 q60 e 2023.2 q49, as legendas oficiais estavam cortadas e o recorte foi ampliado. As coordenadas ficaram em `tools/pdf-ingest/fgv_2021_1_crops_mat.json`, `fgv_2023_2_crops.json`, `fgv_2025_2_crops.json`, `fgv_2026_1_crops.json`, `fgv_2026_2_crops.json` e `fgv_2027_1_crops.json`. A contagem FGV permaneceu em 78.
 - Os 5 timeouts do enem.dev na auditoria de URLs (2012 q56; 2013 q17/q127; 2015 q53; 2022 q115) foram rechecados e todos responderam HTTP 200; as q1/q5 de 2023 também foram conferidas no export local.
-- Estado local: **423 assets** (258 INEP, 78 FGV, 87 UFRN) e **430 WebP**; `audit:assets` 430/430, export com 423 assets/430 imagens e 0 referências quebradas; `typecheck`, `lint` e **61 testes** passaram.
+- Fuvest 2025–2026: **63 assets** criados (17 em 2025; 46 em 2026, cobrindo 35 questões, incluindo as alternativas visuais de q5 e q75). Coordenadas em `tools/pdf-ingest/fuvest_2025_crops.json` e `fuvest_2026_crops.json`.
+- Estado local: **486 assets** (258 INEP, 78 FGV, 87 UFRN, 63 Fuvest) e **493 WebP**; `audit:assets` 493/493, export com 486 assets/493 imagens e 0 referências quebradas; `typecheck`, `lint` e **61 testes** passaram.
 - Publicação: o lote está local, sem push, aguardando autorização. O Pages segue em `4612a5a` (419 assets/421 WebP). Relatório: `reports/imagens_correcoes_2026_12.md`.
 
 ## Atualização 2026-12-07 — imagens do ENEM 2024–2026

@@ -1,0 +1,242 @@
+{
+  "5": {
+    "page": 3,
+    "rect": [329, 150, 544, 245],
+    "alt": "Diagrama de orbitais moleculares mostrando a nova ligação tripla entre boro (B) e carbono (C), com a lacuna entre eles completada."
+  },
+  "5:A": {
+    "page": 3,
+    "rect": [332, 397, 429, 493],
+    "alt": "Grade do bingo de ligações com marcações para a alternativa A.",
+    "alternative_letter": "A"
+  },
+  "5:B": {
+    "page": 3,
+    "rect": [332, 500, 429, 595],
+    "alt": "Grade do bingo de ligações com marcações para a alternativa B.",
+    "alternative_letter": "B"
+  },
+  "5:C": {
+    "page": 3,
+    "rect": [332, 602, 429, 697],
+    "alt": "Grade do bingo de ligações com marcações para a alternativa C.",
+    "alternative_letter": "C"
+  },
+  "5:D": {
+    "page": 3,
+    "rect": [456, 397, 553, 493],
+    "alt": "Grade do bingo de ligações com marcações para a alternativa D.",
+    "alternative_letter": "D"
+  },
+  "5:E": {
+    "page": 3,
+    "rect": [456, 500, 553, 595],
+    "alt": "Grade do bingo de ligações com marcações para a alternativa E.",
+    "alternative_letter": "E"
+  },
+  "10": {
+    "page": 5,
+    "rect": [32, 558, 286, 704],
+    "alt": "Pintura Capeeira, de Maria Auxiliadora da Silva, com cena de capoeira em cores vibrantes."
+  },
+  "13": {
+    "page": 7,
+    "rect": [36, 186, 281, 323],
+    "alt": "Gráfico de linhas da taxa de participação na força de trabalho por sexo no Brasil, de 2012 a 2024."
+  },
+  "14:mapa": {
+    "page": 7,
+    "rect": [336, 120, 537, 323],
+    "alt": "Mapa do Brasil com o número de imigrantes incluídos no Cadastro de Pessoas com renda mensal de até meio salário-mínimo, por unidade federativa."
+  },
+  "14:grafico": {
+    "page": 7,
+    "rect": [310, 371, 563, 463],
+    "alt": "Gráfico de barras empilhadas da distribuição relativa dos vínculos ativos de emprego formal de imigrantes estrangeiros na região Sul, por escolaridade e setor, em 2023."
+  },
+  "17": {
+    "page": 8,
+    "rect": [334, 216, 539, 494],
+    "alt": "Dois gráficos de barras com a distribuição da ocupação por categoria e o rendimento médio mensal real habitual, segundo a PNAD Contínua."
+  },
+  "19": {
+    "page": 9,
+    "rect": [35, 350, 282, 580],
+    "alt": "Obra Anverso e reverso de Zero Cruzeiro, de Cildo Meireles: cédula com efígies e carimbos."
+  },
+  "22": {
+    "page": 10,
+    "rect": [42, 67, 286, 231],
+    "alt": "Charge de Marco Temporal, de Benett, com família indígena diante de uma cerca e um casal branco ao lado."
+  },
+  "23": {
+    "page": 10,
+    "rect": [313, 197, 560, 300],
+    "alt": "Gráfico de barras da área de desmatamento da Mata Atlântica, em km² por ano, de 1985 a 2024, com linha de tendência."
+  },
+  "24:foto": {
+    "page": 11,
+    "rect": [56, 175, 261, 313],
+    "alt": "Fotografia aérea de vegetação rasteira e musgos na Ilha Ardley, Antártida."
+  },
+  "24:grafico": {
+    "page": 11,
+    "rect": [32, 330, 287, 491],
+    "alt": "Gráfico de barras da evolução temporal dos índices de vegetação NDVI e TCG na Ilha Ardley, de 1986 a 2021."
+  },
+  "25": {
+    "page": 11,
+    "rect": [341, 84, 532, 256],
+    "alt": "Imagem de satélite Landsat 8 da plataforma de gelo George VI, na Antártida, em janeiro de 2020."
+  },
+  "26": {
+    "page": 12,
+    "rect": [37, 68, 151, 150],
+    "alt": "Ilustração em corte do interior da Terra, com núcleo, manto e crosta."
+  },
+  "27": {
+    "page": 12,
+    "rect": [313, 137, 560, 432],
+    "alt": "Mapa do potencial geotérmico da África, com destaque para o Quênia e áreas de muito alta a muito baixa favorabilidade."
+  },
+  "28": {
+    "page": 13,
+    "rect": [34, 69, 151, 186],
+    "alt": "Imagem gerada por inteligência artificial de uma capivara formada, de beca e chapéu de formatura, em um estádio."
+  },
+  "34": {
+    "page": 15,
+    "rect": [33, 240, 284, 414],
+    "alt": "Mapa dos principais rios da Região Hidrográfica Amazônica, com a classificação das águas em pretas, claras e intermediárias."
+  },
+  "35": {
+    "page": 15,
+    "rect": [314, 174, 559, 381],
+    "alt": "Mapa de um sistema de monitoramento de corrida de detritos, com sensores, hidrografia e curvas de nível."
+  },
+  "36": {
+    "page": 16,
+    "rect": [43, 160, 274, 294],
+    "alt": "Esquema de uma Estação Total medindo a diferença de altitude entre os pontos A e B, com miras e ângulos de inclinação."
+  },
+  "37": {
+    "page": 16,
+    "rect": [368, 206, 505, 343],
+    "alt": "Esquema de quatro prédios cilíndricos dispostos em torno de uma praça quadrada, com os pontos A, B, C, D e P."
+  },
+  "43": {
+    "page": 19,
+    "rect": [336, 67, 537, 182],
+    "alt": "Fotografia de uma exposição imersiva com projeções das obras de Van Gogh."
+  },
+  "44": {
+    "page": 20,
+    "rect": [36, 67, 281, 267],
+    "alt": "Pintura A montanha de Sainte-Victoire, de Paul Cézanne, com campos e montanha ao fundo."
+  },
+  "46": {
+    "page": 21,
+    "rect": [36, 67, 281, 232],
+    "alt": "Escultura Santíssimo Cristo da Expiação, de Francisco Ruiz Gijón, conhecida como Cristo Cachorro."
+  },
+  "52": {
+    "page": 24,
+    "rect": [93, 126, 502, 565],
+    "alt": "Mapa da reconfiguração geopolítica do Cáucaso em 2023, com Nagorno-Karabakh, rotas de transporte e bases militares."
+  },
+  "53": {
+    "page": 25,
+    "rect": [36, 132, 281, 266],
+    "alt": "Mapa da Venezuela e países vizinhos, com a área do Essequibo destacada."
+  },
+  "57": {
+    "page": 26,
+    "rect": [86, 529, 232, 635],
+    "alt": "Fotografia de um filhote de lobo-gigante branco na neve."
+  },
+  "66": {
+    "page": 28,
+    "rect": [324, 60, 549, 180],
+    "alt": "Ilustração de um braço flexionado com o cérebro no lugar do músculo."
+  },
+  "67": {
+    "page": 29,
+    "rect": [55, 260, 255, 438],
+    "alt": "Gráfico de espectrometria de massas com picos de abundância em função da razão m/z."
+  },
+  "68": {
+    "page": 29,
+    "rect": [451, 67, 560, 213],
+    "alt": "Ilustração da língua humana com as regiões associadas aos sabores doce, salgado, azedo, amargo e umami."
+  },
+  "71": {
+    "page": 30,
+    "rect": [315, 277, 566, 362],
+    "alt": "Quatro ovos cozidos por métodos diferentes, com as temperaturas finais da clara e da gema indicadas."
+  },
+  "72": {
+    "page": 31,
+    "rect": [40, 67, 277, 168],
+    "alt": "Fotografia de café filtrado e esquema do jato de água despejado no filtro, com as alturas H e D."
+  },
+  "73": {
+    "page": 31,
+    "rect": [321, 176, 551, 393],
+    "alt": "Quatro fotografias de uma colher em equilíbrio sobre uma xícara, com setas indicando deslocamentos."
+  },
+  "74": {
+    "page": 32,
+    "rect": [40, 84, 277, 325],
+    "alt": "Gráfico cartesiano com as funções f, g, h, m, n e w representadas por curvas."
+  },
+  "75:A": {
+    "page": 32,
+    "rect": [343, 116, 468, 205],
+    "alt": "Gráfico de altura em função do tempo para a alternativa A.",
+    "alternative_letter": "A"
+  },
+  "75:B": {
+    "page": 32,
+    "rect": [343, 213, 468, 302],
+    "alt": "Gráfico de altura em função do tempo para a alternativa B.",
+    "alternative_letter": "B"
+  },
+  "75:C": {
+    "page": 32,
+    "rect": [343, 309, 468, 398],
+    "alt": "Gráfico de altura em função do tempo para a alternativa C.",
+    "alternative_letter": "C"
+  },
+  "75:D": {
+    "page": 32,
+    "rect": [343, 405, 468, 494],
+    "alt": "Gráfico de altura em função do tempo para a alternativa D.",
+    "alternative_letter": "D"
+  },
+  "75:E": {
+    "page": 32,
+    "rect": [343, 502, 468, 591],
+    "alt": "Gráfico de altura em função do tempo para a alternativa E.",
+    "alternative_letter": "E"
+  },
+  "76": {
+    "page": 33,
+    "rect": [36, 131, 281, 279],
+    "alt": "Gráfico de audiometria tonal com o nível de intensidade sonora em dB por frequência em Hz."
+  },
+  "81": {
+    "page": 34,
+    "rect": [335, 160, 538, 377],
+    "alt": "Esquema de comunicação entre duas plantas por via aérea e por via solo, com emissor e receptor."
+  },
+  "84": {
+    "page": 35,
+    "rect": [318, 331, 555, 504],
+    "alt": "Esquema de células estomáticas da folha, com a seta Z indicando a passagem de escuro para claro."
+  },
+  "85": {
+    "page": 36,
+    "rect": [58, 106, 260, 245],
+    "alt": "Diagrama de dois nichos ecológicos sobrepostos, com a área N destacada."
+  }
+}

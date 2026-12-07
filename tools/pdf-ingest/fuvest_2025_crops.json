@@ -1,0 +1,87 @@
+{
+  "2": {
+    "page": 3,
+    "rect": [34, 97, 286, 284],
+    "alt": "Mapa da Amazônia Legal com áreas de garimpo ilegal, terras indígenas e proximidade de rios e lagos (MapBiomas, 2024)."
+  },
+  "3": {
+    "page": 3,
+    "rect": [311, 60, 564, 194],
+    "alt": "Charge de Jean Galvão sobre garimpo ilegal e contaminação da água."
+  },
+  "6": {
+    "page": 4,
+    "rect": [311, 286, 564, 474],
+    "alt": "Charge de Bira Dantas sobre alteridade e relações humanas."
+  },
+  "16": {
+    "page": 8,
+    "rect": [56, 296, 260, 488],
+    "alt": "Esquema de uma rampa de dois segmentos com desnível h e projeção horizontal c."
+  },
+  "17": {
+    "page": 8,
+    "rect": [311, 164, 564, 302],
+    "alt": "Fotografia aérea do cruzamento da Rua da Consolação com faixas de pedestre e os pontos O, A, B e C."
+  },
+  "18": {
+    "page": 9,
+    "rect": [34, 167, 286, 374],
+    "alt": "Gráfico da velocidade do navio MV Dali em função da hora local antes da colisão com a ponte Francis Scott Key."
+  },
+  "20": {
+    "page": 9,
+    "rect": [322, 381, 550, 610],
+    "alt": "Ilustração da evolução dos modelos atômicos de Dalton, Thomson, Rutherford e Bohr."
+  },
+  "22": {
+    "page": 10,
+    "rect": [311, 60, 570, 306],
+    "alt": "Diagramas do funcionamento de uma tela sensível ao toque por reflexão interna total, com fonte luminosa F e ângulos de incidência."
+  },
+  "47": {
+    "page": 19,
+    "rect": [311, 463, 570, 682],
+    "alt": "Mapa-múndi dos níveis médios de consumo de gordura saturada na dieta de adultos."
+  },
+  "51": {
+    "page": 21,
+    "rect": [34, 102, 288, 252],
+    "alt": "Gráfico da variação espacial da temperatura do ar por tipo de uso e ocupação do solo urbano."
+  },
+  "53": {
+    "page": 21,
+    "rect": [311, 208, 564, 380],
+    "alt": "Gráfico do clima da Estação Meteorológica Mirante de Santana, com temperaturas e precipitação."
+  },
+  "57": {
+    "page": 22,
+    "rect": [311, 400, 570, 508],
+    "alt": "Esquema de um aquecedor de mãos descartável com solução supersaturada de acetato de sódio."
+  },
+  "59": {
+    "page": 23,
+    "rect": [34, 484, 293, 656],
+    "alt": "Gráfico de curvas de expansão linear de barras de alumínio, cobre e polietileno."
+  },
+  "63": {
+    "page": 24,
+    "rect": [311, 139, 564, 340],
+    "alt": "Esquema do ciclo de captura de CO2 e produção de metano a partir de energia solar."
+  },
+  "68": {
+    "page": 26,
+    "rect": [34, 114, 293, 384],
+    "alt": "Gráfico de dispersão do PIB por pessoa versus publicações científicas por milhão de habitantes."
+  },
+  "71": {
+    "page": 27,
+    "rect": [34, 650, 285, 801],
+    "alt": "Gráfico do crescimento de uma população bacteriana com e sem antibiótico."
+  },
+  "75": {
+    "page": 28,
+    "rect": [382, 240, 490, 362],
+    "alt": "Esquema de um vaso com base e topo de raio R e parte central de raio r, com altura h."
+  }
+}

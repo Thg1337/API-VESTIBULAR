@@ -89,18 +89,34 @@ fotografia, pintura, charge, gráfico etc.). As coordenadas foram registradas em
 `fgv_2025_2_crops.json`, `fgv_2026_1_crops.json`, `fgv_2026_2_crops.json` e
 `fgv_2027_1_crops.json`; a q17 de 2025.1 foi incluída em `fgv_2025_1_crops.json`.
 
+## Fuvest 2025–2026
+
+Foram criados **63 assets** para 52 questões da Fuvest:
+
+- 2025 (17 questões): q2, q3, q6, q16, q17, q18, q20, q22, q47, q51, q53,
+  q57, q59, q63, q68, q71 e q75.
+- 2026 (35 questões, 46 assets): q5 (enunciado + A–E), q10, q13, q14 (mapa +
+  gráfico), q17 (dois gráficos), q19, q22, q23, q24 (foto + gráfico), q25,
+  q26, q27, q28, q34, q35, q36, q37, q43, q44, q46, q52, q53, q57, q66, q67,
+  q68, q71, q72, q73, q74, q75 (A–E), q76, q81, q84 e q85.
+
+As coordenadas estão em `tools/pdf-ingest/fuvest_2025_crops.json` e
+`fuvest_2026_crops.json`, com prévias em `data/tmp/fuvest_2025_crops/` e
+`data/tmp/fuvest_2026_crops/`. Os recortes de 2026 foram revisados para não
+cortar títulos, eixos ou legendas e para não incluir texto do enunciado.
+
 ## Totais e validação
 
-- Banco: **93 provas, 7.244 questões, 35.908 alternativas, 423 assets**
-  (258 INEP, 78 FGV, 87 UFRN) e **430 WebP** locais.
-- Referências de imagem: **430** (423 na tabela `assets` + 7 inline no
+- Banco: **93 provas, 7.244 questões, 35.908 alternativas, 486 assets**
+  (258 INEP, 78 FGV, 87 UFRN, 63 Fuvest) e **493 WebP** locais.
+- Referências de imagem: **493** (486 na tabela `assets` + 7 inline no
   `statement_html`); 0 arquivos faltando e 0 não referenciados.
-- Export estático: 423 assets e 430 imagens copiadas; 0 referências quebradas.
+- Export estático: 486 assets e 493 imagens copiadas; 0 referências quebradas.
 - `typecheck`, `lint`, **61 testes** e `audit:assets` passaram.
-- Conferência visual: os seis recortes ENEM 2023, os seis assets UFRN, a
-  tirinha FGV 2025.1 q17 e os 22 recortes FGV de 2021.1–2027.1 foram abertos e
-  aprovados (as legendas de 2021.1 q60 e 2023.2 q49 foram recuperadas na
-  revisão); a q43 da UFRN foi corrigida após a revisão.
+- Conferência visual: os recortes Fuvest 2025/2026 foram abertos em contact
+  sheets e aprovados; os seis recortes ENEM 2023, os seis assets UFRN, a
+  tirinha FGV 2025.1 q17 e os 22 recortes FGV de 2021.1–2027.1 seguem
+  aprovados.
 - Arquivos antigos substituídos foram removidos somente depois de confirmar que
   não havia mais referência no banco nem no HTML.
 
@@ -110,7 +126,8 @@ fotografia, pintura, charge, gráfico etc.). As coordenadas foram registradas em
 - Rechecados os 5 timeouts transitórios do enem.dev (2012 q56, 2013 q17/q127,
   2015 q53 e 2022 q115): todos responderam HTTP 200 com o tipo de imagem
   esperado; não era link quebrado.
-- Fuvest: 383 questões com pistas visuais (290 fortes) ainda sem assets.
+- Fuvest: 63 assets criados em 2025–2026; os anos 2020–2024 estão em extração
+  por subagentes e ainda não foram aplicados.
 - Ajustes visuais menores já conhecidos do ENEM 2024–2026 continuam abertos.
 - O acervo antigo do enem.dev ainda usa 1.115 imagens inline externas em 974
   questões; apenas 7 referências usam asset local.

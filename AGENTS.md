@@ -79,8 +79,9 @@ pnpm.cmd import:inep
   q49; 2025.2 q16/q46/q49/q51/q57; 2026.1 q16/q47/q48/q50/q52/q53; 2026.2
   q46/q54/q60; 2027.1 q46/q48/q54/q57/q59/q60), incluindo 20 recortes de
   coluna inteira substituídos pela figura isolada e 2 legendas recuperadas.
-  Estado local: 423 assets/430 WebP; detalhes em
-  `reports/imagens_correcoes_2026_12.md`.
+  Estado local: 486 assets/493 WebP; inclui 17 recortes da Fuvest 2025 e 46
+  recortes da Fuvest 2026 (35 questões; q5 e q75 com alternativas visuais).
+  Detalhes em `reports/imagens_correcoes_2026_12.md`.
 - Auditoria visual de 2026-12-07: as 65 imagens de alternativas estão corretas;
   restam cortes menores em q125/2025 D2 (circuito), q141/2024 D2 (título),
   q101/2025 D2 (trecho do enunciado), q34/2025 D1 e q95/2026 D2, e o `altText`
