@@ -84,11 +84,11 @@ print(exam["json"], len(payload["data"]))
 ```json
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-07T05:44:00.000Z",
+  "generatedAt": "2026-12-07T17:01:00.457Z",
   "totalExams": 93,
-  "totalQuestions": 7238,
-  "totalAlternatives": 35878,
-  "totalAssets": 409,
+  "totalQuestions": 7244,
+  "totalAlternatives": 35908,
+  "totalAssets": 419,
   "assetBase": "./assets",
   "searchIndex": "search-index.json",
   "questionMap": "question-map.json",
@@ -109,7 +109,7 @@ print(exam["json"], len(payload["data"]))
 
 Cada questão no arquivo da prova tem `id`, `examId`, `number`, `area`, `subject`, `topic`, `language`, `statementHtml`, `statementText`, `answer`, `status`, `hasImage`, `alternatives[]` e `assets[]`. Cada asset tem `url`, `altText`, `alternativeLetter` (`A`–`E` quando a imagem é uma alternativa visual, ou `null`), `width`, `height` e `bytes`.
 
-`alternativeLetter` é `null` para figuras do enunciado e `A`–`E` para figuras que pertencem à alternativa correspondente; renderize essas figuras ao lado da alternativa, não no enunciado. `hasImage` pode ser `true` mesmo com `assets: []` quando a imagem está inline no `statementHtml` (caso das imagens históricas do enem.dev); não use `assets.length` como substituto de `hasImage`.
+`alternativeLetter` é `null` para figuras do enunciado e `A`–`E` para figuras que pertencem à alternativa correspondente; renderize essas figuras ao lado da alternativa, não no enunciado. Em alternativas visuais, a descrição específica da alternativa está em `alternatives[].text`; o `altText` do asset pode repetir a descrição geral do enunciado. `hasImage` pode ser `true` mesmo com `assets: []` quando a imagem está inline no `statementHtml` (caso das imagens históricas do enem.dev); não use `assets.length` como substituto de `hasImage`.
 
 O `totalAssets` do catálogo conta os assets registrados na tabela `assets`; as duas imagens compartilhadas inline no HTML não entram nesse total. As entradas de `search-index.json` são resumos: para obter enunciado e alternativas completas, carregue o arquivo da prova indicado por `examId`.
 

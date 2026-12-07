@@ -15,16 +15,17 @@ from pathlib import Path
 import pdfplumber
 
 LETTERS = "ABCDE"
-SECTION_RE = re.compile(r"Questões de 1 a 5 \(opção (espanhol|inglês|ingles)\)", re.I)
+SECTION_RE = re.compile(r"Questões de 0?1 a 0?5 \(opção (espanhol|inglês|ingles)\)", re.I)
 QUESTION_RE = re.compile(r"^QUESTÃO\s+(\d{1,3})\s*$", re.I)
 ALT_RE = re.compile(r"^([a-e])[.)]\s+(.+)$", re.I)
 
 
-def gabarito_map(path: Path) -> dict[tuple[int, str | None], str]:
+def gabarito_map(path: Path) -> tuple[dict[tuple[int, str | None], str], set[int]]:
     with pdfplumber.open(path) as pdf:
         text = "\n".join((page.extract_text() or "") for page in pdf.pages)
     tokens = text.split()
     result: dict[tuple[int, str | None], str] = {}
+    anuladas: set[int] = set()
     index = 0
     while index < len(tokens) - 1:
         token = tokens[index].strip(".:")
@@ -33,6 +34,10 @@ def gabarito_map(path: Path) -> dict[tuple[int, str | None], str]:
             continue
         number = int(token)
         first = tokens[index + 1].strip(".:").upper()
+        if first.startswith("ANULADO"):
+            anuladas.add(number)
+            index += 2
+            continue
         if first not in LETTERS:
             index += 1
             continue
@@ -44,7 +49,7 @@ def gabarito_map(path: Path) -> dict[tuple[int, str | None], str]:
             continue
         result[(number, None)] = first
         index += 2
-    return result
+    return result, anuladas
 
 
 def area_for(year: int, day: int, number: int) -> str:
@@ -132,18 +137,24 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
-    answers = gabarito_map(args.gabarito)
+    answers, anuladas = gabarito_map(args.gabarito)
     questions = extract(args.pdf, args.year, args.day)
     result = []
     for question in questions:
         answer = answers.get((question["number"], question["language"]))
         if answer is None:
             answer = answers.get((question["number"], None))
+        annulled = question["number"] in anuladas
         letters = [alternative["letter"] for alternative in question["alternatives"]]
-        valid = len(letters) == 5 and sorted(letters) == list(LETTERS) and bool(answer)
+        valid = (
+            len(letters) == 5
+            and sorted(letters) == list(LETTERS)
+            and (bool(answer) or annulled)
+        )
         for alternative in question["alternatives"]:
-            alternative["isCorrect"] = alternative["letter"] == answer
+            alternative["isCorrect"] = (not annulled) and alternative["letter"] == answer
         question["answer"] = answer
+        question["annulled"] = annulled
         question["valid"] = valid
         question["extractionConfidence"] = 0.9 if valid else 0.4
         result.append(question)

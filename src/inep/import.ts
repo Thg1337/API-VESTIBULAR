@@ -20,6 +20,7 @@ interface ExtractedQuestion {
   answer: string | null;
   valid: boolean;
   extractionConfidence: number;
+  annulled?: boolean;
 }
 
 interface ExtractedExam {
@@ -70,6 +71,7 @@ let totalInserted = 0;
 let totalSkipped = 0;
 let totalInvalid = 0;
 let totalReview = 0;
+let totalAnnulled = 0;
 
 for (const year of YEARS) {
   for (const day of DAYS) {
@@ -87,23 +89,43 @@ for (const year of YEARS) {
 
     for (const item of exam.questions) {
       const question = toSourceQuestion(item, year);
-      if (!item.valid || !validateQuestion(question).ok) {
+      const annulled = item.annulled === true;
+      const validation = validateQuestion(question, { annulled });
+      if (!item.valid || !validation.ok) {
         invalid += 1;
-        details.push(`| ${year} | ${day} | ${item.number} | ${item.language ?? '—'} | ${item.extractionConfidence} | inválida |`);
+        details.push(`| ${year} | ${day} | ${item.number} | ${item.language ?? '—'} | ${item.extractionConfidence} | inválida: ${validation.reasons.join('; ')} |`);
         continue;
       }
-      if (!item.answer) {
+      if (annulled) totalAnnulled += 1;
+      if (!item.answer && !annulled) {
         review += 1;
         details.push(`| ${year} | ${day} | ${item.number} | ${item.language ?? '—'} | ${item.extractionConfidence} | sem gabarito oficial |`);
       }
       if (hasCheckpoint(db, `question:inep:${year}:${item.number}:${question.language ?? ''}`)) {
-        // Reexecuções também completam alternativas ausentes de importações antigas.
+        // Reexecuções completam alternativas e corrigem gabarito/status de importações antigas.
         const questionId = findQuestionId(db, examId, item.number, question.language ?? '');
-        if (questionId !== undefined) storeAlternatives(db, questionId, question.alternatives);
+        if (questionId !== undefined) {
+          storeAlternatives(db, questionId, question.alternatives);
+          db.prepare(
+            'update questions set answer = ?, answer_verified = ?, status = ? where id = ?',
+          ).run(
+            question.correctAlternative,
+            annulled || Boolean(item.answer) ? 1 : 0,
+            annulled ? 'anulada' : 'ok',
+            questionId,
+          );
+        }
         skipped += 1;
         continue;
       }
-      storeQuestion(db, examId, question, Boolean(item.answer), 'ok', 'inep');
+      storeQuestion(
+        db,
+        examId,
+        question,
+        annulled || Boolean(item.answer),
+        annulled ? 'anulada' : 'ok',
+        'inep',
+      );
       inserted += 1;
     }
     totalInserted += inserted;
@@ -125,7 +147,7 @@ const report = [
   '|---|---|---|---|---|---|---|',
   ...lines,
   '',
-  `Total: ${totalInserted} inseridas, ${totalSkipped} já existiam, ${totalInvalid} inválidas, ${totalReview} sem gabarito oficial.`,
+  `Total: ${totalInserted} inseridas, ${totalSkipped} já existiam, ${totalInvalid} inválidas, ${totalReview} sem gabarito oficial, ${totalAnnulled} anuladas oficiais.`,
   '',
   '## Questões para revisão',
   '',

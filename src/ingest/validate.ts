@@ -14,7 +14,15 @@ export interface ValidationResult {
   reasons: string[];
 }
 
-export function validateQuestion(question: SourceQuestion): ValidationResult {
+export interface ValidationOptions {
+  /** Questão anulada oficialmente: não tem gabarito e nenhuma alternativa correta. */
+  annulled?: boolean;
+}
+
+export function validateQuestion(
+  question: SourceQuestion,
+  options: ValidationOptions = {},
+): ValidationResult {
   const reasons: string[] = [];
 
   if (statementMarkdown(question).trim() === '') {
@@ -36,15 +44,24 @@ export function validateQuestion(question: SourceQuestion): ValidationResult {
   }
 
   const correct = question.alternatives.filter((alternative) => alternative.isCorrect);
-  if (correct.length !== 1) {
-    reasons.push(`esperada 1 alternativa correta, encontradas ${correct.length}`);
-  }
+  if (options.annulled) {
+    if (correct.length !== 0) {
+      reasons.push(`questão anulada não deve ter alternativa correta, encontradas ${correct.length}`);
+    }
+    if (question.correctAlternative !== null) {
+      reasons.push('questão anulada não deve ter gabarito');
+    }
+  } else {
+    if (correct.length !== 1) {
+      reasons.push(`esperada 1 alternativa correta, encontradas ${correct.length}`);
+    }
 
-  const answer = question.correctAlternative;
-  if (answer === null || !LETTERS.includes(answer)) {
-    reasons.push('gabarito da fonte ausente ou inválido');
-  } else if (correct.length === 1 && correct[0]?.letter !== answer) {
-    reasons.push(`gabarito ${answer} diverge da alternativa marcada ${correct[0]?.letter ?? '?'}`);
+    const answer = question.correctAlternative;
+    if (answer === null || !LETTERS.includes(answer)) {
+      reasons.push('gabarito da fonte ausente ou inválido');
+    } else if (correct.length === 1 && correct[0]?.letter !== answer) {
+      reasons.push(`gabarito ${answer} diverge da alternativa marcada ${correct[0]?.letter ?? '?'}`);
+    }
   }
 
   for (const alternative of question.alternatives) {

@@ -115,6 +115,24 @@ describe('validação de questão (fixtures sintéticas)', () => {
     expect(mismatch.ok).toBe(false);
     expect(mismatch.reasons.some((reason) => reason.includes('diverge'))).toBe(true);
   });
+
+  it('aceita questão anulada sem gabarito e rejeita anulada com alternativa correta', () => {
+    const annulled = syntheticQuestion({
+      correctAlternative: null,
+      alternatives: syntheticQuestion().alternatives.map((alternative) => ({
+        ...alternative,
+        isCorrect: false,
+      })),
+    });
+    expect(validateQuestion(annulled, { annulled: true })).toEqual({ ok: true, reasons: [] });
+
+    const withCorrect = syntheticQuestion({
+      correctAlternative: null,
+    });
+    const invalid = validateQuestion(withCorrect, { annulled: true });
+    expect(invalid.ok).toBe(false);
+    expect(invalid.reasons.some((reason) => reason.includes('anulada'))).toBe(true);
+  });
 });
 
 describe('sanitização e reescrita de HTML', () => {

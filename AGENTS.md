@@ -1,0 +1,78 @@
+# API-VESTIBULAR — guia para agentes
+
+Acervo open-source de provas (ENEM 2009–2026, Fuvest, UFRN e FGV) com API
+Hono/OpenAPI, banco SQLite/Drizzle e export estático publicado no GitHub Pages.
+
+## Mapa do repositório
+
+- `src/db/schema.ts` — schema Drizzle; migrations em `drizzle/`.
+- `src/api/` — rotas, schemas Zod/OpenAPI e `repository.ts`.
+- `src/inep/import.ts` — importador INEP 2024–2026; extratores em `tools/pdf-ingest/`.
+- `scripts/export-static.ts` — gera `dist-static/` (ignorado pelo Git).
+- `tests/` — Vitest; `tests/api.test.ts` e `tests/assets.test.ts` cobrem o contrato.
+- `data/enem.db` — banco versionado **vivo** (não recriar nem resetar).
+- `data/assets/` — WebP versionados; `data/tmp/` é ignorado e serve para PDFs,
+  backups, recortes e relatórios de trabalho.
+- `reports/` e `docs/` — relatórios e memória do projeto (`docs/PROGRESS.md`).
+
+## Comandos
+
+```powershell
+pnpm.cmd typecheck
+pnpm.cmd lint
+pnpm.cmd test
+pnpm.cmd audit:assets
+pnpm.cmd export:static
+pnpm.cmd import:inep
+```
+
+- Git: `D:\Program Files\Git\cmd\git.exe` (fora do PATH).
+- Python dos extratores: `tools\pdf-ingest\.venv\Scripts\python.exe`.
+- Download do INEP: `Invoke-WebRequest` (curl/fetch costumam falhar).
+- PDFs de trabalho ficam em `data/tmp/`, sempre um por vez, e são apagados depois.
+
+## Invariantes de dados
+
+- Estado de referência (2026-12-07): **93 provas, 7.244 questões, 35.908
+  alternativas, 419 assets** (258 INEP, 77 FGV, 84 UFRN), **421 WebP** locais.
+  187 questões INEP têm figura; 65 assets são de alternativas visuais A–E.
+- Preservar IDs, numeração, idioma, enunciados, alternativas e gabaritos oficiais.
+  Nunca inventar texto, gabarito ou figura; dúvida vira pendência registrada.
+- `assets.alternative_letter` é `NULL` para figura de enunciado e `A`–`E` para
+  figura de alternativa (CHECK no banco, migration `0006`).
+- Os WebP `data/assets/26/106507b5...` e `data/assets/ee/3b94e772...` são imagens
+  inline do `2023-enem-dev-unico-1.json` e **não** têm linha em `assets`; não
+  apagar nem tratar como órfãos.
+- Extrações e vínculos devem ser idempotentes: reexecutar não pode duplicar
+  questões, assets, arquivos ou referências.
+- Antes de experimentar no banco real, copie para `data/tmp/` e rode
+  `PRAGMA integrity_check`; só altere `data/enem.db` quando a tarefa pedir.
+- Validação mínima após mudanças de dados: `typecheck`, `lint`, `test`,
+  `audit:assets` e `export:static`; conferir contagens e URLs.
+
+## Segurança e publicação
+
+- **Não** fazer `git commit`, `git push`, deploy, publicação ou upload sem
+  autorização explícita do responsável.
+- Não apagar `data/enem.db`, `data/assets/` ou migrations; não usar
+  `git reset --hard`, `git clean -fd` nem `checkout` destrutivo.
+- Segredos apenas em `.env` (ignorado); nunca versionar credenciais.
+- O site público é `https://thg1337.github.io/API-VESTIBULAR/`; o export usa
+  `PUBLIC_ASSET_BASE_URL=./assets` e as URLs resolvem contra essa base.
+
+## Pendências conhecidas (2026-12-07)
+
+- O adapter do Study Hub foi implementado no clone `data/tmp/studyhub`
+  (`assets` → `files`/`altFiles`, allowlist e CSP de `https://thg1337.github.io`,
+  resolução de `./assets/...`), com 95 testes e build passando. Falta commit/push
+  no repositório separado.
+- O Pages publicado ainda está no commit `6adf59f` (409 assets/7.238 questões);
+  este lote local tem 419 assets/7.244 questões e precisa de novo push/deploy.
+- As 5 questões anuladas oficiais (`q124/2024 D2`, `q115/q118/q172/2025 D2`,
+  `q164/2026 D2`) já estão no banco com `status='anulada'`; q170/2025 e q164/2026
+  têm figuras vinculadas.
+- **Não reexecutar `attach_enem_images.py` para 2024 D2:** o script ainda
+  reproduz o recorte antigo da q102 e não conhece os ajustes manuais q102→q103,
+  q147, q151, q171, q110 e q122. Se precisar repetir, reaplicar `fix_q103.py`,
+  `fix_2024_tables.py`, `fix_q171.py` e `fix_q110_q122.py` (cópias em
+  `C:\Users\thg\AppData\Local\Temp\opencode\`) e reexportar.

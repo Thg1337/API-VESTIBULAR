@@ -1,15 +1,22 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-07 (conclusão em andamento)
+Atualizado em: 2026-12-07 (conclusão local; publicação pendente)
 
 ## Atualização 2026-12-07 — imagens do ENEM 2024–2026
 
-- Foram anexados **248 assets ENEM** (80 em 2024, 91 em 2025 e 77 em 2026), sendo **60 de alternativas visuais** (12 por letra A–E) e 188 de enunciado. O banco passou a **409 assets** e **411 WebP locais** (409 registrados + 2 inline).
-- Cobertura: **181 questões INEP com figura**; 2024 D1 11/13, 2024 D2 45/67, 2025 D1 18/18, 2025 D2 45/73, 2026 D1 17/18 e 2026 D2 45/59 (questões/assets).
-- Estado do banco: **93 provas, 7.238 questões e 35.878 alternativas**. O contrato `assets[].alternativeLetter` foi adicionado (migration 0006) e o export estático preserva o campo.
-- Validação: `typecheck`, `lint`, **60 testes**, `audit:assets` (411 referências/411 arquivos), export estático, smoke test da API e teste visual em Firefox headless sob `/API-VESTIBULAR/`.
+- Foram anexados **258 assets ENEM** (83 em 2024, 97 em 2025 e 78 em 2026), sendo **65 de alternativas visuais** (13 por letra A–E) e 193 de enunciado. O banco passou a **419 assets** e **421 WebP locais** (419 registrados + 2 inline).
+- Cobertura: **187 questões INEP com figura**; 2024 D1 11/13, 2024 D2 49/70, 2025 D1 18/18, 2025 D2 46/79, 2026 D1 17/18 e 2026 D2 46/60 (questões/assets).
+- Estado do banco: **93 provas, 7.244 questões e 35.908 alternativas**. O contrato `assets[].alternativeLetter` foi adicionado (migration 0006) e o export estático preserva o campo.
+- Validação: `typecheck`, `lint`, **61 testes**, `audit:assets` (421 referências/421 arquivos), export estático, smoke test da API e teste visual em Firefox headless sob `/API-VESTIBULAR/`.
 - Relatório detalhado: `reports/enem_imagens_2024_2026.md`.
-- Pendências: publicar o Pages (o site ainda está em 161 assets/7.233 questões); adaptar o Study Hub (allowlist de origem e `assets` → `files`/`altFiles`); importar as questões ausentes q124/2024 D2, q115/q118/q170/q172/2025 D2 e q164/2026 D2 (apenas q170 e q164 têm figuras, 6 e 1 respectivamente). As variantes de espanhol de q1–q5 já existem em 2024, 2025 e 2026.
+- Publicação anterior: o commit `6adf59f` foi enviado para `main`; CI e Pages concluíram com sucesso. O `index.json` público foi validado com **93 provas/7.238 questões/35.878 alternativas/409 assets**, e os **248 assets INEP** responderam HTTP 200 como `image/webp` sob `/API-VESTIBULAR/`.
+- Questões ausentes resolvidas: **2024 D2 q124**, **2025 D2 q115/q118/q172** e **2026 D2 q164** são anuladas oficiais e foram importadas com `status='anulada'`, sem gabarito; **2025 D2 q170** foi recuperada (alternativa E e gráficos A–E) e **2026 D2 q164** recebeu a figura do quadro. Cobertura textual INEP 2024–2026: **555/555**.
+- Auditoria de 2024 D2: o esquema de nitrogênio/carbono foi movido da q102 para a q103; as tabelas oficiais de q147, q151 e q171 (Cifra de César) foram recuperadas; as setas A–E da q122 foram refeitas em fundo branco; e o asset da q110 foi recomposto sem a caixa cinza intermediária. Com isso, 2024 D2 passou a 49 questões com figura e 70 assets.
+- Acessibilidade: 21 `altText` de figuras com duas imagens ou descrições plurais foram corrigidos (q16/q125/2024, q109/2025, q41/q157/q163/q166/q171/2026 e genéricos `(figura)`), sem alterar imagens, hashes ou URLs.
+- Idioma 2025 D1: a extração original gravou os dois blocos como inglês e o segundo sobrescreveu as alternativas do primeiro; o banco foi corrigido com as alternativas próprias e os gabaritos oficiais de cada variante (inglês E/A/D/D/D, espanhol D/C/B/A/D).
+- Pendência: publicar este novo lote (o Pages ainda está no commit `6adf59f`). O adapter do Study Hub foi implementado no clone `data/tmp/studyhub` (allowlist de origem, `assets` → `files`/`altFiles`, CSP e testes), com 95 testes e build passando, mas ainda sem commit/push no repositório separado. As variantes de espanhol de q1–q5 já existem em 2024, 2025 e 2026.
+- **Não reexecutar `attach_enem_images.py` para 2024 D2:** ele ainda reproduz o recorte antigo da q102 e não conhece os ajustes manuais q102→q103, q147, q151, q171, q110 e q122. Se precisar, reaplicar `fix_q103.py`, `fix_2024_tables.py`, `fix_q171.py` e `fix_q110_q122.py` (cópias em `C:\Users\thg\AppData\Local\Temp\opencode\`) e reexportar.
+- Agentes especializados criados em `.opencode/agents/` (`inep-ingest`, `assets-audit`, `deploy-verify`, `api-dev`) e guia compartilhado `AGENTS.md` para acelerar as próximas rodadas.
 
 ## (a) Fase atual
 
@@ -156,7 +163,7 @@ Comandos úteis no repo `E:\API-VESTIBULAR` (use `pnpm.cmd` no PowerShell):
 
 ## Classificações e seleção por ano (2026-12-07)
 
-- Auditoria das fontes usadas: enem.dev, INEP, FGV, Fuvest e UFRN só fornecem área (ou nem isso); nenhuma publica `subject`/`topic` por questão. A cobertura real permanece **0/7.233** em ambos os campos e `GET /v1/subjects` retorna `200 []`.
+- Auditoria das fontes usadas: enem.dev, INEP, FGV, Fuvest e UFRN só fornecem área (ou nem isso); nenhuma publica `subject`/`topic` por questão. A cobertura real permanece **0/7.244** em ambos os campos e `GET /v1/subjects` retorna `200 []`.
 - Adicionado `scripts/backfill-classifications.ts` com mapping explícito por `source + year + day + number + language`, preenchendo somente campos `NULL`, preservando existentes, contando sem prova/sem questão/ambíguas e idempotente na segunda execução. `data/classifications.json` está vazio porque não há fonte oficial; o formato e as limitações estão em `docs/CLASSIFICACOES.md`.
 - Documentada a seleção de prova por ano em `README.md`, `README.en.md` e nas descrições OpenAPI: sem filtros, prioriza `day = null` (ENEM/INEP); senão, a única prova do ano; senão, 404. Com filtros, usa a primeira prova por `id`; filtros que correspondem a mais de uma edição usam a de menor `id` e `day` fixa a edição.
 - Testes adicionados para agregação/filtros de `subject`/`topic`, preservação, idempotência, dry-run e seleção de prova nas duas rotas. Nenhum dado do banco foi alterado: **93 provas, 7.233 questões, 35.853 alternativas, 161 assets**; `audit:assets` 163 referências / 163 arquivos.

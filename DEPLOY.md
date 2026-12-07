@@ -36,7 +36,7 @@ O comando recria `dist-static/` e gera:
 - `question-map.json` para localizar a prova de uma questão pelo id;
 - um `.json` e um `.json.gz` por prova, com questões, alternativas e assets;
 - `api-client.js`, cliente ES module opcional com cache, busca e resolução de imagens;
-- `assets/` com as 411 imagens WebP locais (409 registradas em `assets` + 2 compartilhadas inline no HTML);
+- `assets/` com as 421 imagens WebP locais (419 registradas em `assets` + 2 compartilhadas inline no HTML);
 - `.nojekyll` para publicação direta no GitHub Pages.
 
 Por padrão as URLs de imagem ficam em `/assets/...`, o que funciona quando o site é publicado na raiz do domínio. Para publicar em subcaminho ou usar um CDN, defina `PUBLIC_ASSET_BASE_URL` (por exemplo, `https://cdn.exemplo.com/assets`) antes do export. Use `STATIC_COPY_ASSETS=false` para não copiar as imagens quando elas já estiverem em um storage externo.

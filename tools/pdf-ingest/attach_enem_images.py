@@ -474,6 +474,10 @@ def main() -> None:
     parser.add_argument("--assets", type=Path, default=DEFAULT_ASSETS)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--report", type=Path)
+    parser.add_argument(
+        "--only",
+        help="Lista de números de questão separados por vírgula; processa apenas essas.",
+    )
     args = parser.parse_args()
 
     connection = sqlite3.connect(args.db)
@@ -555,9 +559,16 @@ def main() -> None:
         merge_letterless(items, pdf[0].rect.width)
 
     # Se o caderno tem inglês e espanhol, as ocorrências 1/2 são as variantes.
+    only = {
+        int(value.strip())
+        for value in (args.only or "").split(",")
+        if value.strip().isdigit()
+    }
     targets: list[dict] = []
     skipped: list[dict] = []
     for (number, occurrence), items in sorted(assigned.items()):
+        if only and number not in only:
+            continue
         question, reason = select_question(by_number, number, occurrence)
         if question is None:
             skipped.append(

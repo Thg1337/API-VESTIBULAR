@@ -1,27 +1,27 @@
 # Relatório de armazenamento
 
-Gerado em 2026-12-07T16:28:32.800Z.
+Gerado em 2026-12-07T17:01:02.092Z.
 
 ## Dados
 
 | Métrica | Valor |
 |---|---|
 | Provas (exams) | 93 |
-| Questões (questions) | 7238 |
-| Arquivo do banco (data/enem.db) | 19189760 bytes |
+| Questões (questions) | 7244 |
+| Arquivo do banco (data/enem.db) | 20115456 bytes |
 | Cache bruto (data/cache/*.json.gz) | 1182335 bytes |
-| Imagens no bucket local (WebP) | 411 arquivos, 23362714 bytes |
-| Imagens registradas no banco | 409 assets |
-| Bytes originais das imagens convertidas | 125828685 bytes |
-| Bytes WebP registrados no banco | 23323968 bytes |
-| Média de bytes por questão (banco + cache + imagens) | 6042 bytes |
+| Imagens no bucket local (WebP) | 421 arquivos, 23427004 bytes |
+| Imagens registradas no banco | 419 assets |
+| Bytes originais das imagens convertidas | 126363055 bytes |
+| Bytes WebP registrados no banco | 23388258 bytes |
+| Média de bytes por questão (banco + cache + imagens) | 6174 bytes |
 
 ## Export estático
 
 | Formato | Tamanho |
 |---|---|
-| JSON (dist-static/*.json) | 17146985 bytes |
-| Gzip (dist-static/*.gz) | 3647898 bytes |
+| JSON (dist-static/*.json) | 17175530 bytes |
+| Gzip (dist-static/*.gz) | 3652043 bytes |
 
 ## Observações
 

@@ -2,13 +2,13 @@
 
 ## Situação atual (2026-12-07)
 
-O banco versionado tem **93 provas, 7.233 questões e 35.853 alternativas**. A
+O banco versionado tem **93 provas, 7.244 questões e 35.908 alternativas**. A
 cobertura real de classificação por questão é:
 
 | campo | questões preenchidas | total | observação |
 |---|---:|---:|---|
-| `subject` | 0 | 7.233 | nenhuma fonte usada publica disciplina por questão |
-| `topic` | 0 | 7.233 | nenhuma fonte usada publica tópico por questão |
+| `subject` | 0 | 7.244 | nenhuma fonte usada publica disciplina por questão |
+| `topic` | 0 | 7.244 | nenhuma fonte usada publica tópico por questão |
 | `GET /v1/subjects` | — | — | retorna `200 []` porque não há `subject` não nulo |
 
 Isso não é um bug da rota: é o estado real do acervo. A rota agrega apenas
@@ -116,5 +116,5 @@ antes/depois por fonte, além de `sem prova`, `sem questão`, `ambíguas` e
   `subject` vazio) e filtros `subject`/`topic` na rota de questões.
 
 Os testes controlados comprovam o comportamento da API e do mecanismo. O
-acervo real continua com cobertura **0/7.233** em ambos os campos porque a
+acervo real continua com cobertura **0/7.244** em ambos os campos porque a
 fonte não fornece o dado; uma rota vazia é o resultado correto nesse cenário.
