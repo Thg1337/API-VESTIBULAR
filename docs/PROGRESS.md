@@ -1,6 +1,6 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-07 (publicado em 4612a5a; lote de imagens local)
+Atualizado em: 2026-12-07 (publicado em 45e031a; lote de imagens publicado)
 
 ## Atualização 2026-12-07 — imagens antigas (ENEM 2023/2018, UFRN e FGV)
 
@@ -14,7 +14,7 @@ Atualizado em: 2026-12-07 (publicado em 4612a5a; lote de imagens local)
 - Fuvest 2020–2023: **170 assets** aplicados em 111 questões — 2020 (32 questões/53 assets), 2022 (36/57) e 2023 (43/60). Há alternativas visuais em 2020 q8/q10/q51/q77, 2022 q31/q61/q69/q76 e 2023 q11/q14/q82; q7/q8 de 2023 compartilham a tirinha, q73 é o prisma de dispersão e q78 o esquema Sol–Terra–Webb. A tirinha detectada no topo da p4 de 2023 pertencia a q7/q8, não a q4; q4 ficou sem figura. A 2021 ficou sem assets porque a extração textual está intercalada e não corresponde ao PDF. Coordenadas em `tools/pdf-ingest/fuvest_2020_2023_crops.json`.
 - ENEM 2024–2026: refeitos os recortes de q125/2025 D2, q141/2024 D2, q101/2025 D2 e q95/2026 D2; corrigido o `altText` da tabela da q135/2024 D2. A q34/2025 D1 foi mantida por preservar a obra visual “dezenove”.
 - Estado local: **735 assets** (258 INEP, 78 FGV, 88 UFRN, 311 Fuvest) e **742 WebP**; `audit:assets` 742/742, export com 735 assets/742 imagens e 0 referências quebradas; `typecheck`, `lint` e **61 testes** passaram. O total Fuvest inclui 1 asset da 1981 q15 presente no estado local.
-- Publicação: o lote está local, sem push, aguardando autorização. O Pages segue em `4612a5a` (419 assets/421 WebP). Relatório: `reports/imagens_correcoes_2026_12.md`.
+- Publicação: lote publicado em `45e031a`; CI e Deploy static passaram. O Pages está em `45e031a` (735 assets/742 WebP). Relatório: `reports/imagens_correcoes_2026_12.md`.
 
 ## Atualização 2026-12-07 — imagens do ENEM 2024–2026
 

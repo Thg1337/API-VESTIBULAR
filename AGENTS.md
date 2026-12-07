@@ -69,8 +69,9 @@ pnpm.cmd import:inep
   (`assets` → `files`/`altFiles`, allowlist e CSP de `https://thg1337.github.io`,
   resolução de `./assets/...`), com 95 testes e build passando. Commit local
   `2cb9f73`; falta push no repositório separado.
-- O Pages publicado está no commit `4612a5a` (93 provas/7.244 questões/419
-  assets), validado em 2026-12-07 com 258 assets INEP e 0 imagens faltando.
+- O Pages publicado está no commit `45e031a` (93 provas/7.244 questões/735
+  assets e 742 WebP), validado em 2026-12-07 com 258 assets INEP e 0 imagens
+  faltando; CI e Deploy static passaram.
 - Lote local de imagens aguardando autorização de push: recuperação das
   questões 2023 q1/q5/q44/q56/q65/q129 (recortes refeitos em segunda passada,
   sem legendas duplicadas), fórmula da 2018 q136, seis recortes

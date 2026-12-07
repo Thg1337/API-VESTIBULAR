@@ -171,7 +171,9 @@ seria pior do que manter a lacuna; a reconstrução da extração fica pendente.
 
 ## Pendências
 
-- Autorização para publicar o lote (commit local feito, sem push).
+- Lote publicado em `45e031a`; CI e Deploy static passaram. O `index.json`
+  público lista 735 assets, e uma imagem nova da Fuvest 2020 q8 respondeu HTTP
+  200 como `image/webp`. O Study Hub continua local, sem push.
 - Rechecados os 5 timeouts transitórios do enem.dev (2012 q56, 2013 q17/q127,
   2015 q53 e 2022 q115): todos responderam HTTP 200 com o tipo de imagem
   esperado; não era link quebrado.
