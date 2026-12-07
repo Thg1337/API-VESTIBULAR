@@ -36,4 +36,4 @@ A enem.dev encerra em 2023. Por decisão do usuário, os anos 2024, 2025 e 2026 
 
 ## Vestibulares (adendo)
 
-A Fuvest é a única banca de vestibular publicada nesta entrega: **2.916 questões em 57 exames/dias**, `publish = 1` por decisão do responsável, com `license_status = 'incerto'` e histórico em `docs/LICENCAS.md`. Não há termo oficial da banca. Unicamp e UERJ estão bloqueadas por `robots.txt`; Unesp e as demais seguem sem download até decisão/autorização.
+Estão publicadas quatro bancas: **ENEM** (18 provas/3.285 questões), **Fuvest** (2.916 questões/57 exames-dia), **UFRN** (312/6) e **FGV** (720/12). As três bancas de vestibular foram publicadas em 2026-12-06 por decisão explícita do responsável, que assumiu a responsabilidade pelo uso; todas mantêm `license_status = 'incerto'` e `publish = 1`, com histórico em `docs/LICENCAS.md`. A FGV tem 2026.1 com gabarito preliminar, 3 questões anuladas e 73 imagens. Unicamp e UERJ estão bloqueadas por `robots.txt`; Unesp e as demais seguem sem download até decisão/autorização.

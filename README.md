@@ -1,6 +1,6 @@
 # API ENEM aberta
 
-API REST **pública, somente leitura e sem chave**, com questões do ENEM: enunciado, alternativas, gabarito, área, ano e imagens. Os dados são reproduzíveis por scripts abertos.
+API REST **pública, somente leitura e sem chave**, com questões de **ENEM, Fuvest, UFRN e FGV**: enunciado, alternativas, gabarito, área, ano e imagens. Os dados são reproduzíveis por scripts abertos.
 
 > [Leia em English](README.en.md) · [Fontes e licenças](DATA_SOURCES.md) · [Notas da API](docs/API_NOTES.md) · [Pesquisa de extração de PDF](docs/PESQUISA_EXTRACAO.md) · [Memória de trabalho](docs/PROGRESS.md)
 
@@ -17,7 +17,7 @@ API REST **pública, somente leitura e sem chave**, com questões do ENEM: enunc
 
 O projeto pede Node 20, mas a máquina de desenvolvimento tem **Node v24.22.3** (decisão do usuário, registrada em `docs/PROGRESS.md`). Use `pnpm@12.26.0`. No PowerShell, chame `pnpm.cmd` (o `pnpm.ps1` é bloqueado pela política de execução).
 
-Tudo foi colocado no disco **E:**, em `E:\API-VESTIBULAR`.
+O projeto pode ser clonado em qualquer diretório; o banco populado e as imagens já vêm no repositório.
 
 ## Começo rápido
 
@@ -36,6 +36,7 @@ Outros comandos:
 | `pnpm.cmd test` | Vitest (unitários, integração, contrato OpenAPI, idempotência) |
 | `pnpm.cmd typecheck` | TypeScript strict |
 | `pnpm.cmd lint` | ESLint |
+| `pnpm.cmd backfill:alternatives` | completa alternativas do ENEM/INEP a partir do cache local |
 | `pnpm.cmd images` | dry-run: conta imagens e bytes WebP, sem gravar |
 | `pnpm.cmd images:confirm` | converte/envia imagens e reescreve `<img>` no banco |
 | `pnpm.cmd export:static` | gera `dist-static/` com JSON e `.gz` |

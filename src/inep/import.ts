@@ -1,7 +1,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Database from 'better-sqlite3';
-import { ensureExam, hasCheckpoint, storeQuestion } from '../ingest/store.js';
+import {
+  ensureExam,
+  findQuestionId,
+  hasCheckpoint,
+  storeAlternatives,
+  storeQuestion,
+} from '../ingest/store.js';
 import { validateQuestion } from '../ingest/validate.js';
 import type { Letter, SourceQuestion } from '../ingest/types.js';
 
@@ -91,6 +97,9 @@ for (const year of YEARS) {
         details.push(`| ${year} | ${day} | ${item.number} | ${item.language ?? '—'} | ${item.extractionConfidence} | sem gabarito oficial |`);
       }
       if (hasCheckpoint(db, `question:inep:${year}:${item.number}:${question.language ?? ''}`)) {
+        // Reexecuções também completam alternativas ausentes de importações antigas.
+        const questionId = findQuestionId(db, examId, item.number, question.language ?? '');
+        if (questionId !== undefined) storeAlternatives(db, questionId, question.alternatives);
         skipped += 1;
         continue;
       }

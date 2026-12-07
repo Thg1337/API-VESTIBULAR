@@ -7,8 +7,10 @@ import { loadOrFetchExam } from './cache.js';
 import { parseGabaritoText } from './gabarito.js';
 import {
   ensureExam,
+  findQuestionId,
   hasCheckpoint,
   questionKey,
+  storeAlternatives,
   storeQuestion,
 } from './store.js';
 import { validateQuestion } from './validate.js';
@@ -250,6 +252,9 @@ async function ingestYear(
 
     // Relatórios são gerados para todas as questões, mesmo nas reexecuções.
     if (hasCheckpoint(db, `question:${questionKey(question)}`)) {
+      // Reexecuções também completam alternativas ausentes de importações antigas.
+      const questionId = findQuestionId(db, examId, question.index, question.language ?? '');
+      if (questionId !== undefined) storeAlternatives(db, questionId, question.alternatives);
       report.skipped += 1;
       continue;
     }

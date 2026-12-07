@@ -10,7 +10,13 @@ import {
   statementToHtml,
   statementToText,
 } from '../src/ingest/normalize.js';
-import { ensureExam, hasCheckpoint, storeQuestion } from '../src/ingest/store.js';
+import {
+  ensureExam,
+  findQuestionId,
+  hasCheckpoint,
+  storeAlternatives,
+  storeQuestion,
+} from '../src/ingest/store.js';
 import type { Letter, SourceQuestion } from '../src/ingest/types.js';
 import { validateQuestion } from '../src/ingest/validate.js';
 
@@ -178,6 +184,28 @@ describe('idempotência de gravação', () => {
     expect(questions.n).toBe(1);
     expect(alternatives.n).toBe(5);
     expect(hasCheckpoint(sqlite, 'question:2099:1:')).toBe(true);
+    sqlite.close();
+  });
+
+  it('completa alternativas de uma questão já existente sem duplicar', () => {
+    const sqlite = freshDatabase();
+    const examId = ensureExam(sqlite, 2099);
+    const question = syntheticQuestion();
+    storeQuestion(sqlite, examId, question, true);
+    sqlite.prepare('delete from alternatives').run();
+
+    const questionId = findQuestionId(sqlite, examId, question.index, '');
+    expect(questionId).toBeDefined();
+    storeAlternatives(sqlite, questionId!, question.alternatives);
+
+    const alternatives = sqlite.prepare('select count(*) as n from alternatives').get() as {
+      n: number;
+    };
+    const correct = sqlite
+      .prepare('select letter from alternatives where is_correct = 1')
+      .all() as Array<{ letter: string }>;
+    expect(alternatives.n).toBe(5);
+    expect(correct).toEqual([{ letter: 'B' }]);
     sqlite.close();
   });
 

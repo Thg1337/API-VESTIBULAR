@@ -58,6 +58,41 @@ export function questionKey(question: SourceQuestion): string {
   return `${question.year}:${question.index}:${question.language ?? ''}`;
 }
 
+export function findQuestionId(
+  db: Database.Database,
+  examId: number,
+  number: number,
+  languageKey: string,
+): number | undefined {
+  const row = db
+    .prepare('select id from questions where exam_id = ? and number = ? and language_key = ?')
+    .get(examId, number, languageKey) as { id: number } | undefined;
+  return row?.id;
+}
+
+export function storeAlternatives(
+  db: Database.Database,
+  questionId: number,
+  alternatives: SourceQuestion['alternatives'],
+): void {
+  const upsert = db.prepare(`
+    insert into alternatives (question_id, letter, text, is_correct)
+    values (?, ?, ?, ?)
+    on conflict(question_id, letter) do update set
+      text = excluded.text,
+      is_correct = excluded.is_correct
+  `);
+  for (const alternative of alternatives) {
+    // Preserva a URL real do arquivo como texto simples quando a alternativa é uma imagem.
+    upsert.run(
+      questionId,
+      alternative.letter,
+      alternative.text ?? alternative.file ?? '',
+      alternative.isCorrect ? 1 : 0,
+    );
+  }
+}
+
 export function storeQuestion(
   db: Database.Database,
   examId: number,
@@ -79,13 +114,6 @@ export function storeQuestion(
        statement_html, statement_text, answer, status, has_image, answer_verified)
     values (?, ?, ?, ?, ?, null, null, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  const findQuestion = db.prepare(
-    'select id from questions where exam_id = ? and number = ? and language_key = ?',
-  );
-  const insertAlternative = db.prepare(`
-    insert or ignore into alternatives (question_id, letter, text, is_correct) values (?, ?, ?, ?)
-  `);
-
   db.transaction(() => {
     insertQuestion.run(
       externalId,
@@ -102,17 +130,9 @@ export function storeQuestion(
       hasImage,
       verified ? 1 : 0,
     );
-    const row = findQuestion.get(examId, question.index, languageKey) as { id: number } | undefined;
-    if (!row) throw new Error(`Questão não inserida: ${externalId}`);
-    for (const alternative of question.alternatives) {
-      // Preserva a URL real do arquivo como texto simples quando a alternativa é uma imagem.
-      insertAlternative.run(
-        row.id,
-        alternative.letter,
-        alternative.text ?? alternative.file ?? '',
-        alternative.isCorrect ? 1 : 0,
-      );
-    }
+    const questionId = findQuestionId(db, examId, question.index, languageKey);
+    if (questionId === undefined) throw new Error(`Questão não inserida: ${externalId}`);
+    storeAlternatives(db, questionId, question.alternatives);
     markCheckpoint(db, `question:${externalId}`);
   })();
 }
