@@ -73,8 +73,11 @@ pnpm.cmd import:inep
   assets), validado em 2026-12-07 com 258 assets INEP e 0 imagens faltando.
 - Lote local de imagens aguardando autorização de push: recuperação das
   questões 2023 q1/q5/q44/q56/q65/q129, fórmula da 2018 q136, seis recortes
-  UFRN (2011 d1 q1; 2012 d1 q43; 2013 d1 q2/q60; 2013 d2 q5/q38) e asset
-  próprio da FGV 2025.1 q17. Estado local: 423 assets/430 WebP; detalhes em
+  UFRN (2011 d1 q1; 2012 d1 q43; 2013 d1 q2/q60; 2013 d2 q5/q38), asset
+  próprio da FGV 2025.1 q17 e 20 recortes FGV de coluna inteira substituídos
+  pela figura isolada (2025.2 q16/q46/q49/q51/q57; 2026.1
+  q16/q47/q48/q50/q52/q53; 2026.2 q46/q54/q60; 2027.1
+  q46/q48/q54/q57/q59/q60). Estado local: 423 assets/430 WebP; detalhes em
   `reports/imagens_correcoes_2026_12.md`.
 - Auditoria visual de 2026-12-07: as 65 imagens de alternativas estão corretas;
   restam cortes menores em q125/2025 D2 (circuito), q141/2024 D2 (título),

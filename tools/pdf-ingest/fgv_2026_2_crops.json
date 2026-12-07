@@ -18,5 +18,20 @@
     "page": 14,
     "rect": [42.5, 206.6, 283.5, 363.2],
     "alt": "FGV 2026.2, questao 44 (ilustracao de uma cena historica)"
+  },
+  "46": {
+    "page": 15,
+    "rect": [38, 96, 288, 234],
+    "alt": "FGV 2026.2, questão 46: fila de tuk-tuks em Colombo, Sri Lanka"
+  },
+  "54": {
+    "page": 17,
+    "rect": [307, 128, 558, 324],
+    "alt": "FGV 2026.2, questão 54: fotografia de João Figueiredo em carro aberto durante a posse"
+  },
+  "60": {
+    "page": 19,
+    "rect": [307, 147, 578, 358.5],
+    "alt": "FGV 2026.2, questão 60: mapas da expansão da soja no Centro-Oeste"
   }
 }
