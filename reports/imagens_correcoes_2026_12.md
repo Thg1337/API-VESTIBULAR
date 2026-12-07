@@ -102,7 +102,9 @@ em `fgv_2025_1_crops.json`.
 - Autorização para publicar o lote (commit local feito, sem push).
 - FGV 2021.1 q60 e 2023.2 q49 continuam com recorte de coluna inteira: os PDFs
   dessas edições não estão em `data/tmp/agent_fgv/extracted`.
-- Rechecar os 4 timeouts transitórios do enem.dev.
+- Rechecados os 5 timeouts transitórios do enem.dev (2012 q56, 2013 q17/q127,
+  2015 q53 e 2022 q115): todos responderam HTTP 200 com o tipo de imagem
+  esperado; não era link quebrado.
 - Fuvest: 383 questões com pistas visuais (290 fortes) ainda sem assets.
 - Ajustes visuais menores já conhecidos do ENEM 2024–2026 continuam abertos.
 - O acervo antigo do enem.dev ainda usa 1.115 imagens inline externas em 974
