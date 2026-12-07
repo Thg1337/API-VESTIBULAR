@@ -48,7 +48,12 @@ A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_ufr
 
 **INCERTO.** Os cadernos e gabaritos são públicos, mas não há termo oficial de reuso. A ingestão foi **local** e a publicação foi **autorizada explicitamente** pelo responsável em 2026-12-06, que assumiu a responsabilidade pelo uso: `publish = 1`, `license_status = 'incerto'`, `review_status = 'revisar'` (revisão pendente por decisão do responsável).
 
-Estado em 2026-12-06: **60 questões na edição 2027.1** (Turno 2, Prova Objetiva, Tipo 1 `T2OBJ-T01`), **59 com gabarito oficial**, **1 anulada** (questão 10) e **7 com imagem**. Foram usados o ZIP oficial `rm-t01.zip` e o gabarito definitivo; apenas a versão `T01` foi importada para não duplicar as versões `T02`–`T04`. O PDF e o gabarito foram apagados após o processamento. Cobertura em `docs/FONTES_fgv.md`, `reports/fgv_cobertura.md` e `reports/fgv_2027_1.md`.
+Estado em 2026-12-06: **120 questões em 2 edições**, todas com `source = 'fgv'`, `publish = 1`, `license_status = 'incerto'` e `review_status = 'revisar'`.
+
+- **2027.1** (Turno 2, Prova Objetiva, Tipo 1 `T2OBJ-T01`): **60 questões**, **59 com gabarito definitivo**, **1 anulada** (questão 10) e **7 com imagem**. Foram usados o ZIP oficial `rm-t01.zip` e o gabarito definitivo.
+- **2026.1** (Turno 2, Prova Objetiva, Tipo 1 `T2OBJ-T01`): **60 questões**, **60 com gabarito oficial preliminar** e **6 com imagem**. Foi usado o ZIP oficial `dupla-ae_0.zip`; o gabarito incluído é identificado como preliminar e não foi localizada versão definitiva publicada.
+
+Apenas a versão `T01` de cada edição foi importada para não duplicar as versões `T02`–`T04`. Os PDFs, ZIPs e gabaritos foram apagados após o processamento. Cobertura em `docs/FONTES_fgv.md`, `reports/fgv_cobertura.md`, `reports/fgv_2027_1.md` e `reports/fgv_2026_1.md`.
 
 A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_fgv.py --confirm`, que registra a decisão em `license_notes`. A licença continua registrada como incerta e a revisão permanece pendente (`review_status = 'revisar'`).
 

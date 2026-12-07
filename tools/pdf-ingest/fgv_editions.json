@@ -1,0 +1,71 @@
+{
+  "institution": "fgv",
+  "expected_sections": {
+    "matematica": 15,
+    "linguagens": 30,
+    "humanas": 15
+  },
+  "expected_languages": {
+    "portugues": 15,
+    "ingles": 15
+  },
+  "editions": [
+    {
+      "year": 2027,
+      "day": 1,
+      "label": "2027.1",
+      "version": "T01",
+      "pages": 24,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2026-10/materiais/rm-t01.zip",
+      "source_sha256": "cdaee937671df3833a2031a629d23c158197a3151637f0c2e69c7c5887dbd702",
+      "gabarito_url": "https://vestibular.fgv.br/sites/default/files/2026-11/materiais/vestibular-fgv-unificado-2027.1_gabarito_definitivo_prova18-10-26_0.pdf",
+      "gabarito_sha256": "a221284858c1cd08adfb8a2cacfe2be05989c69e4e9665dbfe2e8f777abaa753",
+      "gabarito_status": "definitivo",
+      "answers": "DCBACDEBD*BBEEBBDECDCAAACEEACBDEBEACCADBEABCDDAECCDCEEEDBBCA",
+      "images": [16, 46, 48, 54, 57, 59, 60],
+      "image_notes": {
+        "16": "tirinha de Caco Galhardo",
+        "46": "publicação da conta @thenews.cc",
+        "48": "foto de Maria da Penha",
+        "54": "duas fotografias da Praça dos Três Poderes",
+        "57": "pirâmide demográfica do Japão",
+        "59": "dois gráficos da matriz energética da UE",
+        "60": "mapa do Cinturão de Fogo do Pacífico"
+      },
+      "notes": [
+        "O ZIP oficial também contém T2OBJ-T02 a T2OBJ-T04 (mesma prova em outras ordens). Apenas a versão T01 foi importada para não duplicar questões.",
+        "O RM-T01.pdf é discursivo (redação e 8 questões de matemática) e ficou fora do escopo de múltipla escolha.",
+        "Transcrições curadas conferidas no PDF: q5 (símbolo de grau), q10 (expoente x²) e q12 (fração da fórmula do efeito Doppler)."
+      ]
+    },
+    {
+      "year": 2026,
+      "day": 1,
+      "label": "2026.1",
+      "version": "T01",
+      "pages": 24,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2025-12/materiais/dupla-ae_0.zip",
+      "source_sha256": "e1e011fdd9ebe7b8b845d98787d85b15ec8a47c1ed2ea2ca04845604fa01c3be",
+      "gabarito_url": null,
+      "gabarito_member_hint": "Gabarito",
+      "gabarito_sha256": "7030bb047afb7c445e8efd0a3935ea47c1d120d477e9ca87da67dface09d3131",
+      "gabarito_status": "preliminar (não foi localizada versão definitiva publicada)",
+      "answers": "CBADDCBABBECEDAECADBDAAAAEBAAEBADCEDADBEBEACCEABEDBEAEBECDED",
+      "images": [16, 47, 48, 50, 52, 53],
+      "image_notes": {
+        "16": "tirinha de Bob Thaves (Frank & Ernest)",
+        "47": "foto de Vladimir Putin e Xi Jinping",
+        "48": "obra de Maxwell Alexandre, série Pardo é Papel",
+        "50": "pintura Coroação de uma rainha negra na festa de reis",
+        "52": "desenho da Inscrição da Gavia",
+        "53": "charge de Biganti sobre a sucessão de Médici"
+      },
+      "notes": [
+        "O ZIP oficial contém T2OBJ-T01 a T2OBJ-T04 (mesma prova em outras ordens) e materiais discursivos. Apenas a versão T01 foi importada.",
+        "O gabarito incluído no ZIP é identificado como preliminar; não foi localizada versão definitiva publicada na página oficial de provas e gabaritos.",
+        "Tabelas das questões 2 e 7 reconstruídas em markdown a partir do PDF; fórmulas das questões 13 e 15 transcritas do PDF (a linearização perdia a fração).",
+        "O marcador da questão 16 anuncia 'quatro questões', mas o texto também fundamenta a questão 21; o texto de apoio foi mantido para as cinco questões."
+      ]
+    }
+  ]
+}

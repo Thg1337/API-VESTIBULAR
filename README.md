@@ -56,7 +56,7 @@ Para ingerir outros anos: `INGEST_YEARS=2021,2020,... pnpm.cmd ingest`. Use `ENE
 - `GET /v1/health`
 - `GET /openapi.json` e `GET /docs`
 
-Anos com uma única prova publicada (ex.: FGV 2027) são retornados sem filtro. Anos com várias provas exigem `institution`, `source` ou `day`; por exemplo, `GET /v1/exams/2011?institution=ufrn&day=2`.
+Anos com uma única prova publicada (ex.: FGV 2027) são retornados sem filtro. Anos com várias provas exigem `institution`, `source` ou `day`; por exemplo, `GET /v1/exams/2011?institution=ufrn&day=2` ou `GET /v1/exams/2026?institution=fgv`.
 
 Paginação: `limit` padrão 20, máximo 100; resposta `{ data, pagination: { total, limit, offset } }`.
 Erros: `{ "error": { "code", "message" } }` com 400/404/429/500.
@@ -65,7 +65,7 @@ Exemplo real:
 
 ```powershell
 curl.exe http://localhost:3000/v1/health
-# {"status":"ok","exams":82,"questions":6573}
+# {"status":"ok","exams":83,"questions":6633}
 ```
 
 ## Configuração de imagens
@@ -86,6 +86,6 @@ O ENEM é a base pública (18 provas/3.285 questões). A Fuvest foi implementada
 
 A UFRN (COMPERVE) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **312 questões em 6 exames/dias** (2011–2013, dias 1 e 2, variante Inglês), todas com gabarito oficial, `publish = 1`, `license_status = 'incerto'`. A cobertura agora é integral (60/60 e 44/44 por ano), com **84 questões com imagem** e revisão aprovada. Detalhes em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`.
 
-A FGV (Vestibular Unificado) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **60 questões na edição 2027.1** (Turno 2, Prova Objetiva, Tipo 1 `T2OBJ-T01`), **59 com gabarito oficial**, **1 anulada** (questão 10) e **7 com imagem**, `publish = 1`, `license_status = 'incerto'`. A revisão permanece pendente (`review_status = 'revisar'`) por decisão explícita do responsável. Detalhes em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.
+A FGV (Vestibular Unificado) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **120 questões em 2 edições** (2027.1 e 2026.1, Turno 2, Prova Objetiva, Tipo 1 `T2OBJ-T01`), **119 com gabarito oficial**, **1 anulada** (2027.1, questão 10) e **13 com imagem**, `publish = 1`, `license_status = 'incerto'`. O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva publicada. A revisão permanece pendente (`review_status = 'revisar'`) por decisão explícita do responsável. Detalhes em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.
 
-A API pública passa a ter **82 provas/6.573 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.
+A API pública passa a ter **83 provas/6.633 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.

@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 import pymupdf
@@ -38,11 +39,11 @@ HEADER_PREFIXES = (
     "Tipo 1 – T2OBJ",
 )
 PASSAGE_MARKER = re.compile(
-    r"^Texto para (?:as questões de (\d+) a (\d+)|as próximas (\d+) questões)\.?",
+    r"^Texto para\b.*?quest(?:ões|ão)(?:\s+de\s+\d+\s+a\s+\d+)?[.:]?",
     re.IGNORECASE,
 )
 PASSAGE_MARKER_ANYWHERE = re.compile(
-    r"Texto para (?:as questões de \d+ a \d+|as próximas \d+ questões)\.?",
+    r"\bTexto para\b.*?quest(?:ões|ão)(?:\s+de\s+\d+\s+a\s+\d+)?",
     re.IGNORECASE,
 )
 QUESTION_START = re.compile(r"^(\d{1,2})(?:\s+|$)(.*)$", re.DOTALL)
@@ -64,6 +65,71 @@ MATH_FIXES: dict[int, tuple[tuple[str, str], ...]] = {
         ),
     ),
 }
+MATH_FIXES_BY_YEAR: dict[int, dict[int, tuple[tuple[str, str], ...]]] = {
+    2027: MATH_FIXES,
+    2026: {
+        # Expoentes sobrescritos em "X2, Y2 e Z2".
+        6: ((r"\bX2\b", "X²"), (r"\bY2\b", "Y²"), (r"\bZ2\b", "Z²")),
+        # Tabela 3x3 linearizada pelo extrator; reconstruida como tabela markdown.
+        2: (
+            (
+                re.escape(
+                    "progressões aritméticas: A 12 16 18 B C D X 32 O valor de X é:"
+                ),
+                "progressões aritméticas:\n\n"
+                "| | | |\n"
+                "|---|---|---|\n"
+                "| A | 12 | 16 |\n"
+                "| 18 | B | C |\n"
+                "| D | X | 32 |\n\n"
+                "O valor de X é:",
+            ),
+        ),
+        # Tabela de resultados do torneio, tambem linearizada.
+        7: (
+            (
+                re.escape(
+                    "Jogadora Resultados Carla 110010 Drica 100111 Érica 001001 "
+                    "Fernanda ****** Os resultados de Fernanda foram:"
+                ),
+                "\n\n| Jogadora | Resultados |\n"
+                "|---|---|\n"
+                "| Carla | 110010 |\n"
+                "| Drica | 100111 |\n"
+                "| Érica | 001001 |\n"
+                "| Fernanda | ****** |\n\n"
+                "Os resultados de Fernanda foram:",
+            ),
+        ),
+        # Formula de log e expoentes sobrescritos nas alternativas.
+        13: (
+            (re.escape("𝐿= 10 ⋅𝑙𝑜𝑔10 ( 𝐼 𝐼0)"), "L = 10 · log10(I/I0)"),
+            ("𝐿𝑅=120 dB", "L_R = 120 dB"),
+            ("𝐿𝐵=60 dB", "L_B = 60 dB"),
+            ("𝐼𝑅", "I_R"),
+            ("𝐼𝐵", "I_B"),
+            ("𝐼0", "I0"),
+            ("𝐼", "I"),
+            (re.escape("(W/m2)"), "(W/m²)"),
+            ("W/m2", "W/m²"),
+            (r"^102;?$", "10²;"),
+            (r"^103;?$", "10³;"),
+            (r"^104;?$", "10⁴;"),
+            (r"^105;?$", "10⁵;"),
+            (r"^106[.;]?$", "10⁶."),
+        ),
+        # Formula do modelo sazonal; a fracao empilhada foi linearizada sem a barra.
+        15: (
+            (
+                re.escape("2⋅𝜋⋅𝑡 O modelo 𝑃(𝑡) = 𝐴⋅cos( 12 ) + 𝐵"),
+                "O modelo P(t) = A · cos(2πt/12) + B",
+            ),
+            ("𝑡", "t"),
+            ("𝐴", "A"),
+            ("𝐵", "B"),
+        ),
+    },
+}
 
 
 def clean_line(text: str) -> str:
@@ -83,19 +149,35 @@ def block_text(block: dict) -> str:
     return " ".join(block_lines(block))
 
 
-def parse_answers(pdf_path: Path, version: int) -> dict[int, str | None]:
-    with pymupdf.open(pdf_path) as document:
-        if not 1 <= version <= document.page_count:
-            raise SystemExit(f"Versao {version} fora do gabarito com {document.page_count} paginas")
-        page = document[version - 1]
-        tokens: list[str] = []
-        for line in page.get_text().splitlines():
-            token = line.strip()
-            if re.fullmatch(r"[A-E*]", token):
-                tokens.append(token)
+def answers_from_document(document: pymupdf.Document, version: int) -> dict[int, str | None]:
+    if not 1 <= version <= document.page_count:
+        raise SystemExit(f"Versao {version} fora do gabarito com {document.page_count} paginas")
+    page = document[version - 1]
+    tokens: list[str] = []
+    for line in page.get_text().splitlines():
+        token = line.strip()
+        if re.fullmatch(r"[A-E*]", token):
+            tokens.append(token)
     if len(tokens) < 60:
         raise SystemExit(f"Gabarito incompleto na versao {version}: {len(tokens)} respostas")
     return {number: (None if token == "*" else token) for number, token in enumerate(tokens[:60], 1)}
+
+
+def parse_answers(pdf_path: Path, version: int) -> dict[int, str | None]:
+    with pymupdf.open(pdf_path) as document:
+        return answers_from_document(document, version)
+
+
+def parse_answers_zip(zip_path: Path, member: str | None, version: int) -> dict[int, str | None]:
+    with zipfile.ZipFile(zip_path) as archive:
+        if member is None:
+            candidates = [name for name in archive.namelist() if "Gabarito" in name]
+            if len(candidates) != 1:
+                raise SystemExit(f"Esperava 1 gabarito no ZIP; encontrei {len(candidates)}")
+            member = candidates[0]
+        data = archive.read(member)
+    with pymupdf.open(stream=data, filetype="pdf") as document:
+        return answers_from_document(document, version)
 
 
 def collect_pages(pdf_path: Path) -> list[list[tuple[float, float, str]]]:
@@ -133,32 +215,24 @@ def strip_passage_marker(text: str) -> str:
     return PASSAGE_MARKER.sub("", text).strip()
 
 
-def extract(pdf_path: Path, answers: dict[int, str | None]) -> list[dict]:
+def extract(pdf_path: Path, answers: dict[int, str | None], year: int) -> list[dict]:
     pages = collect_pages(pdf_path)
     questions: dict[int, dict] = {}
     passage: list[str] = []
     section: str | None = None
     language: str | None = None
     current: int | None = None
+    fixes = MATH_FIXES_BY_YEAR.get(year, {})
 
     for page_number, blocks in enumerate(pages, 1):
-        column: int | None = None
-        new_column = True
         for x, y, text in blocks:
-            this_column = 0 if x < 300 else 1
-            if column is None or this_column != column:
-                current = None
-                column = this_column
-                new_column = True
-
             is_section = text in SECTION_AREAS
             match = QUESTION_START.match(text)
-            is_question = bool(match and 1 <= int(match.group(1)) <= 60)
-
-            if new_column:
-                if not is_question and not is_section:
-                    passage = []
-                new_column = False
+            number = int(match.group(1)) if match else None
+            expected = len(questions) + 1
+            is_question = bool(
+                match and number is not None and 1 <= number <= 60 and number == expected
+            )
 
             if is_section:
                 section = SECTION_AREAS[text]
@@ -172,33 +246,31 @@ def extract(pdf_path: Path, answers: dict[int, str | None]) -> list[dict]:
                 prefix = text[: marker_anywhere.start()].strip()
                 if prefix and current is not None:
                     questions[current]["lines"].append(prefix)
+                suffix = text[marker_anywhere.end() :].strip().lstrip(" .;:")
                 current = None
-                passage = []
+                passage = [suffix] if suffix else []
                 continue
 
-            if match:
-                number = int(match.group(1))
-                if 1 <= number <= 60 and number not in questions:
-                    current = number
-                    questions[number] = {
-                        "number": number,
-                        "page": page_number,
-                        "section": section,
-                        "language": language,
-                        "passage": strip_passage_marker(" ".join(passage)),
-                        "lines": [],
-                    }
-                    rest = clean_line(match.group(2))
-                    if rest:
-                        questions[number]["lines"].append(rest)
-                    continue
+            if is_question and match and number is not None:
+                current = number
+                questions[number] = {
+                    "number": number,
+                    "page": page_number,
+                    "section": section,
+                    "language": language,
+                    "passage": strip_passage_marker(" ".join(passage)),
+                    "lines": [],
+                }
+                rest = clean_line(match.group(2))
+                if rest:
+                    questions[number]["lines"].append(rest)
+                continue
 
             if current is not None:
                 questions[current]["lines"].append(text)
             else:
                 passage.append(strip_passage_marker(text))
         current = None
-        column = None
 
     # O texto de apoio de q17-q22 comeca na coluna direita da pagina 8 sem o
     # marcador "Texto para...". As questoes 18-22 herdam o mesmo texto de q17.
@@ -225,7 +297,7 @@ def extract(pdf_path: Path, answers: dict[int, str | None]) -> list[dict]:
             alternatives.append({"letter": letter, "text": text})
         if len(alternatives) != 5:
             raise SystemExit(f"Questao {number} com {len(alternatives)} alternativas")
-        for pattern, replacement in MATH_FIXES.get(number, ()):
+        for pattern, replacement in fixes.get(number, ()):
             stem = re.sub(pattern, replacement, stem)
             for alternative in alternatives:
                 alternative["text"] = re.sub(pattern, replacement, alternative["text"])
@@ -233,7 +305,10 @@ def extract(pdf_path: Path, answers: dict[int, str | None]) -> list[dict]:
             raise SystemExit(f"Questao {number} sem area")
         statement = stem
         if question["passage"]:
-            statement = f"{question['passage']}\n\n{stem}"
+            passage_text = re.sub(
+                r"^(\d+)\.\s", r"\1\\. ", strip_passage_marker(question["passage"])
+            )
+            statement = f"{passage_text}\n\n{stem}"
         answer = answers.get(number)
         result.append(
             {
@@ -257,7 +332,10 @@ def extract(pdf_path: Path, answers: dict[int, str | None]) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pdf", type=Path, required=True)
-    parser.add_argument("--gabarito-pdf", type=Path, required=True)
+    gabarito = parser.add_mutually_exclusive_group(required=True)
+    gabarito.add_argument("--gabarito-pdf", type=Path)
+    gabarito.add_argument("--gabarito-zip", type=Path)
+    parser.add_argument("--gabarito-member", default=None)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--day", type=int, required=True)
@@ -265,8 +343,11 @@ def main() -> None:
     parser.add_argument("--version", type=int, default=1)
     args = parser.parse_args()
 
-    answers = parse_answers(args.gabarito_pdf, args.version)
-    questions = extract(args.pdf, answers)
+    if args.gabarito_zip is not None:
+        answers = parse_answers_zip(args.gabarito_zip, args.gabarito_member, args.version)
+    else:
+        answers = parse_answers(args.gabarito_pdf, args.version)
+    questions = extract(args.pdf, answers, args.year)
     pdf_hash = hashlib.sha256(args.pdf.read_bytes()).hexdigest()
     with pymupdf.open(args.pdf) as document:
         pages = document.page_count
