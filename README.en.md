@@ -40,6 +40,20 @@ Years with a single published exam (e.g. FGV 2027) need no filter. Years with mu
 
 Pagination: `limit` defaults to 20, max 100; responses use `{ data, pagination }`. Errors: `{ "error": { "code", "message" } }`.
 
+## Quick integration (static dataset)
+
+The GitHub Pages site ships an ES module client and a lightweight search index:
+
+```js
+import { createClient } from 'https://thg1337.github.io/API-VESTIBULAR/api-client.js';
+
+const api = createClient();
+const exam = await api.findExam({ year: 2026, source: 'fgv', day: 2 });
+const questions = await api.getQuestions(exam.id);
+```
+
+The site sends `Access-Control-Allow-Origin: *`. See [`docs/INTEGRACAO.md`](docs/INTEGRACAO.md) for the full guide.
+
 ## Legal
 
 Code is MIT. ENEM data follows enem.dev's public-domain statement; official INEP answer keys are used only for verification. Fuvest, UFRN and FGV are published with `license_status = 'incerto'` by explicit decision of the responsible party, who assumed responsibility for use. Image reuse terms are unclear. See `DATA_SOURCES.md` and `docs/LICENCAS.md`.

@@ -51,12 +51,41 @@ function fileStem(year: number, day: number | null, source: string, id: number):
 
 try {
   const exams = listExams(db, 1000, 0);
+  const searchEntries: Array<{
+    id: number;
+    examId: number;
+    year: number;
+    day: number | null;
+    source: string;
+    number: number;
+    area: string;
+    subject: string | null;
+    topic: string | null;
+    language: string | null;
+    answer: string | null;
+    status: string;
+    hasImage: boolean;
+    preview: string;
+  }> = [];
+  const sourceCounts = new Map<string, { exams: number; questions: number }>();
+  let totalAlternatives = 0;
+  let totalAssets = 0;
   const index = {
+    formatVersion: 1,
     generatedAt: new Date().toISOString(),
     source: 'enem.dev + INEP + FUVEST + FGV + UFRN',
+    repository: 'https://github.com/Thg1337/API-VESTIBULAR',
+    license: 'incerto',
     assetBase,
     totalExams: exams.data.length,
     totalQuestions: 0,
+    totalAlternatives: 0,
+    totalAssets: 0,
+    sources: [] as Array<{ source: string; exams: number; questions: number }>,
+    searchIndex: 'search-index.json',
+    searchIndexGz: 'search-index.json.gz',
+    questionMap: 'question-map.json',
+    questionMapGz: 'question-map.json.gz',
     exams: [] as Array<{
       id: number;
       year: number;
@@ -81,6 +110,32 @@ try {
       statementHtml: withAssetBaseInHtml(question.statementHtml),
       assets: question.assets.map((asset) => ({ ...asset, url: withAssetBase(asset.url) })),
     }));
+
+    const sourceStat = sourceCounts.get(exam.source) ?? { exams: 0, questions: 0 };
+    sourceStat.exams += 1;
+    sourceStat.questions += questions.length;
+    sourceCounts.set(exam.source, sourceStat);
+
+    for (const question of result.data) {
+      totalAlternatives += question.alternatives.length;
+      totalAssets += question.assets.length;
+      searchEntries.push({
+        id: question.id,
+        examId: exam.id,
+        year: exam.year,
+        day: exam.day,
+        source: exam.source,
+        number: question.number,
+        area: question.area,
+        subject: question.subject,
+        topic: question.topic,
+        language: question.language,
+        answer: question.answer,
+        status: question.status,
+        hasImage: question.hasImage,
+        preview: question.statementText.replace(/\s+/g, ' ').trim().slice(0, 180),
+      });
+    }
     const payload = JSON.stringify(
       { exam, data: questions, pagination: result.pagination },
       null,
@@ -104,6 +159,34 @@ try {
     index.totalQuestions += questions.length;
   }
 
+  index.totalAlternatives = totalAlternatives;
+  index.totalAssets = totalAssets;
+  index.sources = [...sourceCounts.entries()]
+    .map(([source, counts]) => ({ source, ...counts }))
+    .sort((a, b) => a.source.localeCompare(b.source));
+
+  const searchPayload = JSON.stringify({
+    generatedAt: index.generatedAt,
+    total: searchEntries.length,
+    questions: searchEntries,
+  });
+  writeFileSync(join(outDir, 'search-index.json'), searchPayload, 'utf8');
+  writeFileSync(
+    join(outDir, 'search-index.json.gz'),
+    gzipSync(Buffer.from(searchPayload, 'utf8'), { level: 9 }),
+  );
+
+  const questionMapPayload = JSON.stringify({
+    generatedAt: index.generatedAt,
+    total: searchEntries.length,
+    questions: Object.fromEntries(searchEntries.map((question) => [question.id, question.examId])),
+  });
+  writeFileSync(join(outDir, 'question-map.json'), questionMapPayload, 'utf8');
+  writeFileSync(
+    join(outDir, 'question-map.json.gz'),
+    gzipSync(Buffer.from(questionMapPayload, 'utf8'), { level: 9 }),
+  );
+
   writeFileSync(join(outDir, 'index.json'), JSON.stringify(index, null, 2), 'utf8');
   writeFileSync(
     join(outDir, 'index.json.gz'),
@@ -116,6 +199,10 @@ try {
     readFileSync(resolve(root, 'scripts', 'static-index.html'), 'utf8'),
   );
   writeFileSync(join(outDir, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+  writeFileSync(
+    join(outDir, 'api-client.js'),
+    readFileSync(resolve(root, 'scripts', 'static-api-client.js'), 'utf8'),
+  );
 
   let copiedAssets = 0;
   if (copyAssets && existsSync(assetsDir)) {
@@ -136,6 +223,7 @@ try {
 
   console.log(`Export estatico: ${outDir}`);
   console.log(`Provas: ${index.totalExams}; questoes: ${index.totalQuestions}`);
+  console.log(`Busca: ${searchEntries.length} entradas; alternativas: ${totalAlternatives}; assets: ${totalAssets}`);
   console.log(`Imagens: ${copiedAssets}${copyAssets ? '' : ' (copia desativada)'}; base: ${assetBase}`);
   console.log(`Tamanho JSON: ${normalBytes} bytes; tamanho .gz: ${gzBytes} bytes`);
 } finally {

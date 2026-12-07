@@ -65,6 +65,21 @@ Anos com uma única prova publicada (ex.: FGV 2027) são retornados sem filtro. 
 Paginação: `limit` padrão 20, máximo 100; resposta `{ data, pagination: { total, limit, offset } }`.
 Erros: `{ "error": { "code", "message" } }` com 400/404/429/500.
 
+## Integração rápida (acervo estático)
+
+O GitHub Pages publica um cliente ES module e um índice de busca para integrar sem servidor:
+
+```js
+import { createClient } from 'https://thg1337.github.io/API-VESTIBULAR/api-client.js';
+
+const api = createClient();
+const exam = await api.findExam({ year: 2026, source: 'fgv', day: 2 });
+const questions = await api.getQuestions(exam.id);
+const results = await api.search('fotossíntese', { area: 'natureza', limit: 10 });
+```
+
+O Pages responde com `Access-Control-Allow-Origin: *`. Arquivos disponíveis: `index.json`, `search-index.json`, um JSON por prova e `api-client.js`. Guia completo em [`docs/INTEGRACAO.md`](docs/INTEGRACAO.md).
+
 Exemplo real:
 
 ```powershell

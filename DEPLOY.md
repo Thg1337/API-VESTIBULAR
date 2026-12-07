@@ -32,7 +32,10 @@ pnpm.cmd export:static
 O comando recria `dist-static/` e gera:
 
 - `index.json` (e `.json.gz`) com as 93 provas, contagem de questões e nome de cada arquivo;
+- `search-index.json` (e `.json.gz`) com uma entrada leve por questão para busca;
+- `question-map.json` para localizar a prova de uma questão pelo id;
 - um `.json` e um `.json.gz` por prova, com questões, alternativas e assets;
+- `api-client.js`, cliente ES module opcional com cache, busca e resolução de imagens;
 - `assets/` com as 163 imagens WebP locais (161 registradas em `assets` + 2 compartilhadas inline no HTML);
 - `.nojekyll` para publicação direta no GitHub Pages.
 

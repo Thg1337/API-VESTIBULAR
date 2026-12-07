@@ -1,6 +1,6 @@
 # Relatório de armazenamento
 
-Gerado em 2026-12-07T05:34:44.765Z.
+Gerado em 2026-12-07T05:59:12.195Z.
 
 ## Dados
 
@@ -20,8 +20,8 @@ Gerado em 2026-12-07T05:34:44.765Z.
 
 | Formato | Tamanho |
 |---|---|
-| JSON (dist-static/*.json) | 14331918 bytes |
-| Gzip (dist-static/*.gz) | 3006071 bytes |
+| JSON (dist-static/*.json) | 17005270 bytes |
+| Gzip (dist-static/*.gz) | 3622891 bytes |
 
 ## Observações
 
