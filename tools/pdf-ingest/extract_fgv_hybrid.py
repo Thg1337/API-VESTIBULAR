@@ -1,11 +1,11 @@
-"""Extrator FGV 2023.1 EAESP AE (dois cadernos, alternativas com quadrados).
+"""Extrator FGV para provas antigas sem numeracao e com alternativas mistas.
 
-O caderno MAT-HUMANAS traz 15 questoes de Matematica e 15 de Ciencias
-Humanas; o caderno INGLES-LP traz 15 de Ingles e 15 de Lingua Portuguesa.
-As questoes nao sao numeradas no PDF: os blocos sao reconstruidos pela ordem
-de leitura e pela posicao das alternativas (quadrados Wingdings). O gabarito
-oficial e o arquivo -G, que marca a alternativa correta com quadrado
-preenchido (U+F0A3) em vez de vazio (U+F0A1).
+Aceita dois cadernos por edicao (por exemplo, MAT-HUMANAS e INGLES-LP) e
+reconstroi 30 questoes por caderno pela ordem de leitura. As alternativas
+podem aparecer como quadrados Wingdings (U+F0A1/U+F0A3) ou como linhas
+indentadas em Helvetica, sem letra. O gabarito oficial usa quadrado
+preenchido (U+F0A3) nas alternativas com quadrado e retangulos amarelos nas
+alternativas em Helvetica.
 
 Nao faz revisao manual: o texto fica como extraido e a revisao permanece
 pendente.
@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pymupdf
@@ -29,6 +30,7 @@ BULLET_MARKED = "\uf0a3"
 BULLET_RE = re.compile(r"^[\uf0a1\uf0a3]\s*")
 ALT_COUNT = 150
 QUESTION_COUNT = 30
+HELVETICA_X_RANGES = ((50.0, 54.0), (337.0, 341.0))
 
 MATH_SYMBOLS = {
     "\x03": "(",
@@ -61,8 +63,12 @@ def line_text(line: dict) -> str:
     return "".join(pieces).strip()
 
 
-def is_alt(text: str) -> bool:
-    return text.startswith((BULLET_START, BULLET_MARKED))
+def alt_kind(text: str, font: str, x: float) -> str | None:
+    if text.startswith((BULLET_START, BULLET_MARKED)):
+        return "sq"
+    if font == "Helvetica" and any(lo <= x <= hi for lo, hi in HELVETICA_X_RANGES):
+        return "hv"
+    return None
 
 
 def extract_lines(pdf_path: Path) -> list[dict]:
@@ -90,6 +96,8 @@ def extract_lines(pdf_path: Path) -> list[dict]:
                     text = line_text(line)
                     if not text:
                         continue
+                    font = spans[0]["font"]
+                    kind = alt_kind(text, font, bbox[0])
                     lines.append(
                         {
                             "page": pno + 1,
@@ -99,9 +107,10 @@ def extract_lines(pdf_path: Path) -> list[dict]:
                             "y0": bbox[1],
                             "y1": bbox[3],
                             "col": 0 if bbox[0] < 300 else 1,
-                            "font": spans[0]["font"],
+                            "font": font,
                             "text": text,
-                            "alt": is_alt(text),
+                            "alt": kind is not None,
+                            "kind": kind,
                         }
                     )
     lines.sort(
@@ -154,6 +163,8 @@ def alternative_text(lines: list[dict], index: int, stop: int) -> str:
             break
         if nxt["page"] != current["page"] or nxt["col"] != current["col"]:
             break
+        if "Helvetica-Bold" in nxt["font"]:
+            break
         if nxt["y0"] < current["y0"] - 4:
             break
         if nxt["y0"] - current["y1"] > 16:
@@ -166,35 +177,98 @@ def alternative_text(lines: list[dict], index: int, stop: int) -> str:
     return value or "[imagem]"
 
 
-def extract_marked_answers(pdf_path: Path) -> str:
-    """Le os quadrados do arquivo -G e devolve uma resposta por questao."""
-    bullets: list[str] = []
+def extract_yellow(pdf_path: Path) -> list[tuple[int, float, float, float, float]]:
+    """Retorna os retangulos amarelos vetoriais do gabarito."""
+    rects: list[tuple[int, float, float, float, float]] = []
     with pymupdf.open(pdf_path) as doc:
-        for pno in range(1, doc.page_count):
-            page = doc[pno]
-            for block in page.get_text("dict")["blocks"]:
-                if block.get("type") != 0:
+        for pno in range(doc.page_count):
+            for drawing in doc[pno].get_drawings():
+                fill = drawing.get("fill")
+                if fill is None or len(fill) < 3:
                     continue
-                for line in block["lines"]:
-                    text = "".join(span["text"] for span in line["spans"]).strip()
-                    if text.startswith((BULLET_START, BULLET_MARKED)):
-                        bullets.append(text[0])
-    if len(bullets) != ALT_COUNT:
-        raise SystemExit(f"{pdf_path.name}: {len(bullets)} alternativas no gabarito")
+                if not (
+                    abs(fill[0] - 1.0) < 0.02
+                    and abs(fill[1] - 1.0) < 0.02
+                    and abs(fill[2]) < 0.02
+                ):
+                    continue
+                rect = drawing["rect"]
+                rects.append((pno + 1, rect.x0, rect.y0, rect.x1, rect.y1))
+    return rects
+
+
+def extract_answers(pdf_path: Path) -> str:
+    """Le o gabarito oficial: quadrado preenchido ou retangulo amarelo."""
+    lines = extract_lines(pdf_path)
+    alt_indices = [index for index, line in enumerate(lines) if line["alt"]]
+    if len(alt_indices) != ALT_COUNT:
+        raise SystemExit(f"{pdf_path.name}: {len(alt_indices)} alternativas no gabarito")
+    yellow = extract_yellow(pdf_path)
+
     answers: list[str] = []
     for question in range(QUESTION_COUNT):
-        group = bullets[question * 5 : question * 5 + 5]
-        marked = [index for index, value in enumerate(group) if value == BULLET_MARKED]
-        if len(marked) != 1:
+        group = alt_indices[question * 5 : question * 5 + 5]
+        marked = [index for index in group if lines[index]["text"][0] == BULLET_MARKED]
+        if len(marked) == 1:
+            answers.append(chr(ord("A") + group.index(marked[0])))
+            continue
+        if len(marked) > 1:
             raise SystemExit(
-                f"{pdf_path.name}: questao {question + 1} com {len(marked)} marcas"
+                f"{pdf_path.name}: questao {question + 1} com {len(marked)} quadrados"
             )
-        answers.append(chr(ord("A") + marked[0]))
+
+        first = lines[group[0]]
+        last = lines[group[-1]]
+        page = first["page"]
+        column = first["col"]
+        after = [
+            lines[index]
+            for index in alt_indices
+            if lines[index]["page"] == page
+            and lines[index]["col"] == column
+            and lines[index]["y0"] > last["y0"] + 1
+        ]
+        bottom = min((line["y0"] for line in after), default=790.0)
+        votes: Counter[int] = Counter()
+        for rect_page, x0, y0, x1, y1 in yellow:
+            if rect_page != page:
+                continue
+            rect_column = 0 if (x0 + x1) / 2 < 300 else 1
+            if rect_column != column or y1 <= first["y0"] or y0 >= bottom:
+                continue
+            best: tuple[float, int] | None = None
+            for index, line in enumerate(lines):
+                if line["page"] != page or line["col"] != column:
+                    continue
+                overlap = min(y1, line["y1"]) - max(y0, line["y0"])
+                if overlap > 0 and (best is None or overlap > best[0]):
+                    best = (overlap, index)
+            if best is None:
+                continue
+            line_y = lines[best[1]]["y0"]
+            candidates = [
+                index
+                for index in group
+                if lines[index]["page"] == page
+                and lines[index]["col"] == column
+                and lines[index]["y0"] <= line_y + 1
+            ]
+            if candidates:
+                votes[candidates[-1]] += 1
+        if len(votes) != 1:
+            detail = {
+                chr(ord("A") + group.index(index)): count
+                for index, count in votes.items()
+            }
+            raise SystemExit(
+                f"{pdf_path.name}: questao {question + 1} sem marca unica ({detail})"
+            )
+        answers.append(chr(ord("A") + group.index(next(iter(votes)))))
     return "".join(answers)
 
 
 def extract_booklet(pdf_path: Path, gabarito_path: Path) -> list[dict]:
-    answers = extract_marked_answers(gabarito_path)
+    answers = extract_answers(gabarito_path)
     lines = extract_lines(pdf_path)
     alt_indices = [index for index, line in enumerate(lines) if line["alt"]]
     if len(alt_indices) != ALT_COUNT:
@@ -234,6 +308,8 @@ def extract_booklet(pdf_path: Path, gabarito_path: Path) -> list[dict]:
             if nxt["alt"]:
                 break
             if nxt["page"] != current["page"] or nxt["col"] != current["col"]:
+                break
+            if "Helvetica-Bold" in nxt["font"]:
                 break
             if nxt["y0"] < current["y0"] - 4:
                 break
