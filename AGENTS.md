@@ -64,10 +64,16 @@ pnpm.cmd import:inep
 
 - O adapter do Study Hub foi implementado no clone `data/tmp/studyhub`
   (`assets` → `files`/`altFiles`, allowlist e CSP de `https://thg1337.github.io`,
-  resolução de `./assets/...`), com 95 testes e build passando. Falta commit/push
-  no repositório separado.
-- O Pages publicado ainda está no commit `6adf59f` (409 assets/7.238 questões);
-  este lote local tem 419 assets/7.244 questões e precisa de novo push/deploy.
+  resolução de `./assets/...`), com 95 testes e build passando. Commit local
+  `2cb9f73`; falta push no repositório separado.
+- O Pages publicado está no commit `47ef3f1` (93 provas/7.244 questões/419
+  assets), validado em 2026-12-07 com 258 assets INEP e 0 imagens faltando.
+- Auditoria visual de 2026-12-07: as 65 imagens de alternativas estão corretas;
+  restam cortes menores em q125/2025 D2 (circuito), q141/2024 D2 (título),
+  q101/2025 D2 (trecho do enunciado), q34/2025 D1 e q95/2026 D2, e o `altText`
+  da q135/2024 D2 descreve a reação em vez da tabela. Em 60/65 alternativas
+  visuais o `altText` é genérico; o consumidor deve renderizar
+  `alternatives[].text` (q122/2024 é o caso modelo).
 - As 5 questões anuladas oficiais (`q124/2024 D2`, `q115/q118/q172/2025 D2`,
   `q164/2026 D2`) já estão no banco com `status='anulada'`; q170/2025 e q164/2026
   têm figuras vinculadas.

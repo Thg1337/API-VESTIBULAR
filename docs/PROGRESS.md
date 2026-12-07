@@ -1,6 +1,6 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-07 (conclusão local; publicação pendente)
+Atualizado em: 2026-12-07 (publicado em 47ef3f1)
 
 ## Atualização 2026-12-07 — imagens do ENEM 2024–2026
 
@@ -14,7 +14,9 @@ Atualizado em: 2026-12-07 (conclusão local; publicação pendente)
 - Auditoria de 2024 D2: o esquema de nitrogênio/carbono foi movido da q102 para a q103; as tabelas oficiais de q147, q151 e q171 (Cifra de César) foram recuperadas; as setas A–E da q122 foram refeitas em fundo branco; e o asset da q110 foi recomposto sem a caixa cinza intermediária. Com isso, 2024 D2 passou a 49 questões com figura e 70 assets.
 - Acessibilidade: 21 `altText` de figuras com duas imagens ou descrições plurais foram corrigidos (q16/q125/2024, q109/2025, q41/q157/q163/q166/q171/2026 e genéricos `(figura)`), sem alterar imagens, hashes ou URLs.
 - Idioma 2025 D1: a extração original gravou os dois blocos como inglês e o segundo sobrescreveu as alternativas do primeiro; o banco foi corrigido com as alternativas próprias e os gabaritos oficiais de cada variante (inglês E/A/D/D/D, espanhol D/C/B/A/D).
-- Pendência: publicar este novo lote (o Pages ainda está no commit `6adf59f`). O adapter do Study Hub foi implementado no clone `data/tmp/studyhub` (allowlist de origem, `assets` → `files`/`altFiles`, CSP e testes), com 95 testes e build passando, mas ainda sem commit/push no repositório separado. As variantes de espanhol de q1–q5 já existem em 2024, 2025 e 2026.
+- Publicação em 2026-12-07: o commit `47ef3f1` foi enviado para `main`; CI e Pages passaram. O `index.json` público foi validado com **93 provas/7.244 questões/35.908 alternativas/419 assets**, **258 assets INEP** e **0 imagens faltando**; q110, q122, q171, as 5 anuladas, q170 e as variantes de 2025 D1 foram conferidos.
+- Auditoria visual: as 65 imagens de alternativas estão corretas. Restam cortes menores em q125/2025 D2 (circuito), q141/2024 D2 (título do gráfico), q101/2025 D2 (trecho do enunciado), q34/2025 D1 e q95/2026 D2; o `altText` da q135/2024 D2 descreve a reação em vez da tabela. Em 60/65 alternativas visuais o `altText` é genérico, mas o contrato manda renderizar `alternatives[].text` (q122/2024 é o caso modelo).
+- Pendência: push do Study Hub. O adapter foi implementado no clone `data/tmp/studyhub` (allowlist de origem, `assets` → `files`/`altFiles`, CSP e testes), com 95 testes e build passando e commit local `2cb9f73`, mas ainda sem push no repositório separado. As variantes de espanhol de q1–q5 já existem em 2024, 2025 e 2026.
 - **Não reexecutar `attach_enem_images.py` para 2024 D2:** ele ainda reproduz o recorte antigo da q102 e não conhece os ajustes manuais q102→q103, q147, q151, q171, q110 e q122. Se precisar, reaplicar `fix_q103.py`, `fix_2024_tables.py`, `fix_q171.py` e `fix_q110_q122.py` (cópias em `C:\Users\thg\AppData\Local\Temp\opencode\`) e reexportar.
 - Agentes especializados criados em `.opencode/agents/` (`inep-ingest`, `assets-audit`, `deploy-verify`, `api-dev`) e guia compartilhado `AGENTS.md` para acelerar as próximas rodadas.
 
