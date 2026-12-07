@@ -22,7 +22,15 @@
       "gabarito_sha256": "a221284858c1cd08adfb8a2cacfe2be05989c69e4e9665dbfe2e8f777abaa753",
       "gabarito_status": "definitivo",
       "answers": "DCBACDEBD*BBEEBBDECDCAAACEEACBDEBEACCADBEABCDDAECCDCEEEDBBCA",
-      "images": [16, 46, 48, 54, 57, 59, 60],
+      "images": [
+        16,
+        46,
+        48,
+        54,
+        57,
+        59,
+        60
+      ],
       "image_notes": {
         "16": "tirinha de Caco Galhardo",
         "46": "publicação da conta @thenews.cc",
@@ -40,6 +48,40 @@
     },
     {
       "year": 2026,
+      "day": 2,
+      "label": "2026.2",
+      "version": "T01",
+      "exam_description": "Turno 2, Prova Objetiva, Tipo 1 (`T2OBJ-T01`)",
+      "exam_pdf_name": "T2OBJ-T01.pdf",
+      "pages": 20,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2026-06/materiais/rm-t01_0.zip",
+      "source_sha256": "ab41e2e7795bc63f92ebba68df4c0306b96def95496e4aa0571c9e1d15d95def",
+      "gabarito_url": null,
+      "gabarito_member_hint": "Vestibular FGV 2026.2_Gabaritos DEFINITIVO.pdf",
+      "gabarito_sha256": "50ffa3297e6311aa47f4d4a70f1604714af4e65d3e1119c8ba7cad75fbe35eb2",
+      "gabarito_status": "definitivo",
+      "other_versions_note": "O ZIP oficial cont?m T2OBJ-T01 a T2OBJ-T04 (mesma prova em outras ordens), materiais discursivos e o gabarito definitivo. Apenas a vers?o T01 foi importada para n?o duplicar quest?es.",
+      "answers": "EDCDBAACEBCCCBEDBB*DABADCEBDBCBADDECAEBCEBCADEDABBCB*CECBDAE",
+      "images": [
+        30,
+        46,
+        54,
+        60
+      ],
+      "image_notes": {
+        "30": "cartum de Caco Galhardo (Bicudinho)",
+        "46": "fila de tuk-tuk em Colombo, Sri Lanka",
+        "54": "fotografia da posse de Jo?o Figueiredo",
+        "60": "dois mapas da expans?o da soja no Centro-Oeste"
+      },
+      "notes": [
+        "O gabarito definitivo traz duas vers?es; a p?gina 1 corresponde ? vers?o T01 importada.",
+        "As quest?es 19 e 53 est?o anuladas no gabarito definitivo e ficam com status 'anulada' e answer NULL.",
+        "O extrator foi ajustado para separar n?meros de quest?o que aparecem na mesma block da alternativa anterior (q52/q53)."
+      ]
+    },
+    {
+      "year": 2026,
       "day": 1,
       "label": "2026.1",
       "version": "T01",
@@ -51,7 +93,14 @@
       "gabarito_sha256": "7030bb047afb7c445e8efd0a3935ea47c1d120d477e9ca87da67dface09d3131",
       "gabarito_status": "preliminar (não foi localizada versão definitiva publicada)",
       "answers": "CBADDCBABBECEDAECADBDAAAAEBAAEBADCEDADBEBEACCEABEDBEAEBECDED",
-      "images": [16, 47, 48, 50, 52, 53],
+      "images": [
+        16,
+        47,
+        48,
+        50,
+        52,
+        53
+      ],
       "image_notes": {
         "16": "tirinha de Bob Thaves (Frank & Ernest)",
         "47": "foto de Vladimir Putin e Xi Jinping",
@@ -65,6 +114,42 @@
         "O gabarito incluído no ZIP é identificado como preliminar; não foi localizada versão definitiva publicada na página oficial de provas e gabaritos.",
         "Tabelas das questões 2 e 7 reconstruídas em markdown a partir do PDF; fórmulas das questões 13 e 15 transcritas do PDF (a linearização perdia a fração).",
         "O marcador da questão 16 anuncia 'quatro questões', mas o texto também fundamenta a questão 21; o texto de apoio foi mantido para as cinco questões."
+      ]
+    },
+    {
+      "year": 2025,
+      "day": 2,
+      "label": "2025.2",
+      "version": "Tipo 1",
+      "exam_description": "Vestibular 2025.2 ? Tipo 1",
+      "exam_pdf_name": "Tipo 1.pdf",
+      "pages": 20,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2026-08/materiais/2025-2.zip",
+      "source_sha256": "65f44b826ea4b6d1f348423ea0fa4aa071afc46b76db0215ebc3c6c7b0382aed",
+      "gabarito_url": null,
+      "gabarito_member_hint": "Gabarito-EAESP.pdf",
+      "gabarito_sha256": "3c62a9a8a58f62858b6d742c33741b37f65414b0d86cd2c129383c1191d7bd38",
+      "gabarito_status": "oficial (Gabarito-EAESP.pdf inclu?do no ZIP)",
+      "other_versions_note": "O ZIP oficial cont?m Tipo 1 a Tipo 4 (mesma prova em outras ordens), gabarito e grade de corre??o. Apenas a vers?o Tipo 1 foi importada.",
+      "answers": "DACECDCAABBEBBDBEDCEBACAABBAAEBCDABCEAEBDDEACCABADDCAAECCEED",
+      "images": [
+        16,
+        46,
+        49,
+        51,
+        57
+      ],
+      "image_notes": {
+        "16": "tirinha",
+        "46": "figura/imagem da quest?o 46",
+        "49": "figura/imagem da quest?o 49",
+        "51": "figura/imagem da quest?o 51",
+        "57": "figura/imagem da quest?o 57"
+      },
+      "notes": [
+        "O gabarito tem quatro p?ginas, uma por vers?o; a p?gina 1 corresponde ? vers?o Tipo 1 importada.",
+        "N?o h? quest?o anulada no gabarito oficial.",
+        "As imagens de apoio dos textos de ingl?s n?o foram anexadas; os enunciados e alternativas est?o completos em texto."
       ]
     },
     {
@@ -85,7 +170,11 @@
       "gabarito_status": "oficial (alternativas corretas destacadas em amarelo no arquivo A101-GABARITO.pdf do ZIP)",
       "other_versions_note": "O ZIP oficial também contém as versões `B102`–`D104` (mesma prova em outras ordens). Apenas a versão `A101` foi importada para não duplicar questões.",
       "answers": "BADEDDECABCACEBECADDCABEBEDBACECEADABDABECBCDADCDBEAEDCEACBB",
-      "images": [4, 16, 24],
+      "images": [
+        4,
+        16,
+        24
+      ],
       "image_notes": {
         "4": "figura dos quatro quadrados de lados 3, 7, 11 e 13 sobrepostos",
         "16": "tirinha de Caco Galhardo (Cinco mil anos e quase todas as tiras)",
@@ -98,6 +187,42 @@
         "O gabarito foi extraído dos retângulos amarelos vetoriais que destacam a alternativa correta em A101-GABARITO.pdf; as 60 respostas foram conferidas visualmente.",
         "A questão 4 tem gabarito E (88), conforme o destaque oficial.",
         "Fórmulas e alternativas com radicais, frações e expoentes foram conferidas nas páginas renderizadas do PDF."
+      ]
+    },
+    {
+      "year": 2024,
+      "day": 2,
+      "label": "2024.2",
+      "version": "A",
+      "exam_description": "Vestibular EAESP 2024.2 ? Prova A",
+      "exam_pdf_name": "EAESP-Objetivo-A-09-06-2024.pdf",
+      "pages": 22,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2024-10/materiais/eaesp-09-06-2024_gabarito.zip",
+      "source_sha256": "9cbac0dd643ffe366af2caccfa0cf9d5bec76c6a9ec66a57f5d536ccabc13142",
+      "gabarito_url": null,
+      "gabarito_member_hint": "EAESP-Objetivo_Gabarito.pdf",
+      "gabarito_sha256": "08812709a6d6930ecabc46265954f4a8031b417f30cc494316f1c101049eba30",
+      "gabarito_status": "oficial (EAESP-Objetivo_Gabarito.pdf inclu?do no ZIP)",
+      "other_versions_note": "O ZIP oficial cont?m as vers?es A a D, gabarito e materiais discursivos. Apenas a vers?o A foi importada.",
+      "answers": "AADEACBEDDECBCBEECBDDEAABACBDCCBAEEDBABCDAECDCBDEADABCBADCEE",
+      "allow_passage_markers": true,
+      "images": [
+        2,
+        16,
+        32,
+        39
+      ],
+      "image_notes": {
+        "2": "figura geom?trica do tri?ngulo e do quadrado",
+        "16": "tirinha de Ad?o (Her?clito)",
+        "32": "fotografia de um lagarto",
+        "39": "fotografia hist?rica de tr?s crian?as"
+      },
+      "notes": [
+        "O caderno n?o numera as quest?es na camada de texto; os 60 blocos foram reconstru?dos pela ordem de leitura e pela posi??o das alternativas A-E.",
+        "O gabarito tem quatro p?ginas, uma por vers?o; a p?gina 1 corresponde ? vers?o A importada.",
+        "N?o h? quest?o anulada no gabarito oficial.",
+        "As imagens de apoio dos textos de ingl?s foram anexadas ? primeira quest?o do bloco."
       ]
     },
     {
@@ -119,7 +244,19 @@
       "other_versions_note": "O ZIP oficial contém o caderno UNIFICADO-A-2024.pdf e o gabarito UNIFICADO-A-2024-G.pdf. Apenas a versão A foi importada para não duplicar questões.",
       "answers": "DAAEDBCBDBCEECACBECDEDAEBACADBDBCECBAEADDACBEECDABDEBACDACBE",
       "allow_passage_markers": true,
-      "images": [5, 10, 12, 15, 16, 31, 46, 47, 48, 51, 60],
+      "images": [
+        5,
+        10,
+        12,
+        15,
+        16,
+        31,
+        46,
+        47,
+        48,
+        51,
+        60
+      ],
       "image_notes": {
         "5": "gráfico da taxa de crescimento populacional",
         "10": "sólido formado por dois cubos idênticos",
@@ -140,6 +277,88 @@
         "A página 3 do PDF traz uma página avulsa 'Questão 51' com a mesma charge da questão 51; ela foi ignorada.",
         "Expoentes e frações foram linearizados automaticamente (por exemplo, 3^2024 e 16/25). Fórmulas com radicais ou frações compostas podem perder parte da estrutura; a revisão permanece pendente.",
         "As questões foram importadas com review_status = 'revisar'."
+      ]
+    },
+    {
+      "year": 2023,
+      "day": 2,
+      "label": "2023.2",
+      "version": "A",
+      "exam_description": "Vestibular EAESP 2023.2 ? Prova A",
+      "exam_pdf_name": "CG-EAESP-Objetivo-A-04-06-23.pdf",
+      "pages": 21,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2023-09/materiais/2023.2%20EAESP%20AE.zip",
+      "source_sha256": "87e12449c95123dab7f70988a8c42bd4796ec04cd13dd60788ea93fd8a631ba3",
+      "gabarito_url": null,
+      "gabarito_member_hint": "CG-EAESP-Objetivo-A-04-06-23-gabarito.pdf",
+      "gabarito_sha256": "02926e28d9fbf1e5099a85c22dbee861484fb8837f3ec0d67f5323283ec10dfc",
+      "gabarito_status": "oficial (CG-EAESP-Objetivo-A-04-06-23-gabarito.pdf inclu?do no ZIP)",
+      "other_versions_note": "O ZIP oficial cont?m as vers?es A a D com gabaritos e materiais discursivos. Apenas a vers?o A foi importada.",
+      "answers": "CACAEDBEDADEBCBDEBCBDEDCBAEACAABDDEACBECDBCEABDACEBECADBCAED",
+      "allow_passage_markers": true,
+      "images": [
+        11,
+        16,
+        49
+      ],
+      "image_notes": {
+        "11": "figura geom?trica",
+        "16": "tirinha",
+        "49": "imagem de apoio do texto de ingl?s"
+      },
+      "notes": [
+        "O caderno n?o numera as quest?es na camada de texto; os 60 blocos foram reconstru?dos pela ordem de leitura e pela posi??o das alternativas A-E.",
+        "N?o h? quest?o anulada no gabarito oficial.",
+        "As imagens de apoio foram recortadas dos blocos de imagem do PDF."
+      ]
+    },
+    {
+      "year": 2023,
+      "day": 1,
+      "label": "2023.1",
+      "version": "unificado",
+      "exam_description": "Vestibular EAESP 2023.1 ? cadernos MAT-HUMANAS e INGL?S-LP",
+      "exam_pdf_name": "3-UNIFICADO-2023_1-MAT-HUMANAS_0.pdf + 9-UNIFICADO-2023_1-INGLES-LP.pdf",
+      "pages": 21,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2023-09/materiais/2023.1%20EAESP%20AE.zip",
+      "source_sha256": "007a7bd8363c606c2895a6ad3a7e0214be3b5e7e5556c1637f693cf6da01f8be",
+      "source_hash_kind": "zip",
+      "exam_pdf_sha256": "MAT 01fbe770bda20367f3bcc2297997e96b71780da1f837d90d74c3cc33eab7ef27; INGLES-LP 5f1e90794dc4fa4afc43f9925a3e8c04ab7f46d72179827f9a97307a3261a296",
+      "gabarito_url": null,
+      "gabarito_member_hint": "3-UNIFICADO-2023_1-MAT-HUMANAS-G.pdf; 9-UNIFICADO-2023_1-INGLES-LP-G.pdf",
+      "gabarito_sha256": "MAT-G 4c5264647a1936a1af8ec6687e3c546bd4387692bdfee02616a5fe896b98f947; INGLES-LP-G 72bbfbe4ce9e92f021555f9d963b0c045a7a691dd7702a2798dd8456af2aabdb",
+      "gabarito_status": "oficial (quadrado preenchido na alternativa correta nos arquivos -G do ZIP)",
+      "other_versions_note": "O ZIP oficial cont?m os cadernos unificados MAT-HUMANAS e INGL?S-LP e os respectivos gabaritos -G; n?o h? vers?es A-D no pacote.",
+      "answers": "BDADBECECBEDCBDDAEBDCBAACABBDECAAEBDCADECBABDADCACEBDCECCBDE",
+      "allow_passage_markers": true,
+      "images": [
+        6,
+        15,
+        16,
+        43,
+        46,
+        47,
+        48,
+        60
+      ],
+      "image_notes": {
+        "6": "figura do c?rculo e do tri?ngulo ret?ngulo",
+        "15": "gr?fico do movimento de part?culas",
+        "16": "tirinha",
+        "43": "imagem de apoio do texto de ingl?s",
+        "46": "figura da quest?o de humanas",
+        "47": "figura da quest?o de humanas",
+        "48": "tirinha da quest?o de humanas",
+        "60": "mapa da quest?o de humanas"
+      },
+      "image_crop_note": "Os recortes foram gerados a partir dos blocos de imagem dos dois PDFs; o enunciado e as alternativas permanecem em texto.",
+      "notes": [
+        "O caderno MAT-HUMANAS traz Matem?tica (1-15) e Ci?ncias Humanas (46-60); o caderno INGL?S-LP traz L?ngua Portuguesa (16-30) e Ingl?s (31-45).",
+        "As quest?es n?o s?o numeradas na camada de texto; os 60 blocos foram reconstru?dos pela ordem de leitura e pela sequ?ncia de cinco quadrados Wingdings por quest?o.",
+        "O gabarito foi lido dos quadrados preenchidos (U+F0A3) dos arquivos -G, um por quest?o.",
+        "A imagem da p?gina 6 do caderno INGL?S-LP foi anexada ? primeira quest?o do bloco (q43).",
+        "F?rmulas com s?mbolos Wingdings/CambriaMath podem perder parte da estrutura; a revis?o permanece pendente.",
+        "As quest?es foram importadas com review_status = 'revisar'."
       ]
     }
   ]

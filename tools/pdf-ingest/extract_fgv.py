@@ -149,6 +149,31 @@ def block_text(block: dict) -> str:
     return " ".join(block_lines(block))
 
 
+def block_segments(block: dict) -> list[tuple[float, str]]:
+    """Separa um bloco quando uma linha contem apenas o numero da questao.
+
+    Em alguns cadernos o numero da questao fica na mesma block da alternativa
+    anterior; sem essa separacao a questao seguinte e absorvida pela anterior.
+    """
+    segments: list[tuple[float, str]] = []
+    current: list[str] = []
+    current_y = block["bbox"][1]
+    for line in block["lines"]:
+        text = clean_line("".join(span["text"] for span in line["spans"]))
+        if not text:
+            continue
+        if re.fullmatch(r"\d{1,2}", text) and 1 <= int(text) <= 60:
+            if current:
+                segments.append((current_y, " ".join(current)))
+            current = [text]
+            current_y = line["bbox"][1]
+        else:
+            current.append(text)
+    if current:
+        segments.append((current_y, " ".join(current)))
+    return segments
+
+
 def answers_from_document(document: pymupdf.Document, version: int) -> dict[int, str | None]:
     if not 1 <= version <= document.page_count:
         raise SystemExit(f"Versao {version} fora do gabarito com {document.page_count} paginas")
@@ -193,12 +218,13 @@ def collect_pages(pdf_path: Path) -> list[list[tuple[float, float, str]]]:
                 y0 = block["bbox"][1]
                 if y0 < 56 or y0 > 786:
                     continue
-                text = block_text(block)
-                if not text:
+                segments = block_segments(block)
+                if not segments:
                     continue
-                if any(text.startswith(prefix) for prefix in HEADER_PREFIXES):
-                    continue
-                blocks.append((block["bbox"][0], y0, text))
+                for segment_y, text in segments:
+                    if any(text.startswith(prefix) for prefix in HEADER_PREFIXES):
+                        continue
+                    blocks.append((block["bbox"][0], segment_y, text))
             if not started:
                 if any(text in SECTION_AREAS for _, _, text in blocks):
                     started = True
