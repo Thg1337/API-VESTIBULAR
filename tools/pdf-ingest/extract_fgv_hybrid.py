@@ -27,10 +27,11 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 BULLET_START = "\uf0a1"
 BULLET_MARKED = "\uf0a3"
-BULLET_RE = re.compile(r"^[\uf0a1\uf0a3]\s*")
+BULLET_RE = re.compile(r"^(?:[\uf0a1\uf0a3]\s*|[A-E]\s+)")
 ALT_COUNT = 150
 QUESTION_COUNT = 30
 HELVETICA_X_RANGES = ((50.0, 54.0), (337.0, 341.0))
+LETTER_ALT_RE = re.compile(r"^[A-E]\s+")
 
 MATH_SYMBOLS = {
     "\x03": "(",
@@ -68,6 +69,8 @@ def alt_kind(text: str, font: str, x: float) -> str | None:
         return "sq"
     if font == "Helvetica" and any(lo <= x <= hi for lo, hi in HELVETICA_X_RANGES):
         return "hv"
+    if "BoldCond" in font and LETTER_ALT_RE.match(text):
+        return "bc"
     return None
 
 
@@ -154,8 +157,21 @@ def join_lines(lines: list[dict]) -> str:
 def alternative_text(lines: list[dict], index: int, stop: int) -> str:
     line = lines[index]
     text = BULLET_RE.sub("", line["text"]).strip()
-    pieces = [text] if text else []
     cursor = index
+    # Fracoes antigas trazem o numerador em uma linha acima do denominador.
+    if text.isdigit() and index + 1 < stop:
+        numerator = lines[index + 1]
+        if (
+            not numerator["alt"]
+            and numerator["page"] == line["page"]
+            and numerator["col"] == line["col"]
+            and numerator["text"].strip().isdigit()
+            and numerator["y0"] < line["y0"] - 2
+            and abs(numerator["x"] - line["x"]) < 40
+        ):
+            text = f"{numerator['text'].strip()}/{text}"
+            cursor = index + 1
+    pieces = [text] if text else []
     while cursor + 1 < stop:
         nxt = lines[cursor + 1]
         current = lines[cursor]
@@ -267,6 +283,22 @@ def extract_answers(pdf_path: Path) -> str:
     return "".join(answers)
 
 
+def find_stem_start(lines: list[dict], start: int, stop: int) -> int:
+    """Encontra a primeira linha em negrito do enunciado seguinte.
+
+    Nos cadernos antigos, restos de fracoes e numeracao de pagina podem
+    aparecer fora de ordem entre o fim das alternativas e o inicio da
+    proxima questao. O enunciado sempre comeca em uma linha em negrito.
+    """
+    for index in range(start, stop):
+        line = lines[index]
+        if line["alt"]:
+            break
+        if "Bold" in line["font"]:
+            return index
+    return start
+
+
 def extract_booklet(pdf_path: Path, gabarito_path: Path) -> list[dict]:
     answers = extract_answers(gabarito_path)
     lines = extract_lines(pdf_path)
@@ -301,22 +333,12 @@ def extract_booklet(pdf_path: Path, gabarito_path: Path) -> list[dict]:
             }
         )
         last_alt = group[-1]
-        cursor = last_alt
-        while cursor + 1 < len(lines):
-            nxt = lines[cursor + 1]
-            current = lines[cursor]
-            if nxt["alt"]:
-                break
-            if nxt["page"] != current["page"] or nxt["col"] != current["col"]:
-                break
-            if "Helvetica-Bold" in nxt["font"]:
-                break
-            if nxt["y0"] < current["y0"] - 4:
-                break
-            if nxt["y0"] - current["y1"] > 18:
-                break
-            cursor += 1
-        stem_start = cursor + 1
+        next_question_start = (
+            alt_indices[question_number * 5]
+            if question_number * 5 < len(alt_indices)
+            else len(lines)
+        )
+        stem_start = find_stem_start(lines, last_alt + 1, next_question_start)
 
     for question in questions:
         if len(question["alternatives"]) != 5:

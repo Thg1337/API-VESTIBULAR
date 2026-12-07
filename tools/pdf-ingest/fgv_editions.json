@@ -454,6 +454,53 @@
         "O gabarito foi lido dos quadrados preenchidos (U+F0A3) e dos retângulos amarelos dos arquivos _0, um por questão.",
         "As questões foram importadas com review_status = 'revisar'."
       ]
+    },
+    {
+      "year": 2021,
+      "day": 1,
+      "label": "2021.1",
+      "version": "unificado — Blocos 1 e 3",
+      "exam_description": "Vestibular EAESP 2021.1 — Blocos 1 e 3",
+      "exam_pdf_name": "UNIFICADO-Objetivo-Bloco1-matematica-humanas.pdf + UNIFICADO-Objetivo-Bloco3-ingles-portugues_0.pdf",
+      "pages": 20,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2023-09/materiais/2021.1%20EAESP%20AE.zip",
+      "source_sha256": "d0ef6e04b00cf81a9b8885b27b3d9aebac7a1ad4bdb78009f6694dfe07c98728",
+      "source_hash_kind": "zip",
+      "exam_pdf_sha256": "BLOCO1 6bc03f3d97ad6e2ee401351c46a771275f91f1ddfe7d63ad3f219a28cd86fc83; BLOCO3 714538d03b76f6266dcee95c0b38954949cb029f9e7516c729c27f44b8fe587e",
+      "gabarito_url": null,
+      "gabarito_member_hint": "G-UNIFICADO-Objetivo-Bloco1-matematica-humanas.pdf; G-UNIFICADO-Objetivo-Bloco3-ingles-portugues.pdf",
+      "gabarito_sha256": "BLOCO1-G 13a7bc556ab0c7570a2f18842a1f88a44d5ccd8267bdb3b2aba936a2277fbdac; BLOCO3-G 3b5911ee2e616d0872766cfe58196168bd19e782b5760ecfb727ac8313fe4fcc",
+      "gabarito_status": "oficial (quadrado preenchido na alternativa correta nos arquivos G- do ZIP)",
+      "other_versions_note": "O ZIP oficial contém o Bloco 1 objetivo (Matemática/Humanas), o Bloco 2 de redação, o Bloco 3 objetivo (Inglês/Língua Portuguesa) e o Bloco 4 discursivo de Matemática Aplicada com resolução. Apenas os Blocos 1 e 3 são objetivos e foram importados.",
+      "answers": "EEDBCEEBADCCADEEEBADADBDAACCAEDACBCBEDABEAEDCCBACAECDABBEADE",
+      "allow_passage_markers": true,
+      "images": [
+        5,
+        16,
+        51,
+        52,
+        54,
+        59,
+        60
+      ],
+      "image_notes": {
+        "5": "figura geométrica",
+        "16": "tirinha de língua portuguesa",
+        "51": "mapas de massas de ar",
+        "52": "imagem de apoio da questão de humanas",
+        "54": "imagem de apoio da questão de humanas",
+        "59": "imagem da questão de humanas",
+        "60": "foto e quadro da questão de humanas"
+      },
+      "image_crop_note": "Os recortes foram gerados a partir dos blocos de imagem dos dois PDFs; o enunciado e as alternativas permanecem em texto.",
+      "notes": [
+        "O Bloco 1 traz Matemática (1-15) e Ciências Humanas (46-60); o Bloco 3 traz Língua Portuguesa (16-30) e Inglês (31-45).",
+        "As questões não são numeradas na camada de texto; os 60 blocos foram reconstruídos pela ordem de leitura e pela sequência de cinco alternativas por questão.",
+        "A maioria das alternativas usa quadrados Wingdings; uma questão de Matemática usa alternativas com letras A-E em MyriadPro-BoldCond.",
+        "O gabarito foi lido dos quadrados preenchidos (U+F0A3) dos arquivos G-, um por questão.",
+        "Fórmulas, frações empilhadas e fatoriais podem perder parte da estrutura; a revisão permanece pendente.",
+        "As questões foram importadas com review_status = 'revisar'."
+      ]
     }
   ]
 }
