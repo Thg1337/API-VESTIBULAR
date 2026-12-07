@@ -2,7 +2,7 @@
 
 Instituição: `fgv`; `publish = 1`; `license_status = incerto`.
 
-**Total: 720 questões em 12 edições; 717 com gabarito; 3 anulada; 77 com imagem.**
+**Total: 720 questões em 12 edições; 717 com gabarito; 3 anulada; 78 com imagem.**
 
 | ano | edição | versão | questões | gabarito | anulada | imagem | matemática | linguagens | humanas | natureza | indefinida | situação do gabarito |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -10,7 +10,7 @@ Instituição: `fgv`; `publish = 1`; `license_status = incerto`.
 | 2026 | 2026.2 | T01 | 60 | 58 | 2 | 8 | 15 | 30 | 15 | 0 | 0 | definitivo |
 | 2026 | 2026.1 | T01 | 60 | 60 | 0 | 6 | 15 | 30 | 15 | 0 | 0 | preliminar (não foi localizada versão definitiva publicada) |
 | 2025 | 2025.2 | Tipo 1 | 60 | 60 | 0 | 5 | 15 | 30 | 15 | 0 | 0 | oficial (Gabarito-EAESP.pdf incluído no ZIP) |
-| 2025 | 2025.1 | A101 - Tipo 1 | 60 | 60 | 0 | 3 | 15 | 30 | 15 | 0 | 0 | oficial (alternativas corretas destacadas em amarelo no arquivo A101-GABARITO.pdf do ZIP) |
+| 2025 | 2025.1 | A101 - Tipo 1 | 60 | 60 | 0 | 4 | 15 | 30 | 15 | 0 | 0 | oficial (alternativas corretas destacadas em amarelo no arquivo A101-GABARITO.pdf do ZIP) |
 | 2024 | 2024.2 | A | 60 | 60 | 0 | 4 | 15 | 30 | 15 | 0 | 0 | oficial (EAESP-Objetivo_Gabarito.pdf incluído no ZIP) |
 | 2024 | 2024.1 | A | 60 | 60 | 0 | 11 | 15 | 30 | 15 | 0 | 0 | oficial (alternativas corretas destacadas em amarelo no arquivo UNIFICADO-A-2024-G.pdf do ZIP) |
 | 2023 | 2023.2 | A | 60 | 60 | 0 | 3 | 15 | 30 | 15 | 0 | 0 | oficial (CG-EAESP-Objetivo-A-04-06-23-gabarito.pdf incluído no ZIP) |

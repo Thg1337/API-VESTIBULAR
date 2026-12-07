@@ -1,6 +1,15 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-07 (publicado em 47ef3f1)
+Atualizado em: 2026-12-07 (publicado em 4612a5a; lote de imagens local)
+
+## Atualização 2026-12-07 — imagens antigas (ENEM 2023/2018, UFRN e FGV)
+
+- ENEM 2023: recuperadas 6 imagens quebradas do enem.dev a partir dos PDFs oficiais do INEP — q1 espanhol (id 1), q5 inglês (id 10), q44 (id 48), q56 (id 60), q65 (id 69) e q129 (id 133). A q129 corresponde à questão 116 oficial; a fórmula quebrada virou `C12H8Cl6` e a estrutura do Aldrin foi recuperada. O placeholder local `ee/3b94e772...` foi aposentado.
+- ENEM 2018 q136 (id 1050): os dois `<img>` `.latex` foram substituídos por `1 ≤ i ≤ 5` e `1 ≤ j ≤ 5`; não restam `.latex` no banco.
+- UFRN: foram anexados 3 assets que faltavam — 2011 d2 q41 (climogramas), 2013 d1 q36 (cladograma) e 2013 d2 q33 (pirâmides etárias) — e substituídos no lugar 6 recortes incompletos: 2011 d1 q1, 2012 d1 q43 (a alternativa D estava cortada), 2013 d1 q2/q60 e 2013 d2 q5/q38. Nenhum ID ou questão foi duplicado; arquivos antigos órfãos foram removidos.
+- FGV 2025.1 q17: criado asset próprio da tirinha (1168×342), sem reutilizar o hash da q16; a FGV passou de 77 para **78 questões com imagem**.
+- Estado local: **423 assets** (258 INEP, 78 FGV, 87 UFRN) e **430 WebP**; `audit:assets` 430/430, export com 423 assets/430 imagens e 0 referências quebradas; `typecheck`, `lint` e **61 testes** passaram.
+- Publicação: o lote está local, sem push, aguardando autorização. O Pages segue em `4612a5a` (419 assets/421 WebP). Relatório: `reports/imagens_correcoes_2026_12.md`.
 
 ## Atualização 2026-12-07 — imagens do ENEM 2024–2026
 

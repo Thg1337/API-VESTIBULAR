@@ -10,7 +10,7 @@ Nenhum PDF de banca ficou em disco: processado uma vez e apagado.
 |---|---|
 | questões no exame | 44 |
 | com gabarito oficial | 44 |
-| com imagem | 7 |
+| com imagem | 8 |
 | revisão aprovada | 44 |
 
 ## Amostragem

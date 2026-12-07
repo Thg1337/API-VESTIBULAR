@@ -17,7 +17,8 @@ from PIL import Image
 VISUAL_RE = re.compile(
     r"\b(Figura|Figuras|gr[áa]fico|gr[áa]ficos|tabela|tabelas|mapa|mapas|"
     r"charge|cartum|esquema|esquemas|foto|fotografia|ilustra[çc][ãa]o|"
-    r"tirinha|quadrinhos|infogr[áa]fico)\b"
+    r"tirinha|quadrinhos|infogr[áa]fico|climograma|climogramas|cladograma|"
+    r"pir[áâa]mide|pir[áâa]mides)\b"
     r"|\bimagem\s+(?:ao lado|abaixo|acima|a seguir)\b"
     r"|\bimagens\s+(?:ao lado|abaixo|acima|a seguir)\b",
     re.IGNORECASE,

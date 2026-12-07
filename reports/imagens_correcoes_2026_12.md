@@ -1,0 +1,87 @@
+# Correções de imagens antigas — 2026-12-07
+
+Lote local, ainda **não publicado**. O objetivo foi recuperar figuras ausentes,
+cortadas ou quebradas em provas antigas, sem alterar IDs, numeração, enunciados,
+alternativas ou gabaritos.
+
+## ENEM 2023 (enem.dev)
+
+Seis questões usavam `broken-image.svg` remoto ou o placeholder local
+"Sorry! This image is broken". Todas foram recortadas dos PDFs oficiais do INEP
+(`2023_PV_impresso_D1_CD1.pdf` e `2023_PV_impresso_D2_CD5.pdf`).
+
+| questão | id | página | recorte (pt) | resultado |
+|---|---:|---:|---|---|
+| q1 espanhol | 1 | D1 CD1 p. 4 | `28, 208.5, 281, 377` | cartaz do filme, 704×469 |
+| q5 inglês | 10 | D1 CD1 p. 3 | `284, 77, 539, 362` | cartum com legenda, 710×793 |
+| q44 | 48 | D1 CD1 p. 18 | `31, 512, 283, 735` | cartaz da amamentação, 701×620 |
+| q56 | 60 | D1 CD1 p. 22 | `26, 260, 541, 430` | charge de Laerte, 1431×473 |
+| q65 | 69 | D1 CD1 p. 24 | `292, 283, 539, 437` | fotografia do MASP, 687×428 |
+| q129 | 133 | D2 CD5 p. 9 | `55, 395, 288, 565` | estrutura do Aldrin, 648×473 |
+
+- A q129 corresponde à questão 116 oficial. A fórmula quebrada foi substituída
+  por `C12H8Cl6` em HTML (`C<sub>12</sub>H<sub>8</sub>Cl<sub>6</sub>`) e a figura
+  química foi recuperada.
+- A q1 espanhol e a q5 inglês usavam o WebP local `ee/3b94e772...`, que continha
+  o aviso de imagem quebrada. Ele foi aposentado; as duas questões agora apontam
+  para recortes oficiais.
+- A q44 e a q5 tiveram o recorte ajustado uma segunda vez para remover uma linha
+  fina da coluna vizinha.
+
+## ENEM 2018 q136
+
+A questão 136 (id 1050) tinha duas imagens `.latex` que o navegador não
+renderiza. Foram substituídas por texto, preservando a fórmula:
+
+- `1 ≤ i ≤ 5`
+- `1 ≤ j ≤ 5`
+
+Nenhum outro `.latex` permanece no banco.
+
+## UFRN 2011–2013
+
+Os assets existentes foram **substituídos no lugar** (mesmo `assets.id` e mesma
+questão), com recortes completos dos PDFs oficiais.
+
+| prova | questão | id | página | recorte (pt) | correção |
+|---|---|---:|---:|---|---|
+| 2011 dia 1 | q1 | 8334 | p. 3 | `45, 84, 292, 606` | remove alternativas da q2; inclui figura e A–D |
+| 2012 dia 1 | q43 | 8476 | p. 18 | `300, 315, 558, 583` | inclui a alternativa D, que faltava |
+| 2013 dia 1 | q2 | 8543 | p. 3 | esquerda `45, 621, 292, 782` + direita `292, 100, 558, 474` | enunciado completo, figura e A–D |
+| 2013 dia 1 | q60 | 8600 | p. 26 | `45, 158, 440, 585` | cartum, enunciado e A–D; sem a q59 |
+| 2013 dia 2 | q5 | 8606 | p. 11 | `45, 52, 560, 712` | infográfico, enunciado e A–D |
+| 2013 dia 2 | q38 | 8639 | p. 27 | `45, 52, 560, 458` | título, mapa, fonte, enunciado e A–D |
+
+O recorte da q2 de 2013 foi composto em duas colunas com intervalo branco de
+12 px. O da q43 de 2012 foi revisado depois da primeira gravação: o corte em
+`y=548` deixava a alternativa D de fora; o corte final vai até `y=583`.
+
+## FGV 2025.1 q17
+
+A q17 (id 8902) não tinha asset próprio, embora usasse a mesma tirinha da q16.
+Foi criado um recorte independente de `A101.pdf` p. 7, área
+`11.5, 109.5, 291.5, 191.5`, com 1168×342. O hash é único e não reaproveita o
+asset da q16. A FGV passou de 77 para **78 questões com imagem**.
+
+## Totais e validação
+
+- Banco: **93 provas, 7.244 questões, 35.908 alternativas, 423 assets**
+  (258 INEP, 78 FGV, 87 UFRN) e **430 WebP** locais.
+- Referências de imagem: **430** (423 na tabela `assets` + 7 inline no
+  `statement_html`); 0 arquivos faltando e 0 não referenciados.
+- Export estático: 423 assets e 430 imagens copiadas; 0 referências quebradas.
+- `typecheck`, `lint`, **61 testes** e `audit:assets` passaram.
+- Conferência visual: os seis recortes ENEM 2023, os seis assets UFRN e a
+  tirinha FGV foram abertos e aprovados; a q43 da UFRN foi corrigida após a
+  revisão.
+- Arquivos antigos substituídos foram removidos somente depois de confirmar que
+  não havia mais referência no banco nem no HTML.
+
+## Pendências
+
+- Autorização para publicar o lote (commit local feito, sem push).
+- Rechecar os 4 timeouts transitórios do enem.dev.
+- Fuvest: 383 questões com pistas visuais (290 fortes) ainda sem assets.
+- Ajustes visuais menores já conhecidos do ENEM 2024–2026 continuam abertos.
+- O acervo antigo do enem.dev ainda usa 1.115 imagens inline externas em 974
+  questões; apenas 7 referências usam asset local.

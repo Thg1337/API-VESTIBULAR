@@ -2,16 +2,16 @@
 
 Instituicao: `ufrn`; `publish = 1`; `license_status = incerto`.
 
-**Total: 312 questoes em 6 exames/dias; 312 com gabarito; 84 com imagem.**
+**Total: 312 questoes em 6 exames/dias; 312 com gabarito; 87 com imagem.**
 
 | ano | dia | questoes | gabarito | imagem | linguagens | humanas | natureza | matematica | indefinida |
 |---|---|---|---|---|---|---|---|---|---|
 | 2011 | 1 | 60 | 60 | 17 | 12 | 0 | 48 | 0 | 0 |
-| 2011 | 2 | 44 | 44 | 7 | 20 | 24 | 0 | 0 | 0 |
+| 2011 | 2 | 44 | 44 | 8 | 20 | 24 | 0 | 0 | 0 |
 | 2012 | 1 | 60 | 60 | 18 | 12 | 0 | 48 | 0 | 0 |
 | 2012 | 2 | 44 | 44 | 10 | 20 | 24 | 0 | 0 | 0 |
-| 2013 | 1 | 60 | 60 | 19 | 12 | 0 | 48 | 0 | 0 |
-| 2013 | 2 | 44 | 44 | 13 | 20 | 24 | 0 | 0 | 0 |
+| 2013 | 1 | 60 | 60 | 20 | 12 | 0 | 48 | 0 | 0 |
+| 2013 | 2 | 44 | 44 | 14 | 20 | 24 | 0 | 0 | 0 |
 
 ## Lacunas por limitacao de extracao
 

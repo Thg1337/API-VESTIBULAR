@@ -11,13 +11,13 @@ abaixo sao heuristicas mantidas para auditoria, nao bloqueios pendentes.
 | ano | dia | questoes | com gabarito | com imagem |
 |---|---|---|---|---|
 | 2011 | 1 | 60 | 60 | 17 |
-| 2011 | 2 | 44 | 44 | 7 |
+| 2011 | 2 | 44 | 44 | 8 |
 | 2012 | 1 | 60 | 60 | 18 |
 | 2012 | 2 | 44 | 44 | 10 |
-| 2013 | 1 | 60 | 60 | 19 |
-| 2013 | 2 | 44 | 44 | 13 |
+| 2013 | 1 | 60 | 60 | 20 |
+| 2013 | 2 | 44 | 44 | 14 |
 
-Total: **312 questoes**, **312 com gabarito**, **84 com imagem**.
+Total: **312 questoes**, **312 com gabarito**, **87 com imagem**.
 
 ## Resumo dos sinalizadores
 

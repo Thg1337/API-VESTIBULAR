@@ -25,6 +25,9 @@ letras A–E (13 de cada). Somando os 161 assets que já existiam (FGV/UFRN), o 
 tem 419 assets; com as 2 imagens inline compartilhadas no HTML, o export copia 421
 arquivos WebP.
 
+> Atualização posterior (2026-12-07): o lote de imagens antigas elevou o banco
+> local para **423 assets/430 WebP**. Ver `reports/imagens_correcoes_2026_12.md`.
+
 ## Exemplos de figuras de enunciado
 
 | Ano/dia | Questão | Variante | Dimensões | URL |

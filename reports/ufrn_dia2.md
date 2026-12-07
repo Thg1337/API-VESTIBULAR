@@ -4,6 +4,6 @@ Prova + gabarito oficiais da COMPERVE. Um PDF por vez, apagado ao final. Publica
 
 | ano | arquivo | questoes | com gabarito | com imagem | areas | numeros ausentes |
 |---|---|---|---|---|---|---|
-| 2011 | dia2.pdf | 44 | 44 | 7 | linguagens=20, humanas=24 | nenhuma |
+| 2011 | dia2.pdf | 44 | 44 | 8 | linguagens=20, humanas=24 | nenhuma |
 | 2012 | dia2.pdf | 44 | 44 | 10 | linguagens=20, humanas=24 | nenhuma |
-| 2013 | dia2.pdf | 44 | 44 | 13 | linguagens=20, humanas=24 | nenhuma |
+| 2013 | dia2.pdf | 44 | 44 | 14 | linguagens=20, humanas=24 | nenhuma |

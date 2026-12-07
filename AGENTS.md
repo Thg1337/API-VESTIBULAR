@@ -33,16 +33,19 @@ pnpm.cmd import:inep
 
 ## Invariantes de dados
 
-- Estado de referência (2026-12-07): **93 provas, 7.244 questões, 35.908
-  alternativas, 419 assets** (258 INEP, 77 FGV, 84 UFRN), **421 WebP** locais.
-  187 questões INEP têm figura; 65 assets são de alternativas visuais A–E.
+- Estado de referência (2026-12-07, lote local): **93 provas, 7.244 questões,
+  35.908 alternativas, 423 assets** (258 INEP, 78 FGV, 87 UFRN), **430 WebP**
+  locais. 187 questões INEP têm figura; 65 assets são de alternativas visuais
+  A–E; 78 questões FGV e 87 UFRN têm figura.
 - Preservar IDs, numeração, idioma, enunciados, alternativas e gabaritos oficiais.
   Nunca inventar texto, gabarito ou figura; dúvida vira pendência registrada.
 - `assets.alternative_letter` é `NULL` para figura de enunciado e `A`–`E` para
   figura de alternativa (CHECK no banco, migration `0006`).
-- Os WebP `data/assets/26/106507b5...` e `data/assets/ee/3b94e772...` são imagens
-  inline do `2023-enem-dev-unico-1.json` e **não** têm linha em `assets`; não
-  apagar nem tratar como órfãos.
+- O WebP `data/assets/26/106507b5...` é imagem inline do
+  `2023-enem-dev-unico-1.json` e **não** tem linha em `assets`; não apagar nem
+  tratar como órfão. O antigo placeholder `data/assets/ee/3b94e772...` foi
+  aposentado em 2026-12-07, quando as q1 (espanhol) e q5 (inglês) de 2023
+  passaram a usar recortes oficiais do INEP.
 - Extrações e vínculos devem ser idempotentes: reexecutar não pode duplicar
   questões, assets, arquivos ou referências.
 - Antes de experimentar no banco real, copie para `data/tmp/` e rode
@@ -66,8 +69,13 @@ pnpm.cmd import:inep
   (`assets` → `files`/`altFiles`, allowlist e CSP de `https://thg1337.github.io`,
   resolução de `./assets/...`), com 95 testes e build passando. Commit local
   `2cb9f73`; falta push no repositório separado.
-- O Pages publicado está no commit `47ef3f1` (93 provas/7.244 questões/419
+- O Pages publicado está no commit `4612a5a` (93 provas/7.244 questões/419
   assets), validado em 2026-12-07 com 258 assets INEP e 0 imagens faltando.
+- Lote local de imagens aguardando autorização de push: recuperação das
+  questões 2023 q1/q5/q44/q56/q65/q129, fórmula da 2018 q136, seis recortes
+  UFRN (2011 d1 q1; 2012 d1 q43; 2013 d1 q2/q60; 2013 d2 q5/q38) e asset
+  próprio da FGV 2025.1 q17. Estado local: 423 assets/430 WebP; detalhes em
+  `reports/imagens_correcoes_2026_12.md`.
 - Auditoria visual de 2026-12-07: as 65 imagens de alternativas estão corretas;
   restam cortes menores em q125/2025 D2 (circuito), q141/2024 D2 (título),
   q101/2025 D2 (trecho do enunciado), q34/2025 D1 e q95/2026 D2, e o `altText`
