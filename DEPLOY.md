@@ -23,6 +23,8 @@ pnpm.cmd start           # PORT define a porta (padrão 3000)
 
 O workflow `.github/workflows/pages.yml` roda `pnpm export:static` a cada push na `main` e publica `dist-static/` no GitHub Pages. O export usa `PUBLIC_ASSET_BASE_URL=./assets`, então as imagens funcionam tanto na raiz quanto em subcaminho.
 
+> O GitHub Pages publica somente o acervo estático (JSON, `.gz`, página de navegação e imagens). A API REST Node/Hono completa continua exigindo um host com Node; veja a opção 1 acima.
+
 ```powershell
 pnpm.cmd export:static
 ```
