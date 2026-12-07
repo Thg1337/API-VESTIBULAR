@@ -89,34 +89,56 @@ fotografia, pintura, charge, gráfico etc.). As coordenadas foram registradas em
 `fgv_2025_2_crops.json`, `fgv_2026_1_crops.json`, `fgv_2026_2_crops.json` e
 `fgv_2027_1_crops.json`; a q17 de 2025.1 foi incluída em `fgv_2025_1_crops.json`.
 
-## Fuvest 2025–2026
+## Fuvest 2024–2026
 
-Foram criados **63 assets** para 52 questões da Fuvest:
+Foram criados **136 assets** para 100 questões da Fuvest:
 
+- 2024 (48 questões, 73 assets): q3 (duas pinturas), q4, q7, q13, q14, q18,
+  q19 (A–E), q20, q21, q25, q26 (A–E), q27 (dois gráficos), q28, q30, q31,
+  q35 (numerais + relógio), q40–q43, q46–q51, q55–q66, q69–q73, q75, q78,
+  q80, q84 e q85.
 - 2025 (17 questões): q2, q3, q6, q16, q17, q18, q20, q22, q47, q51, q53,
   q57, q59, q63, q68, q71 e q75.
 - 2026 (35 questões, 46 assets): q5 (enunciado + A–E), q10, q13, q14 (mapa +
   gráfico), q17 (dois gráficos), q19, q22, q23, q24 (foto + gráfico), q25,
   q26, q27, q28, q34, q35, q36, q37, q43, q44, q46, q52, q53, q57, q66, q67,
   q68, q71, q72, q73, q74, q75 (A–E), q76, q81, q84 e q85.
+- 1989 q90: gráfico de solubilidade do KNO3.
 
-As coordenadas estão em `tools/pdf-ingest/fuvest_2025_crops.json` e
-`fuvest_2026_crops.json`, com prévias em `data/tmp/fuvest_2025_crops/` e
-`data/tmp/fuvest_2026_crops/`. Os recortes de 2026 foram revisados para não
-cortar títulos, eixos ou legendas e para não incluir texto do enunciado.
+As coordenadas estão em `tools/pdf-ingest/fuvest_2024_crops.json`,
+`fuvest_2025_crops.json` e `fuvest_2026_crops.json`, com prévias em
+`data/tmp/fuvest_2024_crops/`, `fuvest_2025_crops/` e `fuvest_2026_crops/`.
+Os recortes foram revisados para não cortar títulos, eixos ou legendas e para
+não incluir texto do enunciado, exceto quando o texto faz parte da própria obra
+(q21/2024 e q34/2025).
+
+## ENEM 2024–2026 — ajustes de recorte
+
+- **2024 D2 q141**: recorte refeito para excluir o título duplicado e preservar
+  o gráfico completo.
+- **2025 D2 q125**: recorte do circuito refeito sem a linha de texto do
+  enunciado.
+- **2025 D2 q101**: recorte do enunciado refeito sem o cabeçalho e o trecho de
+  texto; as cinco alternativas visuais foram mantidas.
+- **2026 D2 q95**: recorte refeito sem a linha de texto superior, mantendo os
+  dois esquemas reacionais.
+- **2024 D2 q135**: `altText` corrigido para descrever a tabela de cremes
+  dentais, agentes de polimento e pH (antes descrevia a reação química).
+- **2025 D1 q34**: mantido o recorte amplo, que preserva a obra “dezenove” e as
+  três fotografias; o texto visível faz parte da própria obra.
 
 ## Totais e validação
 
-- Banco: **93 provas, 7.244 questões, 35.908 alternativas, 486 assets**
-  (258 INEP, 78 FGV, 87 UFRN, 63 Fuvest) e **493 WebP** locais.
-- Referências de imagem: **493** (486 na tabela `assets` + 7 inline no
+- Banco: **93 provas, 7.244 questões, 35.908 alternativas, 561 assets**
+  (258 INEP, 78 FGV, 88 UFRN, 137 Fuvest) e **568 WebP** locais.
+- Referências de imagem: **568** (561 na tabela `assets` + 7 inline no
   `statement_html`); 0 arquivos faltando e 0 não referenciados.
-- Export estático: 486 assets e 493 imagens copiadas; 0 referências quebradas.
+- Export estático: 561 assets e 568 imagens copiadas; 0 referências quebradas.
 - `typecheck`, `lint`, **61 testes** e `audit:assets` passaram.
-- Conferência visual: os recortes Fuvest 2025/2026 foram abertos em contact
-  sheets e aprovados; os seis recortes ENEM 2023, os seis assets UFRN, a
-  tirinha FGV 2025.1 q17 e os 22 recortes FGV de 2021.1–2027.1 seguem
-  aprovados.
+- Conferência visual: os 73 recortes Fuvest 2024 e os recortes Fuvest
+  2025/2026 foram abertos em contact sheets e aprovados; os seis recortes ENEM
+  2023, os seis assets UFRN, a tirinha FGV 2025.1 q17 e os 22 recortes FGV de
+  2021.1–2027.1 seguem aprovados.
 - Arquivos antigos substituídos foram removidos somente depois de confirmar que
   não havia mais referência no banco nem no HTML.
 
@@ -128,6 +150,7 @@ cortar títulos, eixos ou legendas e para não incluir texto do enunciado.
   esperado; não era link quebrado.
 - Fuvest: 63 assets criados em 2025–2026; os anos 2020–2024 estão em extração
   por subagentes e ainda não foram aplicados.
-- Ajustes visuais menores já conhecidos do ENEM 2024–2026 continuam abertos.
+- No ENEM 2024–2026, os cortes pendentes foram corrigidos; resta apenas o
+  `altText` genérico de parte das alternativas visuais, sem impacto na imagem.
 - O acervo antigo do enem.dev ainda usa 1.115 imagens inline externas em 974
   questões; apenas 7 referências usam asset local.
