@@ -6,12 +6,12 @@ API REST **pública, somente leitura e sem chave**, com questões do ENEM: enunc
 
 ## O que existe hoje
 
-- Banco SQLite (`data/enem.db`) com FTS5, WAL e `foreign_keys = ON`.
+- Banco SQLite populado (`data/enem.db`, versionado no repositório) com FTS5, WAL e `foreign_keys = ON`.
 - Anos **2009–2023** via enem.dev e **2024–2026** via PDFs oficiais do INEP (18 provas).
 - Ingestão retomável da enem.dev com cache `.json.gz` por prova, rate limit, retry e verificação contra gabaritos oficiais do INEP.
 - API Hono com OpenAPI **3.1**, `/docs`, Zod, paginação, erros padronizados, CORS, ETag/Cache-Control e rate limit por IP.
 - Export estático em `dist-static/` (JSON + `.gz`).
-- Pipeline de imagens em memória (WebP via sharp), com `--dry-run` por padrão.
+- Pipeline de imagens em memória (WebP via sharp), com `--dry-run` por padrão; as imagens finais ficam versionadas em `data/assets`.
 
 ## Requisitos e desvio documentado
 

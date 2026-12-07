@@ -1,16 +1,11 @@
 node_modules/
-data/*.db
 data/*.db-shm
 data/*.db-wal
 data/cache/*
 !data/cache/.gitkeep
-data/assets/*
-!data/assets/.gitkeep
 data/tmp/
 tools/pdf-ingest/.venv/
 tools/pdf-ingest/tessdata/
-reports/*
-!reports/.gitkeep
 dist/
 dist-static/
 .env

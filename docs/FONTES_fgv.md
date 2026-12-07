@@ -274,7 +274,7 @@ As edições com questão anulada são 2027.1 (q10) e 2026.2 (q19 e q53). Todas 
 - `tools/pdf-ingest/extract_fgv_legacy.py`: cadernos de 2024.2 e 2023.2 com alternativas A–E em fonte BoldCond.
 - `tools/pdf-ingest/extract_fgv_hybrid.py`: cadernos antigos de 2021.1, 2022.1, 2022.2 e 2023.1. Reconhece quadrados Wingdings vazios/preenchidos, alternativas Helvetica sem letra, alternativas A–E em BoldCond, frações empilhadas e gabaritos com quadrado preenchido ou retângulo amarelo.
 - 2025.1 é escaneada e sem camada de texto: a transcrição usou OCR local (Tesseract 5.4, português) com conferência visual das 18 páginas; o gabarito foi lido dos retângulos amarelos vetoriais.
-- `tools/pdf-ingest/attach_fgv_images.py`: recorta figuras, tirinhas, fotos, gráficos e mapas em WebP. Para PDFs sem marcadores textuais, usa recortes fixos por página/retângulo (`--crops`). As imagens ficam em `data/assets` (gitignored) e são servidas em `/assets/*`.
+- `tools/pdf-ingest/attach_fgv_images.py`: recorta figuras, tirinhas, fotos, gráficos e mapas em WebP. Para PDFs sem marcadores textuais, usa recortes fixos por página/retângulo (`--crops`). As imagens ficam em `data/assets` (versionadas no repositório) e são servidas em `/assets/*`.
 - `tools/pdf-ingest/fgv_*_crops.json`: recortes manuais das edições antigas, quando o PDF não permite localizar a figura por marcador.
 - `tools/pdf-ingest/fgv_editions.json`: manifesto com fontes, hashes, respostas, imagens e observações de cada edição.
 - `tools/pdf-ingest/validate_fgv.py`: confere, por edição, 60 questões, cinco alternativas, gabarito, áreas 15/30/15, idiomas 15/15, imagens, documento fonte e estado de publicação.
