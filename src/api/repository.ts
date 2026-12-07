@@ -127,13 +127,65 @@ export function listExams(db: Database.Database, limit: number, offset: number):
   return paged(rows.map(mapExam), total, limit, offset);
 }
 
-export function getExam(db: Database.Database, year: number): Exam | null {
+export interface ExamFilters {
+  institution?: string | undefined;
+  source?: string | undefined;
+  day?: number | undefined;
+}
+
+export function getExam(
+  db: Database.Database,
+  year: number,
+  filters: ExamFilters = {},
+): Exam | null {
+  const select =
+    'select e.id, e.year, e.day, e.source, e.source_url from exams e ' +
+    'left join institutions i on i.id = e.institution_id ';
+  const params: unknown[] = [year];
+  const clauses = ['e.year = ?', PUBLIC_ONLY];
+
+  if (filters.institution !== undefined) {
+    clauses.push('i.slug = ?');
+    params.push(filters.institution);
+  }
+  if (filters.source !== undefined) {
+    clauses.push('e.source = ?');
+    params.push(filters.source);
+  }
+  if (filters.day !== undefined) {
+    clauses.push('e.day = ?');
+    params.push(filters.day);
+  }
+
+  const hasFilter =
+    filters.institution !== undefined || filters.source !== undefined || filters.day !== undefined;
+  if (!hasFilter) {
+    // Compatibilidade: o endpoint por ano foi criado para o ENEM (day NULL).
+    const enem = db
+      .prepare(`${select} where ${clauses.join(' and ')} and e.day is null order by e.id limit 1`)
+      .get(...params) as ExamRow | undefined;
+    if (enem) return mapExam(enem);
+
+    // Fallback seguro: se o ano tem uma unica prova publicada, ela e inequivoca.
+    const total = (
+      db
+        .prepare(
+          `select count(*) as n from exams e left join institutions i on i.id = e.institution_id ` +
+            'where e.year = ? and ' +
+            PUBLIC_ONLY,
+        )
+        .get(year) as { n: number }
+    ).n;
+    if (total !== 1) return null;
+    const only = db
+      .prepare(`${select} where ${clauses.join(' and ')} order by e.id limit 1`)
+      .get(...params) as ExamRow | undefined;
+    return only ? mapExam(only) : null;
+  }
+
   const row = db
-    .prepare(
-      `select e.id, e.year, e.day, e.source, e.source_url from exams e ` +
-        `left join institutions i on i.id = e.institution_id where e.year = ? and e.day is null and ${PUBLIC_ONLY}`,
-    )
-    .get(year) as ExamRow | undefined;
+    .prepare(`${select} where ${clauses.join(' and ')} order by e.id limit 1`)
+    .get(...params) as ExamRow | undefined;
   return row ? mapExam(row) : null;
 }
 
@@ -154,6 +206,8 @@ export interface QuestionFilters {
   topic?: string | undefined;
   language?: string | undefined;
   institution?: string | undefined;
+  source?: string | undefined;
+  day?: number | undefined;
   phase?: string | undefined;
   questionType?: string | undefined;
 }
@@ -186,6 +240,14 @@ function whereClause(filters: QuestionFilters, alias = 'q'): { sql: string; para
   if (filters.institution !== undefined) {
     clauses.push('i.slug = ?');
     params.push(filters.institution);
+  }
+  if (filters.source !== undefined) {
+    clauses.push('e.source = ?');
+    params.push(filters.source);
+  }
+  if (filters.day !== undefined) {
+    clauses.push('e.day = ?');
+    params.push(filters.day);
   }
   if (filters.phase !== undefined) {
     clauses.push(`${alias}.phase = ?`);

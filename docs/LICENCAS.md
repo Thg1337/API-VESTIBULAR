@@ -1,7 +1,7 @@
 # Licenças e termos das bancas de vestibular
 
 > Este arquivo é obrigatório **antes** de baixar qualquer PDF de vestibular (regra do adendo).
-> Nenhum PDF de banca permanece em disco. A Fuvest foi publicada em 2026-12-06 por decisão explícita do responsável pelo projeto, que assumiu a responsabilidade; a licença continua registrada como **incerta**. A UFRN também foi publicada em 2026-12-06 pela mesma autorização explícita, com `license_status = 'incerto'`. A FGV foi ingerida localmente em 2026-12-06, mas permanece com `publish = 0` e `license_status = 'incerto'` até autorização explícita. Unicamp não teve nenhum PDF baixado por causa do `robots.txt`.
+> Nenhum PDF de banca permanece em disco. A Fuvest foi publicada em 2026-12-06 por decisão explícita do responsável pelo projeto, que assumiu a responsabilidade; a licença continua registrada como **incerta**. A UFRN também foi publicada em 2026-12-06 pela mesma autorização explícita, com `license_status = 'incerto'`. A FGV foi publicada em 2026-12-06 por autorização explícita do responsável, com `license_status = 'incerto'` e revisão pendente (`review_status = 'revisar'`). Unicamp não teve nenhum PDF baixado por causa do `robots.txt`.
 
 ## Fuvest (Fundação Universitária para o Vestibular / USP)
 
@@ -46,11 +46,11 @@ A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_ufr
 
 ### Conclusão FGV
 
-**INCERTO.** Os cadernos e gabaritos são públicos, mas não há termo oficial de reuso. A ingestão foi **local** e a publicação na API **não foi autorizada**: `publish = 0`, `license_status = 'incerto'`, `review_status = 'revisar'`.
+**INCERTO.** Os cadernos e gabaritos são públicos, mas não há termo oficial de reuso. A ingestão foi **local** e a publicação foi **autorizada explicitamente** pelo responsável em 2026-12-06, que assumiu a responsabilidade pelo uso: `publish = 1`, `license_status = 'incerto'`, `review_status = 'revisar'` (revisão pendente por decisão do responsável).
 
 Estado em 2026-12-06: **60 questões na edição 2027.1** (Turno 2, Prova Objetiva, Tipo 1 `T2OBJ-T01`), **59 com gabarito oficial**, **1 anulada** (questão 10) e **7 com imagem**. Foram usados o ZIP oficial `rm-t01.zip` e o gabarito definitivo; apenas a versão `T01` foi importada para não duplicar as versões `T02`–`T04`. O PDF e o gabarito foram apagados após o processamento. Cobertura em `docs/FONTES_fgv.md`, `reports/fgv_cobertura.md` e `reports/fgv_2027_1.md`.
 
-Para publicar, é necessária autorização explícita do responsável (“liberado para FGV”), que assumirá a responsabilidade pelo uso; a licença continuará registrada como incerta.
+A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_fgv.py --confirm`, que registra a decisão em `license_notes`. A licença continua registrada como incerta e a revisão permanece pendente (`review_status = 'revisar'`).
 
 ## Unicamp (Comvest)
 

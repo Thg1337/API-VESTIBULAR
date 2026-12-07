@@ -8,6 +8,7 @@ import {
   ErrorSchema,
   ExamListSchema,
   ExamParamsSchema,
+  ExamQuerySchema,
   ExamSchema,
   HealthSchema,
   InstitutionSchema,
@@ -155,12 +156,13 @@ export function createApp(db: Database.Database) {
     createRoute({
       method: 'get',
       path: '/v1/exams/{year}',
-      request: { params: ExamParamsSchema },
+      request: { params: ExamParamsSchema, query: ExamQuerySchema },
       responses: { ...ok(ExamSchema), ...responses },
     }),
     (c) => {
       const { year } = c.req.valid('param');
-      const exam = getExam(db, year);
+      const query = c.req.valid('query');
+      const exam = getExam(db, year, query);
       if (!exam) throw new ApiError(404, 'not_found', 'Prova não encontrada');
       return jsonWithCache(c, exam);
     },
@@ -176,10 +178,23 @@ export function createApp(db: Database.Database) {
     (c) => {
       const { year } = c.req.valid('param');
       const query = c.req.valid('query');
-      if (!getExam(db, year)) {
+      const exam = getExam(db, year, {
+        institution: query.institution,
+        source: query.source,
+        day: query.day,
+      });
+      if (!exam) {
         throw new ApiError(404, 'not_found', 'Prova não encontrada');
       }
-      return jsonWithCache(c, listQuestions(db, { ...query, year }, query.limit, query.offset));
+      return jsonWithCache(
+        c,
+        listQuestions(
+          db,
+          { ...query, year, source: exam.source, day: exam.day ?? undefined },
+          query.limit,
+          query.offset,
+        ),
+      );
     },
   );
 

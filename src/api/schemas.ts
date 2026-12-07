@@ -94,6 +94,12 @@ export const ExamParamsSchema = z.object({
   year: z.coerce.number().int().min(1900).max(2100),
 });
 
+export const ExamQuerySchema = z.object({
+  institution: z.string().max(50).optional(),
+  source: z.string().max(50).optional(),
+  day: z.coerce.number().int().min(1).optional(),
+});
+
 export const QuestionParamsSchema = z.object({
   id: z.coerce.number().int().min(1),
 });
@@ -104,6 +110,8 @@ export const ListQuestionsQuerySchema = z.object({
   topic: z.string().max(200).optional(),
   language: z.string().max(50).optional(),
   institution: z.string().max(50).optional(),
+  source: z.string().max(50).optional(),
+  day: z.coerce.number().int().min(1).optional(),
   phase: z.string().max(50).optional(),
   questionType: z.enum(['multipla_escolha', 'discursiva']).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),

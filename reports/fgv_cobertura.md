@@ -1,6 +1,6 @@
 # FGV - cobertura local por ano/edição
 
-Instituição: `fgv`; `publish = 0`; `license_status = incerto`.
+Instituição: `fgv`; `publish = 1`; `license_status = incerto`.
 
 **Total: 60 questões em 1 edição; 59 com gabarito; 1 anulada; 7 com imagem.**
 
@@ -18,4 +18,4 @@ Nenhuma lacuna de numeração: 1–60 completos. A questão 10 é anulada por de
 - Apenas a versão `T01` foi importada; `T02`–`T04` são a mesma prova em ordens diferentes.
 - `day = 1` no banco identifica a edição 2027.1, não um segundo dia.
 - Questões com tirinha, foto, gráfico ou mapa recebem a imagem completa da questão como asset WebP.
-- `review_status = 'revisar'` e `publish = 0`; publicação depende de autorização explícita do responsável.
+- `review_status = 'revisar'` e `publish = 1`; publicação autorizada em 2026-12-06, com revisão pendente por decisão do responsável.

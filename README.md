@@ -46,15 +46,17 @@ Para ingerir outros anos: `INGEST_YEARS=2021,2020,... pnpm.cmd ingest`. Use `ENE
 
 ## Endpoints (v1)
 
-- `GET /v1/exams`
-- `GET /v1/exams/:year`
-- `GET /v1/exams/:year/questions?area=&subject=&topic=&language=&limit=&offset=`
+- `GET /v1/exams?limit=&offset=`
+- `GET /v1/exams/:year?institution=&source=&day=`
+- `GET /v1/exams/:year/questions?institution=&source=&day=&area=&subject=&topic=&language=&limit=&offset=`
 - `GET /v1/questions/:id`
-- `GET /v1/questions/random?area=&subject=&year=`
+- `GET /v1/questions/random?area=&subject=&year=&institution=`
 - `GET /v1/subjects`
 - `GET /v1/search?q=&limit=&offset=`
 - `GET /v1/health`
 - `GET /openapi.json` e `GET /docs`
+
+Anos com uma única prova publicada (ex.: FGV 2027) são retornados sem filtro. Anos com várias provas exigem `institution`, `source` ou `day`; por exemplo, `GET /v1/exams/2011?institution=ufrn&day=2`.
 
 Paginação: `limit` padrão 20, máximo 100; resposta `{ data, pagination: { total, limit, offset } }`.
 Erros: `{ "error": { "code", "message" } }` com 400/404/429/500.
@@ -63,7 +65,7 @@ Exemplo real:
 
 ```powershell
 curl.exe http://localhost:3000/v1/health
-# {"status":"ok","exams":2,"questions":365}
+# {"status":"ok","exams":82,"questions":6573}
 ```
 
 ## Configuração de imagens
@@ -82,4 +84,8 @@ Código MIT. Dados da enem.dev conforme a declaração deles (domínio público,
 
 O ENEM é a base pública (18 provas/3.285 questões). A Fuvest foi implementada e publicada em 2026-12-06 por decisão explícita do responsável, que assumiu a responsabilidade pelo uso: **2.916 questões em 57 exames/dias, 2.197 com gabarito**, `license_status = 'incerto'`. Detalhes em `docs/LICENCAS.md` e `reports/fuvest_cobertura.md`.
 
-A UFRN (COMPERVE) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **312 questões em 6 exames/dias** (2011–2013, dias 1 e 2, variante Inglês), todas com gabarito oficial, `publish = 1`, `license_status = 'incerto'`. A cobertura agora é integral (60/60 e 44/44 por ano), com **84 questões com imagem** e revisão aprovada. Detalhes em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`. A API pública passa a ter **81 provas/6.513 questões** (ENEM + Fuvest + UFRN). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.
+A UFRN (COMPERVE) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **312 questões em 6 exames/dias** (2011–2013, dias 1 e 2, variante Inglês), todas com gabarito oficial, `publish = 1`, `license_status = 'incerto'`. A cobertura agora é integral (60/60 e 44/44 por ano), com **84 questões com imagem** e revisão aprovada. Detalhes em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`.
+
+A FGV (Vestibular Unificado) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **60 questões na edição 2027.1** (Turno 2, Prova Objetiva, Tipo 1 `T2OBJ-T01`), **59 com gabarito oficial**, **1 anulada** (questão 10) e **7 com imagem**, `publish = 1`, `license_status = 'incerto'`. A revisão permanece pendente (`review_status = 'revisar'`) por decisão explícita do responsável. Detalhes em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.
+
+A API pública passa a ter **82 provas/6.573 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.

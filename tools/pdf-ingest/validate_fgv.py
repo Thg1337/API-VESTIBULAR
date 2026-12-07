@@ -145,8 +145,8 @@ for row in rows:
     if bool(question_assets) != bool(row["has_image"]):
         problems.append(f"q{number}: has_image={row['has_image']} diverge dos assets")
 
-    if row["review_status"] not in ("revisar", "ok"):
-        problems.append(f"q{number}: review_status inesperado {row['review_status']!r}")
+    if row["review_status"] != "revisar":
+        problems.append(f"q{number}: review_status {row['review_status']!r} != 'revisar'")
 
     if row["external_id"] != f"fgv:2027:1:{number}":
         problems.append(f"q{number}: external_id inesperado {row['external_id']!r}")
@@ -170,8 +170,8 @@ else:
     if len(document["sha256"] or "") != 64:
         problems.append("source_documents.sha256 invalido")
 
-if institution["publish"] != 0:
-    problems.append(f"publish {institution['publish']} != 0 (publicacao nao autorizada)")
+if institution["publish"] != 1:
+    problems.append(f"publish {institution['publish']} != 1 (publicacao autorizada)")
 if institution["license_status"] != "incerto":
     problems.append(f"license_status {institution['license_status']!r} != 'incerto'")
 

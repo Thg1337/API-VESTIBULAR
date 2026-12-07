@@ -163,8 +163,8 @@ lines += [
     "completa é o asset oficial da questão.",
     "- A prova não tem questão de língua espanhola; inglês e português usam o "
     "mesmo caderno.",
-    "- Revisão manual ainda pendente (`review_status = 'revisar'`); publicação "
-    "não autorizada nesta rodada.",
+    "- Revisão manual ainda pendente (`review_status = 'revisar'`); a publicação "
+    "foi autorizada em 2026-12-06 com a revisão pendente.",
     "",
 ]
 Path("reports/fgv_2027_1.md").write_text("\n".join(lines), encoding="utf-8")
@@ -199,8 +199,8 @@ coverage = [
     "- `day = 1` no banco identifica a edição 2027.1, não um segundo dia.",
     "- Questões com tirinha, foto, gráfico ou mapa recebem a imagem completa da "
     "questão como asset WebP.",
-    "- `review_status = 'revisar'` e `publish = 0`; publicação depende de "
-    "autorização explícita do responsável.",
+    "- `review_status = 'revisar'` e `publish = 1`; publicação autorizada em "
+    "2026-12-06, com revisão pendente por decisão do responsável.",
     "",
 ]
 Path("reports/fgv_cobertura.md").write_text("\n".join(coverage), encoding="utf-8")
