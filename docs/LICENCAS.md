@@ -48,7 +48,7 @@ A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_ufr
 
 **INCERTO.** Os cadernos e gabaritos são públicos, mas não há termo oficial de reuso. A ingestão foi **local** e a publicação foi **autorizada explicitamente** pelo responsável em 2026-12-06, que assumiu a responsabilidade pelo uso: `publish = 1`, `license_status = 'incerto'`, `review_status = 'revisar'` (revisão pendente por decisão do responsável).
 
-Estado em 2026-12-06: **720 questões em 12 edições**, todas com `source = 'fgv'`, `publish = 1`, `license_status = 'incerto'` e `review_status = 'revisar'`. São **717 com gabarito oficial**, **3 anuladas** (2027.1, questão 10; 2026.2, questões 19 e 53) e **73 com imagem**.
+Estado em 2026-12-06: **720 questões em 12 edições**, todas com `source = 'fgv'`, `publish = 1`, `license_status = 'incerto'` e `review_status = 'revisar'`. São **717 com gabarito oficial**, **3 anuladas** (2027.1, questão 10; 2026.2, questões 19 e 53) e **77 com imagem**.
 
 - Edições importadas: **2027.1, 2026.2, 2026.1, 2025.2, 2025.1, 2024.2, 2024.1, 2023.2, 2023.1, 2022.2, 2022.1 e 2021.1**, com 60 questões cada.
 - **2026.1** usa gabarito oficial **preliminar**; não foi localizada versão definitiva publicada. **2025.1** é escaneada e foi transcrita com OCR local e conferência visual. As edições **2021.1 a 2024.1** usam layouts antigos sem numeração de questões e fórmulas/frações podem perder parte da estrutura.

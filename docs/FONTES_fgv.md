@@ -16,7 +16,7 @@
 | edição | day | versão | questões | gabarito | anuladas | imagens |
 |---|---|---|---|---|---|---|
 | 2027.1 | 1 | T01 | 60 | 59 | 1 | 7 |
-| 2026.2 | 2 | T01 | 60 | 58 | 2 | 4 |
+| 2026.2 | 2 | T01 | 60 | 58 | 2 | 8 |
 | 2026.1 | 1 | T01 | 60 | 60 | 0 | 6 |
 | 2025.2 | 2 | Tipo 1 | 60 | 60 | 0 | 5 |
 | 2025.1 | 1 | A101 - Tipo 1 | 60 | 60 | 0 | 3 |
@@ -28,7 +28,7 @@
 | 2022.2 | 2 | unificado — Bloco 2 + Bloco 4 | 60 | 60 | 0 | 9 |
 | 2021.1 | 1 | unificado — Blocos 1 e 3 | 60 | 60 | 0 | 7 |
 
-**Total: 720 questões em 12 edições; 717 com gabarito; 3 anuladas; 73 com imagem.**
+**Total: 720 questões em 12 edições; 717 com gabarito; 3 anuladas; 77 com imagem.**
 
 As edições com questão anulada são 2027.1 (q10) e 2026.2 (q19 e q53). Todas as edições têm cobertura integral de 1 a 60, sem lacunas de numeração.
 
@@ -59,11 +59,12 @@ As edições com questão anulada são 2027.1 (q10) e 2026.2 (q19 e q53). Todas 
 - Situação do gabarito: **definitivo**.
 - SHA-256 do gabarito: `50ffa3297e6311aa47f4d4a70f1604714af4e65d3e1119c8ba7cad75fbe35eb2`.
 - Respostas oficiais: `EDCDBAACEBCCCBEDBB*DABADCEBDBCBADDECAEBCEBCADEDABBCB*CECBDAE`
-- Imagens anexadas: q30 (cartum de Caco Galhardo (Bicudinho)); q46 (fila de tuk-tuk em Colombo, Sri Lanka); q54 (fotografia da posse de João Figueiredo); q60 (dois mapas da expansão da soja no Centro-Oeste).
+- Imagens anexadas: q30 (cartum de Caco Galhardo (Bicudinho)); q35 (retrato de Franz Liszt); q36 (caricatura de Franz Liszt ao piano); q38 (fotografia de um casal em uma sala); q44 (ilustração de uma cena histórica); q46 (fila de tuk-tuk em Colombo, Sri Lanka); q54 (fotografia da posse de João Figueiredo); q60 (dois mapas da expansão da soja no Centro-Oeste).
 - Outras versões: O ZIP oficial contém T2OBJ-T01 a T2OBJ-T04 (mesma prova em outras ordens), materiais discursivos e o gabarito definitivo. Apenas a versão T01 foi importada para não duplicar questões.
 - O gabarito definitivo traz duas versões; a página 1 corresponde à versão T01 importada.
 - As questões 19 e 53 estão anuladas no gabarito definitivo e ficam com status 'anulada' e answer NULL.
 - O extrator foi ajustado para separar números de questão que aparecem na mesma block da alternativa anterior (q52/q53).
+- As imagens de passagem q35, q36, q38 e q44 foram recuperadas do PDF oficial em 2026-12-07 com recortes fixos (`tools/pdf-ingest/fgv_2026_2_crops.json`). O ZIP foi rebaixado; o SHA-256 do `T2OBJ-T01.pdf` permaneceu idêntico ao manifesto.
 
 ### 2026.1
 

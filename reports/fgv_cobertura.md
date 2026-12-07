@@ -2,12 +2,12 @@
 
 Instituição: `fgv`; `publish = 1`; `license_status = incerto`.
 
-**Total: 720 questões em 12 edições; 717 com gabarito; 3 anulada; 73 com imagem.**
+**Total: 720 questões em 12 edições; 717 com gabarito; 3 anulada; 77 com imagem.**
 
 | ano | edição | versão | questões | gabarito | anulada | imagem | matemática | linguagens | humanas | natureza | indefinida | situação do gabarito |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2027 | 2027.1 | T01 | 60 | 59 | 1 | 7 | 15 | 30 | 15 | 0 | 0 | definitivo |
-| 2026 | 2026.2 | T01 | 60 | 58 | 2 | 4 | 15 | 30 | 15 | 0 | 0 | definitivo |
+| 2026 | 2026.2 | T01 | 60 | 58 | 2 | 8 | 15 | 30 | 15 | 0 | 0 | definitivo |
 | 2026 | 2026.1 | T01 | 60 | 60 | 0 | 6 | 15 | 30 | 15 | 0 | 0 | preliminar (não foi localizada versão definitiva publicada) |
 | 2025 | 2025.2 | Tipo 1 | 60 | 60 | 0 | 5 | 15 | 30 | 15 | 0 | 0 | oficial (Gabarito-EAESP.pdf incluído no ZIP) |
 | 2025 | 2025.1 | A101 - Tipo 1 | 60 | 60 | 0 | 3 | 15 | 30 | 15 | 0 | 0 | oficial (alternativas corretas destacadas em amarelo no arquivo A101-GABARITO.pdf do ZIP) |
