@@ -43,6 +43,7 @@ Principais métodos:
 - `getQuestion(id)` — questão individual (usa o índice de busca).
 - `search(texto, { year, source, day, area, subject, language, answer, hasImage, limit, offset })` — busca leve.
 - `imageUrl(url)` — resolve a URL relativa da imagem.
+- `resolveHtml(html)` — reescreve `./assets/...` e `/assets/...` no enunciado para URL absoluta.
 - `refresh()` — descarta o cache do catálogo.
 
 O cliente usa `import.meta.url`, então funciona tanto no Pages quanto em uma cópia local.
@@ -109,6 +110,8 @@ print(exam["json"], len(payload["data"]))
 Cada questão no arquivo da prova tem `id`, `examId`, `number`, `area`, `subject`, `topic`, `language`, `statementHtml`, `statementText`, `answer`, `status`, `hasImage`, `alternatives[]` e `assets[]`.
 
 O `totalAssets` do catálogo conta os assets registrados na tabela `assets`; as duas imagens compartilhadas inline no HTML não entram nesse total. As entradas de `search-index.json` são resumos: para obter enunciado e alternativas completas, carregue o arquivo da prova indicado por `examId`.
+
+Para exibir `statementHtml` em outro site, use `api.resolveHtml(question.statementHtml)` antes de inserir no DOM. Isso converte imagens locais (`./assets/...`) para URLs absolutas. Sanitize o HTML com uma biblioteca como DOMPurify antes de usar `innerHTML`; para texto simples, use `statementText`.
 
 ## Cache e atualização
 

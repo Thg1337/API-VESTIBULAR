@@ -154,8 +154,23 @@ export function createClient(options = {}) {
     };
   }
 
-  function imageUrl(url) {
+  function resolveAssetUrl(url) {
+    // No export do Pages as imagens usam ./assets; no modo raiz usam /assets.
+    // Em ambos os casos, resolvemos contra a base do acervo.
+    if (url.startsWith('/assets/')) return new URL(url.slice(1), base).href;
     return new URL(url, base).href;
+  }
+
+  function imageUrl(url) {
+    return resolveAssetUrl(url);
+  }
+
+  function resolveHtml(html) {
+    return html.replace(
+      /\b(src|href)=(["'])((?:\.\/|\/)?assets\/[^"']+)\2/g,
+      (_match, attribute, quote, path) =>
+        `${attribute}=${quote}${resolveAssetUrl(path)}${quote}`,
+    );
   }
 
   return {
@@ -170,6 +185,7 @@ export function createClient(options = {}) {
     getQuestion,
     search,
     imageUrl,
+    resolveHtml,
   };
 }
 
