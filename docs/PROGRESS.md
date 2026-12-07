@@ -144,3 +144,10 @@ Comandos úteis no repo `E:\API-VESTIBULAR` (use `pnpm.cmd` no PowerShell):
 11. **Push ao GitHub:** repo local inicializado com 3 commits; `git ls-remote https://github.com/Thg1337/API-VESTIBULAR HEAD` funcionou e não retornou refs (repo vazio). Push ainda não executado — credenciais não confirmadas.
 12. **Ingestão em segundo plano:** comandos `pnpm.cmd ingest` rodando; ao concluir, conferir `reports/ingestao.md`, `reports/invalidas.md`, `reports/divergencias.md`, contagens e idempotência (segunda execução).
 13. **Aba do navegador do INEP:** tentativa de fechar retornou `browser.tab_unavailable` porque a sessão já não tinha abas abertas — sem ação pendente.
+
+## Classificações e seleção por ano (2026-12-07)
+
+- Auditoria das fontes usadas: enem.dev, INEP, FGV, Fuvest e UFRN só fornecem área (ou nem isso); nenhuma publica `subject`/`topic` por questão. A cobertura real permanece **0/7.233** em ambos os campos e `GET /v1/subjects` retorna `200 []`.
+- Adicionado `scripts/backfill-classifications.ts` com mapping explícito por `source + year + day + number + language`, preenchendo somente campos `NULL`, preservando existentes, contando sem prova/sem questão/ambíguas e idempotente na segunda execução. `data/classifications.json` está vazio porque não há fonte oficial; o formato e as limitações estão em `docs/CLASSIFICACOES.md`.
+- Documentada a seleção de prova por ano em `README.md`, `README.en.md` e nas descrições OpenAPI: sem filtros, prioriza `day = null` (ENEM/INEP); senão, a única prova do ano; senão, 404. Com filtros, usa a primeira prova por `id`; filtros que correspondem a mais de uma edição usam a de menor `id` e `day` fixa a edição.
+- Testes adicionados para agregação/filtros de `subject`/`topic`, preservação, idempotência, dry-run e seleção de prova nas duas rotas. Nenhum dado do banco foi alterado: **93 provas, 7.233 questões, 35.853 alternativas, 161 assets**; `audit:assets` 163 referências / 163 arquivos.

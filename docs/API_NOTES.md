@@ -145,7 +145,7 @@ GET /exams/2024                       -> 404
 - `files` repete as URLs de imagem já presentes em `context`; algumas alternativas têm `file` próprio (exemplo da spec; no exemplo real acima, `null`).
 - `title` é redundante (`Questão <index> - ENEM <year>`); `index` se repete entre idiomas (`1/espanhol` e `1/ingles` são questões diferentes, com gabaritos diferentes: A e B).
 - `discipline` observado: `linguagens`, `ciencias-humanas`, `ciencias-natureza`, `matematica`. Nosso contrato usa `linguagens|humanas|natureza|matematica` → mapeamento explícito obrigatório.
-- **Não há** `subject`, `topic`, `day`, `source`, `source_url` nem `answer_verified` na Fonte A. `subject`/`topic`/`day` ficarão `NULL`; a taxonomia da amostra enemhub serve só de inspiração de organização, nunca como dado copiado.
+- **Não há** `subject`, `topic`, `day`, `source`, `source_url` nem `answer_verified` na Fonte A. `subject`/`topic`/`day` ficarão `NULL`; a taxonomia da amostra enemhub serve só de inspiração de organização, nunca como dado copiado. O mecanismo de preenchimento posterior, caso exista uma fonte oficial por questão, está em `docs/CLASSIFICACOES.md`.
 - Em 181 questões coletadas de 2023, todas tinham `correctAlternative` A–E, 5 alternativas A–E e exatamente 1 `isCorrect: true`. Questões anuladas/`answer = NULL` **não apareceram em 2023**; verificar os demais anos na Fase 2 antes de fixar `status = 'anulada'`.
 - Questão 34 e questão 174 não existem na lista retornada para 2023 (índices 1..180 com essas duas ausências). Não inventar: registrar em relatório.
 

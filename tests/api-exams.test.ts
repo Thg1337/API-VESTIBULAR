@@ -105,6 +105,12 @@ describe('consultas por ano com mais de uma banca', () => {
     expect(body).toMatchObject({ year: 2027, day: 1, source: 'fgv' });
   });
 
+  it('retorna lista vazia de subjects quando nao ha classificacao', async () => {
+    const { status, body } = await getJson('/v1/subjects');
+    expect(status).toBe(200);
+    expect(body).toEqual([]);
+  });
+
   it('filtra a prova por instituicao', async () => {
     const { status, body } = await getJson('/v1/exams/2027?institution=fgv');
     expect(status).toBe(200);
@@ -149,6 +155,58 @@ describe('consultas por ano com mais de uma banca', () => {
     expect(status).toBe(200);
     expect((body.pagination as { total: number }).total).toBe(1);
     expect((body.data as Array<{ area: string }>)[0]?.area).toBe('linguagens');
+  });
+
+  it('sem filtro, prefere a prova com day null quando o ano tem ENEM e outra banca', async () => {
+    const exam = await getJson('/v1/exams/2012');
+    expect(exam.status).toBe(200);
+    expect(exam.body).toMatchObject({ id: 4, year: 2012, day: null, source: 'enem.dev' });
+
+    const questions = await getJson('/v1/exams/2012/questions');
+    expect(questions.status).toBe(200);
+    const data = questions.body.data as Array<{ examId: number }>;
+    expect(data).toHaveLength(1);
+    expect(data[0]?.examId).toBe(4);
+  });
+
+  it('filtros que correspondem a mais de uma edicao usam a de menor id nas duas rotas', async () => {
+    const exam = await getJson('/v1/exams/2011?institution=ufrn');
+    expect(exam.status).toBe(200);
+    expect(exam.body).toMatchObject({ id: 2, year: 2011, day: 1, source: 'ufrn' });
+
+    const questions = await getJson('/v1/exams/2011/questions?institution=ufrn');
+    expect(questions.status).toBe(200);
+    const data = questions.body.data as Array<{ examId: number }>;
+    expect(data).toHaveLength(1);
+    expect(data[0]?.examId).toBe(2);
+  });
+
+  it('aceita source e day para fixar a edicao', async () => {
+    const exam = await getJson('/v1/exams/2011?source=ufrn&day=2');
+    expect(exam.status).toBe(200);
+    expect(exam.body).toMatchObject({ id: 3, year: 2011, day: 2, source: 'ufrn' });
+
+    const questions = await getJson('/v1/exams/2011/questions?source=ufrn&day=2');
+    expect(questions.status).toBe(200);
+    expect((questions.body.data as Array<{ examId: number }>)[0]?.examId).toBe(3);
+  });
+
+  it('responde 404 nas duas rotas quando nao ha prova selecionavel', async () => {
+    expect((await getJson('/v1/exams/2011/questions')).status).toBe(404);
+    expect((await getJson('/v1/exams/2012/questions?institution=fgv')).status).toBe(404);
+    expect((await getJson('/v1/exams/2011?institution=ufrn&day=3')).status).toBe(404);
+  });
+
+  it('documenta a regra de selecao no OpenAPI', async () => {
+    const response = await app.request('/openapi.json');
+    const doc = (await response.json()) as {
+      paths: Record<string, { get?: { description?: string } }>;
+    };
+    const examDescription = doc.paths['/v1/exams/{year}']?.get?.description ?? '';
+    const questionsDescription = doc.paths['/v1/exams/{year}/questions']?.get?.description ?? '';
+    expect(examDescription).toContain('day = null');
+    expect(examDescription).toContain('menor id');
+    expect(questionsDescription).toContain('mesma regra');
   });
 
   it('filtra por examId exato para o export estatico', () => {

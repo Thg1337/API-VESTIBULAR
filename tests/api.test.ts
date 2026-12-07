@@ -112,6 +112,50 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
     expect(body).toEqual([{ area: 'linguagens', subject: 'Gramática', topic: 'Sintaxe', total: 2 }]);
   });
 
+  it('agrega subject com topic nulo e ignora subject vazio', async () => {
+    const sqlite = new Database(':memory:');
+    sqlite.pragma('foreign_keys = ON');
+    migrate(drizzle(sqlite), { migrationsFolder: resolve(process.cwd(), 'drizzle') });
+    sqlite.prepare("insert into exams (year, day, source) values (2098, null, 'enem.dev')").run();
+    const insert = sqlite.prepare(
+      `insert into questions
+        (external_id, exam_id, number, area, subject, topic, language, language_key,
+         statement_html, statement_text)
+       values (?, 1, ?, 'humanas', ?, ?, null, '', '<p>teste</p>', 'teste')`,
+    );
+    insert.run('2098:1:', 1, 'História', null);
+    insert.run('2098:2:', 2, '   ', 'Tópico sem disciplina');
+
+    const localApp = createApp(sqlite);
+    const response = await localApp.request('/v1/subjects');
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual([
+      { area: 'humanas', subject: 'História', topic: null, total: 1 },
+    ]);
+    sqlite.close();
+  });
+
+  it('filtra questões por subject e topic', async () => {
+    const bySubject = await getJson('/v1/exams/2023/questions?subject=Gram%C3%A1tica');
+    expect(bySubject.status).toBe(200);
+    expect((bySubject.body.pagination as { total: number }).total).toBe(2);
+
+    const byTopic = await getJson('/v1/exams/2023/questions?topic=Sintaxe');
+    expect(byTopic.status).toBe(200);
+    expect((byTopic.body.pagination as { total: number }).total).toBe(2);
+
+    const both = await getJson(
+      '/v1/exams/2023/questions?subject=Gram%C3%A1tica&topic=Sintaxe',
+    );
+    expect(both.status).toBe(200);
+    expect((both.body.pagination as { total: number }).total).toBe(2);
+
+    const none = await getJson('/v1/exams/2023/questions?subject=Gram%C3%A1tica&topic=Outro');
+    expect(none.status).toBe(200);
+    expect((none.body.pagination as { total: number }).total).toBe(0);
+    expect(none.body.data).toEqual([]);
+  });
+
   it('GET /v1/search via FTS5', async () => {
     const { status, body } = await getJson('/v1/search?q=sintetico');
     expect(status).toBe(200);

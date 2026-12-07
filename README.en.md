@@ -30,15 +30,72 @@ pnpm.cmd dev
 
 The repository already includes the populated database. To rebuild it from scratch, run `pnpm.cmd db:migrate`, `pnpm.cmd ingest` (ENEM 2009–2023) and `pnpm.cmd import:inep` (ENEM 2024–2026) before `pnpm.cmd dev`.
 
-Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cmd images` (dry-run), `pnpm.cmd images:confirm`, `pnpm.cmd export:static`, `pnpm.cmd audit:assets`, `pnpm.cmd clean:cache`, `pnpm.cmd space`.
+Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cmd backfill:classifications`, `pnpm.cmd images` (dry-run), `pnpm.cmd images:confirm`, `pnpm.cmd export:static`, `pnpm.cmd audit:assets`, `pnpm.cmd clean:cache`, `pnpm.cmd space`.
 
 ## Endpoints
 
 `/v1/institutions`, `/v1/exams`, `/v1/exams/:year`, `/v1/exams/:year/questions`, `/v1/questions/:id`, `/v1/questions/random`, `/v1/subjects`, `/v1/search?q=`, `/v1/health`, `/openapi.json`, `/docs`.
 
-Years with a single published exam (e.g. FGV 2027) need no filter. Years with multiple exams require `institution`, `source` or `day`, for example `/v1/exams/2011?institution=ufrn&day=2` or `/v1/exams/2026?institution=fgv`.
+### Exam selection by year
+
+`GET /v1/exams/:year` and `GET /v1/exams/:year/questions` share the same rule:
+
+1. **No filters:** if the year has an exam with `day = null` (ENEM/INEP), it is
+   returned with **200**. Otherwise, if the year has exactly one published exam,
+   that exam is returned with **200**. Otherwise the response is **404**
+   `not_found`.
+2. **With `institution`, `source` and/or `day`:** the response is **200** with
+   the first exam matching every filter, ordered by `id`. If none matches, the
+   response is **404**. If more than one matches, the **lowest `id`** wins; use
+   `day` to pin the desired edition.
+
+The tie-breaker is `id`, not day. In 2011, for example, `?institution=ufrn`
+without `day` returns day 2 (id 117); use `&day=1` for day 1 (id 121). Years
+without `day = null` and with two or more exams also return **404** without a
+filter; provide `institution`/`source` and, if needed, `day`.
+
+Examples validated locally:
+
+```powershell
+# 2026 has ENEM/INEP (day = null), Fuvest and FGV; without filters ENEM/INEP wins
+curl.exe http://localhost:3000/v1/exams/2026
+# {"id":20,"year":2026,"day":null,"source":"inep",...}
+
+# The questions route selects the same exam
+curl.exe "http://localhost:3000/v1/exams/2026/questions?limit=1"
+# first question: examId = 20, externalId = inep:2026:1:espanhol
+
+# FGV 2026.2: institution + source + day identify the edition
+curl.exe "http://localhost:3000/v1/exams/2026?institution=fgv&source=fgv&day=2"
+# {"id":181,"year":2026,"day":2,"source":"fgv",...}
+
+# 2011 also has ENEM (day = null), even with Fuvest and UFRN in the same year
+curl.exe http://localhost:3000/v1/exams/2011
+# {"id":15,"year":2011,"day":null,"source":"enem.dev",...}
+
+# UFRN 2011, day 1
+curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn&source=ufrn&day=1"
+# {"id":121,"year":2011,"day":1,"source":"ufrn",...}
+
+# Filter matching more than one edition: lowest id wins (day 2, id 117)
+curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn"
+# {"id":117,"year":2011,"day":2,"source":"ufrn",...}
+```
+
+`source` accepts `enem.dev`, `inep`, `fuvest`, `fgv` and `ufrn`; `institution`
+uses the slug (`fgv`, `ufrn`, `fuvest`). `day` is the day/edition; ENEM uses
+`day = null`. A filter matching no exam returns **404**; invalid parameters
+return **400**.
 
 Pagination: `limit` defaults to 20, max 100; responses use `{ data, pagination }`. Errors: `{ "error": { "code", "message" } }`.
+
+### Subject and topic
+
+The sources used do not publish `subject`/`topic` per question, so these fields
+remain `NULL` and `GET /v1/subjects` returns `200 []`. The source-by-source
+analysis, the explicit-mapping backfill and the limitations are in
+[`docs/CLASSIFICACOES.md`](docs/CLASSIFICACOES.md). To simulate a mapping:
+`pnpm.cmd backfill:classifications -- --dry-run`.
 
 ## Quick integration (static dataset)
 

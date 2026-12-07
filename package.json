@@ -20,6 +20,7 @@
     "space": "tsx scripts/measure-space.ts",
     "ingest": "tsx src/ingest/ingest.ts",
     "backfill:alternatives": "tsx scripts/backfill-alternatives.ts",
+    "backfill:classifications": "tsx scripts/backfill-classifications.ts",
     "images": "tsx scripts/process-images.ts",
     "images:confirm": "tsx scripts/process-images.ts --confirm",
     "export:static": "tsx scripts/export-static.ts",

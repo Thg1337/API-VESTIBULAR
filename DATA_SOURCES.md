@@ -8,6 +8,14 @@
 - Código do projeto deles: **GPL-2.0** (`https://github.com/yunger7/enem-api`). **Não copiamos código**: apenas consumimos a API pública.
 - O site afirma que os dados são públicos/domínio público (Art. 8º da Lei 9.610/1998). Detalhes e exemplos reais em `docs/API_NOTES.md`.
 
+### Classificação por questão
+
+A API entrega `discipline` (área), não `subject`/`topic`. As demais fontes
+usadas (INEP, FGV, Fuvest e UFRN) também não publicam disciplina/tópico por
+questão. Por isso esses campos permanecem `NULL` e `/v1/subjects` retorna
+`[]`; o mecanismo para aplicar um mapping oficial posterior está em
+`docs/CLASSIFICACOES.md`.
+
 ### Imagens
 
 As imagens vêm de URLs `https://enem.dev/...` e `https://enem.dev/broken-image.svg`. O `robots.txt` permite acesso (`Allow: /`), mas **não encontrei termos específicos que autorizem explicitamente a redistribuição das imagens**. Tratamos isso como **ponto a confirmar**: o processamento de imagens roda em `--dry-run` por padrão; só use `pnpm images:confirm` depois de confirmar os termos.

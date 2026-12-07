@@ -39,6 +39,7 @@ Outros comandos:
 | `pnpm.cmd typecheck` | TypeScript strict |
 | `pnpm.cmd lint` | ESLint |
 | `pnpm.cmd backfill:alternatives` | completa alternativas do ENEM/INEP a partir do cache local |
+| `pnpm.cmd backfill:classifications` | aplica `subject`/`topic` de um mapping oficial explícito, sem sobrescrever valores |
 | `pnpm.cmd images` | dry-run: conta imagens e bytes WebP, sem gravar |
 | `pnpm.cmd images:confirm` | converte/envia imagens e reescreve `<img>` no banco |
 | `pnpm.cmd export:static` | gera `dist-static/` com um JSON/.gz por prova, `index.json` e imagens |
@@ -60,10 +61,67 @@ Para ingerir outros anos: `INGEST_YEARS=2021,2020,... pnpm.cmd ingest`. Use `ENE
 - `GET /v1/health`
 - `GET /openapi.json` e `GET /docs`
 
-Anos com uma única prova publicada (ex.: FGV 2027) são retornados sem filtro. Anos com várias provas exigem `institution`, `source` ou `day`; por exemplo, `GET /v1/exams/2011?institution=ufrn&day=2` ou `GET /v1/exams/2026?institution=fgv`.
+### Seleção de prova por ano
+
+`GET /v1/exams/:year` e `GET /v1/exams/:year/questions` usam a mesma regra:
+
+1. **Sem filtros:** se o ano tem uma prova com `day = null` (ENEM/INEP), ela é
+   retornada com **200**. Senão, se o ano tem exatamente uma prova publicada,
+   ela é retornada com **200**. Senão, a resposta é **404** `not_found`.
+2. **Com `institution`, `source` e/ou `day`:** a resposta é **200** com a
+   primeira prova que satisfaz todos os filtros, ordenada por `id`. Se nenhuma
+   corresponder, a resposta é **404**. Se mais de uma corresponder, vence a de
+   **menor `id`**; use `day` para fixar a edição desejada.
+
+O desempate é por `id`, não por dia. Em 2011, por exemplo,
+`?institution=ufrn` sem `day` retorna o dia 2 (id 117); para o dia 1 use
+`&day=1` (id 121). Anos sem `day = null` e com duas ou mais provas também
+retornam **404** sem filtro; informe `institution`/`source` e, se necessário,
+`day`.
+
+Exemplos executados localmente:
+
+```powershell
+# 2026 tem ENEM/INEP (day = null), Fuvest e FGV; sem filtro vence o ENEM/INEP
+curl.exe http://localhost:3000/v1/exams/2026
+# {"id":20,"year":2026,"day":null,"source":"inep",...}
+
+# A rota de questões seleciona a mesma prova
+curl.exe "http://localhost:3000/v1/exams/2026/questions?limit=1"
+# primeira questão: examId = 20, externalId = inep:2026:1:espanhol
+
+# FGV 2026.2: institution + source + day identificam a edição
+curl.exe "http://localhost:3000/v1/exams/2026?institution=fgv&source=fgv&day=2"
+# {"id":181,"year":2026,"day":2,"source":"fgv",...}
+
+# 2011 também tem ENEM (day = null), mesmo com Fuvest e UFRN no mesmo ano
+curl.exe http://localhost:3000/v1/exams/2011
+# {"id":15,"year":2011,"day":null,"source":"enem.dev",...}
+
+# UFRN 2011, dia 1
+curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn&source=ufrn&day=1"
+# {"id":121,"year":2011,"day":1,"source":"ufrn",...}
+
+# Filtro que corresponde a mais de uma edição: menor id vence (dia 2, id 117)
+curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn"
+# {"id":117,"year":2011,"day":2,"source":"ufrn",...}
+```
+
+`source` aceita `enem.dev`, `inep`, `fuvest`, `fgv` e `ufrn`; `institution` usa
+o slug (`fgv`, `ufrn`, `fuvest`). `day` é o dia/edição; o ENEM usa `day = null`.
+Filtros que não correspondem a nenhuma prova retornam **404**; parâmetros
+inválidos retornam **400**.
 
 Paginação: `limit` padrão 20, máximo 100; resposta `{ data, pagination: { total, limit, offset } }`.
 Erros: `{ "error": { "code", "message" } }` com 400/404/429/500.
+
+### Disciplina e tópico
+
+As fontes usadas não publicam `subject`/`topic` por questão, então esses campos
+permanecem `NULL` e `GET /v1/subjects` retorna `200 []`. A análise por fonte, o
+mecanismo de preenchimento por mapping explícito e as limitações estão em
+[`docs/CLASSIFICACOES.md`](docs/CLASSIFICACOES.md). Para simular um mapping:
+`pnpm.cmd backfill:classifications -- --dry-run`.
 
 ## Integração rápida (acervo estático)
 

@@ -321,7 +321,7 @@ export function listSubjects(db: Database.Database): Subject[] {
   const rows = db
     .prepare(
       `select q.area, q.subject, q.topic, count(*) as total from questions q ${questionJoins()} ` +
-        `where q.subject is not null and ${PUBLIC_ONLY} ` +
+        `where q.subject is not null and trim(q.subject) <> '' and ${PUBLIC_ONLY} ` +
         'group by q.area, q.subject, q.topic order by q.area, q.subject, q.topic',
     )
     .all() as Array<{ area: string; subject: string; topic: string | null; total: number }>;

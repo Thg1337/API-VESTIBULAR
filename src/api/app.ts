@@ -71,6 +71,18 @@ const responses = {
   500: { description: 'Erro interno', content: { 'application/json': { schema: ErrorSchema } } },
 } as const;
 
+const EXAM_SELECTION_DESCRIPTION =
+  'Seleciona uma prova do ano. Sem filtros: usa a prova com day = null (ENEM/INEP), se existir; ' +
+  'senão, usa a única prova publicada do ano; se houver várias, responde 404. ' +
+  'Com institution, source ou day: usa a primeira prova que satisfaz todos os filtros, ordenada por id; ' +
+  'se mais de uma corresponder, vence a de menor id. Informe day para fixar a edição desejada.';
+
+const EXAM_QUESTIONS_DESCRIPTION =
+  'Lista as questões da prova selecionada. A seleção usa a mesma regra da rota /v1/exams/{year}: ' +
+  'sem filtros, prioriza day = null (ENEM/INEP); com filtros, usa a primeira prova por id; ' +
+  'quando mais de uma edição corresponde, vence a de menor id. ' +
+  'Os filtros area, subject, topic e language são aplicados dentro da prova escolhida.';
+
 const ok = (schema: z.ZodTypeAny) => ({
   200: { description: 'OK', content: { 'application/json': { schema } } },
 });
@@ -156,6 +168,7 @@ export function createApp(db: Database.Database) {
     createRoute({
       method: 'get',
       path: '/v1/exams/{year}',
+      description: EXAM_SELECTION_DESCRIPTION,
       request: { params: ExamParamsSchema, query: ExamQuerySchema },
       responses: { ...ok(ExamSchema), ...responses },
     }),
@@ -172,6 +185,7 @@ export function createApp(db: Database.Database) {
     createRoute({
       method: 'get',
       path: '/v1/exams/{year}/questions',
+      description: EXAM_QUESTIONS_DESCRIPTION,
       request: { params: ExamParamsSchema, query: ListQuestionsQuerySchema },
       responses: { ...ok(QuestionListSchema), ...responses },
     }),
@@ -232,6 +246,8 @@ export function createApp(db: Database.Database) {
     createRoute({
       method: 'get',
       path: '/v1/subjects',
+      description:
+        'Agrega area, subject e topic das questões publicadas. Retorna [] quando o banco não tem subject preenchido; a rota não cria categorias genéricas nem copia area para subject.',
       responses: {
         ...ok(z.array(SubjectSchema)),
         ...responses,
