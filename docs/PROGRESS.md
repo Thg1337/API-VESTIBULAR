@@ -4,7 +4,7 @@ Atualizado em: 2026-12-07 (publicado em 4612a5a; lote de imagens local)
 
 ## Atualização 2026-12-07 — imagens antigas (ENEM 2023/2018, UFRN e FGV)
 
-- ENEM 2023: recuperadas 6 imagens quebradas do enem.dev a partir dos PDFs oficiais do INEP — q1 espanhol (id 1), q5 inglês (id 10), q44 (id 48), q56 (id 60), q65 (id 69) e q129 (id 133). A q129 corresponde à questão 116 oficial; a fórmula quebrada virou `C12H8Cl6` e a estrutura do Aldrin foi recuperada. O placeholder local `ee/3b94e772...` foi aposentado.
+- ENEM 2023: recuperadas 6 imagens quebradas do enem.dev a partir dos PDFs oficiais do INEP — q1 espanhol (id 1), q5 inglês (id 10), q44 (id 48), q56 (id 60), q65 (id 69) e q129 (id 133). A q129 corresponde à questão 116 oficial; a fórmula quebrada virou `C12H8Cl6` e a estrutura do Aldrin foi recuperada. O placeholder local `ee/3b94e772...` foi aposentado. Numa segunda passada, os seis recortes foram substituídos por versões maiores e sem legendas duplicadas no `statement_html`.
 - ENEM 2018 q136 (id 1050): os dois `<img>` `.latex` foram substituídos por `1 ≤ i ≤ 5` e `1 ≤ j ≤ 5`; não restam `.latex` no banco.
 - UFRN: foram anexados 3 assets que faltavam — 2011 d2 q41 (climogramas), 2013 d1 q36 (cladograma) e 2013 d2 q33 (pirâmides etárias) — e substituídos no lugar 6 recortes incompletos: 2011 d1 q1, 2012 d1 q43 (a alternativa D estava cortada), 2013 d1 q2/q60 e 2013 d2 q5/q38. Nenhum ID ou questão foi duplicado; arquivos antigos órfãos foram removidos.
 - FGV 2025.1 q17: criado asset próprio da tirinha (1168×342), sem reutilizar o hash da q16; a FGV passou de 77 para **78 questões com imagem**.

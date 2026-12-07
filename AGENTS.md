@@ -72,7 +72,8 @@ pnpm.cmd import:inep
 - O Pages publicado está no commit `4612a5a` (93 provas/7.244 questões/419
   assets), validado em 2026-12-07 com 258 assets INEP e 0 imagens faltando.
 - Lote local de imagens aguardando autorização de push: recuperação das
-  questões 2023 q1/q5/q44/q56/q65/q129, fórmula da 2018 q136, seis recortes
+  questões 2023 q1/q5/q44/q56/q65/q129 (recortes refeitos em segunda passada,
+  sem legendas duplicadas), fórmula da 2018 q136, seis recortes
   UFRN (2011 d1 q1; 2012 d1 q43; 2013 d1 q2/q60; 2013 d2 q5/q38), asset
   próprio da FGV 2025.1 q17 e 22 recortes FGV refeitos (2021.1 q60; 2023.2
   q49; 2025.2 q16/q46/q49/q51/q57; 2026.1 q16/q47/q48/q50/q52/q53; 2026.2

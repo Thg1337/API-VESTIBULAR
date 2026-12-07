@@ -12,12 +12,12 @@ Seis questões usavam `broken-image.svg` remoto ou o placeholder local
 
 | questão | id | página | recorte (pt) | resultado |
 |---|---:|---:|---|---|
-| q1 espanhol | 1 | D1 CD1 p. 4 | `28, 208.5, 281, 377` | cartaz do filme, 704×469 |
-| q5 inglês | 10 | D1 CD1 p. 3 | `284, 77, 539, 362` | cartum com legenda, 710×793 |
-| q44 | 48 | D1 CD1 p. 18 | `31, 512, 283, 735` | cartaz da amamentação, 701×620 |
-| q56 | 60 | D1 CD1 p. 22 | `26, 260, 541, 430` | charge de Laerte, 1431×473 |
-| q65 | 69 | D1 CD1 p. 24 | `292, 283, 539, 437` | fotografia do MASP, 687×428 |
-| q129 | 133 | D2 CD5 p. 9 | `55, 395, 288, 565` | estrutura do Aldrin, 648×473 |
+| q1 espanhol | 1 | D1 CD1 p. 4 | `31.1, 205.8, 277.8, 374.5` | cartaz do filme, 1029×704 |
+| q5 inglês | 10 | D1 CD1 p. 3 | `289.5, 82.7, 535.4, 356.6` | cartum com legenda interna, 1025×1142 |
+| q44 | 48 | D1 CD1 p. 18 | `37.8, 519.1, 271.1, 722.1` | cartaz da amamentação, 973×847 |
+| q56 | 60 | D1 CD1 p. 22 | `31.2, 267.3, 535.7, 421.4` | charge de Laerte, 2103×643 |
+| q65 | 69 | D1 CD1 p. 24 | `289.1, 288.1, 535.8, 437.1` | fotografia do MASP, 1029×622 |
+| q129 | 133 | D2 CD5 p. 9 | `98.0, 402.0, 210.0, 541.4` | estrutura do Aldrin, 934×1162 |
 
 - A q129 corresponde à questão 116 oficial. A fórmula quebrada foi substituída
   por `C12H8Cl6` em HTML (`C<sub>12</sub>H<sub>8</sub>Cl<sub>6</sub>`) e a figura
@@ -25,8 +25,10 @@ Seis questões usavam `broken-image.svg` remoto ou o placeholder local
 - A q1 espanhol e a q5 inglês usavam o WebP local `ee/3b94e772...`, que continha
   o aviso de imagem quebrada. Ele foi aposentado; as duas questões agora apontam
   para recortes oficiais.
-- A q44 e a q5 tiveram o recorte ajustado uma segunda vez para remover uma linha
-  fina da coluna vizinha.
+- Numa segunda passada, os seis recortes foram substituídos por versões maiores
+  e sem a legenda de fonte que já aparece como texto no `statement_html`; a q129
+  ficou apenas com a estrutura, pois a fórmula molecular virou texto. O recorte
+  isolado da fórmula (`q129_formula_molecular.webp`) foi descartado.
 
 ## ENEM 2018 q136
 
