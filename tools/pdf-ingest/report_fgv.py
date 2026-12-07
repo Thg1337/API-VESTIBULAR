@@ -110,25 +110,48 @@ for meta in manifest["editions"]:
         if meta["gabarito_url"]
         else "- Gabarito oficial incluído no ZIP oficial."
     )
-    version_note = (
-        f"- O ZIP oficial também contém versões `T02`–`T04` (mesma prova em "
-        f"outras ordens). Apenas a versão `{meta['version']}` foi importada para "
-        "não duplicar questões."
-    )
-    if meta["year"] == 2027:
+    if meta.get("other_versions_note"):
+        version_note = f"- {meta['other_versions_note']}"
+    elif meta["year"] == 2027:
         version_note = (
             "- O ZIP oficial também contém `T2OBJ-T02` a `T2OBJ-T04` (mesma prova "
             "em outras ordens). Apenas a versão `T01` foi importada para não "
             "duplicar questões."
         )
+    else:
+        version_note = (
+            f"- O ZIP oficial também contém versões `T02`–`T04` (mesma prova em "
+            f"outras ordens). Apenas a versão `{meta['version']}` foi importada para "
+            "não duplicar questões."
+        )
+    exam_description = meta.get(
+        "exam_description",
+        "Turno 2, Prova Objetiva, Tipo 1 (`T2OBJ-T01`)",
+    )
+    pdf_name = meta.get("exam_pdf_name", "T2OBJ-T01.pdf")
+    source_hash_kind = meta.get("source_hash_kind", "pdf")
+    pdf_hash = meta.get("exam_pdf_sha256") or (
+        meta["source_sha256"] if source_hash_kind == "pdf" else None
+    )
+    pdf_line = (
+        f"- PDF processado: `{pdf_name}`, {document['pages']} páginas, "
+        f"SHA-256 `{pdf_hash}`."
+        if pdf_hash
+        else f"- PDF processado: `{pdf_name}`, {document['pages']} páginas."
+    )
+    source_hash_line = (
+        f"- SHA-256 do ZIP: `{meta['source_sha256']}`."
+        if source_hash_kind == "zip"
+        else None
+    )
 
     lines = [
         f"# FGV {label} — prova objetiva (importação local)",
         "",
-        f"- Edição: **{label}**, Turno 2, Prova Objetiva, Tipo 1 (`T2OBJ-T01`).",
+        f"- Edição: **{label}**, {exam_description}.",
         f"- Fonte oficial: {meta['source_url']}",
-        f"- PDF processado: `T2OBJ-T01.pdf`, {document['pages']} páginas, "
-        f"SHA-256 `{meta['source_sha256']}`.",
+        *([source_hash_line] if source_hash_line else []),
+        pdf_line,
         gabarito_line,
         f"- SHA-256 do gabarito: `{meta['gabarito_sha256']}`.",
         f"- Situação do gabarito: **{meta['gabarito_status']}**.",
@@ -206,9 +229,12 @@ for meta in manifest["editions"]:
         for number in meta["images"]:
             lines.append(f"- q{number}: {image_notes.get(str(number), 'imagem da questão')}.")
         lines.append(
-            "Os recortes incluem enunciado e alternativas para manter a questão "
-            "autossuficiente. O texto de apoio é repetido no enunciado de cada "
-            "questão do bloco."
+            meta.get(
+                "image_crop_note",
+                "Os recortes incluem enunciado e alternativas para manter a questão "
+                "autossuficiente. O texto de apoio é repetido no enunciado de cada "
+                "questão do bloco.",
+            )
         )
 
     lines += [
@@ -259,16 +285,17 @@ coverage = [
     "## Lacunas",
     "",
     "Nenhuma lacuna de numeração: 1–60 completos em todas as edições. A questão "
-    "10 de 2027.1 é anulada por decisão oficial da banca; 2026.1 não tem anulada.",
+    "10 de 2027.1 é anulada por decisão oficial da banca; 2026.1 e 2025.1 não "
+    "têm questão anulada.",
     "",
     "## Observações",
     "",
-    "- Apenas a versão `T01` de cada caderno foi importada; `T02`–`T04` são a "
-    "mesma prova em ordens diferentes.",
-    "- `day = 1` no banco identifica a edição (2027.1 ou 2026.1), não um segundo "
-    "dia de aplicação.",
-    "- Questões com tirinha, foto, gráfico ou mapa recebem a imagem completa da "
-    "questão como asset WebP.",
+    "- Apenas uma versão de cada caderno foi importada (`T01` em 2027.1 e "
+    "2026.1; `A101` em 2025.1); as demais são a mesma prova em ordens diferentes.",
+    "- `day = 1` no banco identifica a edição (2027.1, 2026.1 ou 2025.1), não um "
+    "segundo dia de aplicação.",
+    "- Questões com tirinha, foto, gráfico ou mapa recebem um recorte WebP da "
+    "imagem (a questão inteira quando o layout exige).",
     "- O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva "
     "publicada na página oficial de provas e gabaritos.",
     "- `review_status = 'revisar'` e `publish = 1`; publicação autorizada em "
@@ -279,7 +306,13 @@ coverage = [
 ]
 for meta in manifest["editions"]:
     coverage.append(f"- {meta['label']}: {meta['source_url']}")
-    coverage.append(f"  - PDF SHA-256: `{meta['source_sha256']}`")
+    source_hash_kind = meta.get("source_hash_kind", "pdf")
+    coverage.append(
+        f"  - {'ZIP' if source_hash_kind == 'zip' else 'PDF'} SHA-256: "
+        f"`{meta['source_sha256']}`"
+    )
+    if meta.get("exam_pdf_sha256"):
+        coverage.append(f"  - PDF SHA-256: `{meta['exam_pdf_sha256']}`")
     if meta.get("gabarito_url"):
         coverage.append(f"  - Gabarito: {meta['gabarito_url']}")
     coverage.append(f"  - Gabarito SHA-256: `{meta['gabarito_sha256']}`")

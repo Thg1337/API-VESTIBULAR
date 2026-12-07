@@ -66,6 +66,39 @@
         "Tabelas das questões 2 e 7 reconstruídas em markdown a partir do PDF; fórmulas das questões 13 e 15 transcritas do PDF (a linearização perdia a fração).",
         "O marcador da questão 16 anuncia 'quatro questões', mas o texto também fundamenta a questão 21; o texto de apoio foi mantido para as cinco questões."
       ]
+    },
+    {
+      "year": 2025,
+      "day": 1,
+      "label": "2025.1",
+      "version": "A101 - Tipo 1",
+      "exam_description": "Prova A101 - Tipo 1 (aplicada em 14/11/2024)",
+      "exam_pdf_name": "A101.pdf",
+      "pages": 18,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2025-01/materiais/eaesp_grade_correcao.zip",
+      "source_sha256": "2cccd1c4d6185533ca87dda7ec1675fd2e32422f931c09ad615c9a8525b56c51",
+      "source_hash_kind": "zip",
+      "exam_pdf_sha256": "65218d62bb8e445403a6a0164cf67b9dd859a7d88b36bbac1544d07b5ac14ea5",
+      "gabarito_url": null,
+      "gabarito_member_hint": "A101-GABARITO.pdf",
+      "gabarito_sha256": "1ac7ff1f7c5fc4491bd63b3bbe8e76ba2ac9de3e11afb2a5bfcbbe1f9d35933b",
+      "gabarito_status": "oficial (alternativas corretas destacadas em amarelo no arquivo A101-GABARITO.pdf do ZIP)",
+      "other_versions_note": "O ZIP oficial também contém as versões `B102`–`D104` (mesma prova em outras ordens). Apenas a versão `A101` foi importada para não duplicar questões.",
+      "answers": "BADEDDECABCACEBECADDCABEBEDBACECEADABDABECBCDADCDBEAEDCEACBB",
+      "images": [4, 16, 24],
+      "image_notes": {
+        "4": "figura dos quatro quadrados de lados 3, 7, 11 e 13 sobrepostos",
+        "16": "tirinha de Caco Galhardo (Cinco mil anos e quase todas as tiras)",
+        "24": "ilustração de Raul Pompeia que acompanha o trecho de O Ateneu"
+      },
+      "image_crop_note": "Em 2025.1 os recortes isolam apenas a figura, a tirinha ou a ilustração; o enunciado e as alternativas estão no texto da questão.",
+      "notes": [
+        "A prova A101.pdf é escaneada e não possui camada de texto; a transcrição foi feita com OCR local (Tesseract 5.4, português) e conferência visual das 18 páginas.",
+        "O ZIP oficial contém A101.pdf (Tipo 1) e A101-GABARITO.pdf; apenas A101 foi importado para não duplicar questões entre versões.",
+        "O gabarito foi extraído dos retângulos amarelos vetoriais que destacam a alternativa correta em A101-GABARITO.pdf; as 60 respostas foram conferidas visualmente.",
+        "A questão 4 tem gabarito E (88), conforme o destaque oficial.",
+        "Fórmulas e alternativas com radicais, frações e expoentes foram conferidas nas páginas renderizadas do PDF."
+      ]
     }
   ]
 }

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import json
 import re
 import sqlite3
 from pathlib import Path
@@ -136,13 +137,48 @@ def crop_asset(
     return None
 
 
+def crop_manual(
+    pdf: pymupdf.Document, page_number: int, rect: list[float], label: str
+) -> dict:
+    """Recorta uma area fixa (PDF escaneado, sem camada de texto)."""
+    page = pdf[page_number - 1]
+    clip = pymupdf.Rect(*rect)
+    pixmap = page.get_pixmap(clip=clip, dpi=300)
+    png = pixmap.tobytes("png")
+    image = Image.open(io.BytesIO(png)).convert("RGB")
+    buffer = io.BytesIO()
+    image.save(buffer, "WEBP", quality=84, method=6)
+    webp = buffer.getvalue()
+    digest = hashlib.sha256(webp).hexdigest()
+    target = Path("data/assets") / digest[:2] / f"{digest[2:]}.webp"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(webp)
+    return {
+        "url": f"/assets/{digest[:2]}/{digest[2:]}.webp",
+        "hash": digest,
+        "altText": label,
+        "width": pixmap.width,
+        "height": pixmap.height,
+        "bytes": len(webp),
+        "originalBytes": len(png),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pdf", type=Path, required=True)
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--day", type=int, required=True)
     parser.add_argument("--db", type=Path, default=Path("data/enem.db"))
+    parser.add_argument(
+        "--crops",
+        type=Path,
+        help="JSON com recortes fixos por numero de questao (PDF escaneado)",
+    )
     args = parser.parse_args()
+    crops = (
+        json.loads(args.crops.read_text(encoding="utf-8")) if args.crops else None
+    )
 
     connection = sqlite3.connect(args.db)
     connection.execute("pragma foreign_keys = on")
@@ -161,12 +197,19 @@ def main() -> None:
     with pymupdf.open(args.pdf) as pdf:
         start_index = first_exam_page(pdf)
         for question_id, number in rows:
-            asset = crop_asset(
-                pdf,
-                start_index,
-                number,
-                f"FGV {args.year}.{args.day}, questao {number} (figura/imagem)",
-            )
+            label = f"FGV {args.year}.{args.day}, questao {number} (figura/imagem)"
+            if crops is not None:
+                spec = crops.get(str(number))
+                if spec is None:
+                    continue
+                asset = crop_manual(
+                    pdf,
+                    int(spec["page"]),
+                    [float(value) for value in spec["rect"]],
+                    str(spec.get("alt", label)),
+                )
+            else:
+                asset = crop_asset(pdf, start_index, number, label)
             if asset is None:
                 continue
             connection.execute(
