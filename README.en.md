@@ -6,13 +6,13 @@ A public, read-only REST API for questions from **ENEM, Fuvest, UFRN and FGV**: 
 
 ## Current status
 
-- SQLite database (`data/enem.db`) with **93 exams / 7,233 questions / 161 images**, FTS5, WAL and `foreign_keys = ON`.
+- SQLite database (`data/enem.db`) with **93 exams / 7,233 questions / 161 image assets**, FTS5, WAL and `foreign_keys = ON`.
 - ENEM: 2009–2023 via enem.dev and 2024–2026 via official INEP PDFs (18 exams / 3,285 questions).
 - Fuvest: **2,916 questions in 57 exams/days**, 2,197 with answer key.
 - UFRN (COMPERVE): **312 questions in 6 exams/days** (2011–2013), all with answer key, 84 with images.
 - FGV (Vestibular Unificado): **720 questions in 12 editions**, 717 with answer key, 3 annulled, 77 with images.
 - Hono API with OpenAPI 3.1, `/docs`, Zod validation, pagination, standard errors, CORS, ETag/Cache-Control and per-IP rate limit.
-- Static export (JSON + `.gz`) in `dist-static/`.
+- Static export (one JSON + `.gz` per exam, index and images) in `dist-static/`.
 - In-memory image pipeline (WebP via sharp), dry-run by default; the final images are versioned in `data/assets`.
 
 ## Requirements
@@ -28,7 +28,7 @@ pnpm.cmd dev
 
 The repository already includes the populated database. To rebuild it from scratch, run `pnpm.cmd db:migrate`, `pnpm.cmd ingest` (ENEM 2009–2023) and `pnpm.cmd import:inep` (ENEM 2024–2026) before `pnpm.cmd dev`.
 
-Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cmd images` (dry-run), `pnpm.cmd images:confirm`, `pnpm.cmd export:static`, `pnpm.cmd clean:cache`, `pnpm.cmd space`.
+Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cmd images` (dry-run), `pnpm.cmd images:confirm`, `pnpm.cmd export:static`, `pnpm.cmd audit:assets`, `pnpm.cmd clean:cache`, `pnpm.cmd space`.
 
 ## Endpoints
 

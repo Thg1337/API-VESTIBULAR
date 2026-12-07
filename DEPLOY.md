@@ -23,7 +23,21 @@ pnpm.cmd start           # PORT define a porta (padrão 3000)
 pnpm.cmd export:static
 ```
 
-Publicar o conteúdo de `dist-static/` em qualquer hospedagem estática gratuita (Cloudflare Pages, Netlify, GitHub Pages). As URLs de imagens apontam para o destino configurado (`PUBLIC_ASSET_BASE_URL`).
+O comando recria `dist-static/` e gera:
+
+- `index.json` (e `.json.gz`) com as 93 provas, contagem de questões e nome de cada arquivo;
+- um `.json` e um `.json.gz` por prova, com questões, alternativas e assets;
+- `assets/` com as 163 imagens WebP locais (161 registradas em `assets` + 2 compartilhadas inline no HTML);
+- `.nojekyll` para publicação direta no GitHub Pages.
+
+Por padrão as URLs de imagem ficam em `/assets/...`, o que funciona quando o site é publicado na raiz do domínio. Para publicar em subcaminho ou usar um CDN, defina `PUBLIC_ASSET_BASE_URL` (por exemplo, `https://cdn.exemplo.com/assets`) antes do export. Use `STATIC_COPY_ASSETS=false` para não copiar as imagens quando elas já estiverem em um storage externo.
+
+Publicar o conteúdo de `dist-static/` em qualquer hospedagem estática gratuita (Cloudflare Pages, Netlify, GitHub Pages). Para conferir localmente:
+
+```powershell
+python -m http.server 8080 --directory dist-static
+curl.exe http://localhost:8080/index.json
+```
 
 ## Verificação após publicar
 
@@ -35,4 +49,4 @@ curl.exe https://<seu-dominio>/docs
 
 ## CI
 
-`.github/workflows/ci.yml` roda `typecheck`, `lint` e `test` em cada push/PR usando as versões verificadas de `pnpm/action-setup`, `actions/checkout` e `actions/setup-node`.
+`.github/workflows/ci.yml` roda `typecheck`, `lint`, `test` e `audit:assets` em cada push/PR usando as versões verificadas de `pnpm/action-setup`, `actions/checkout` e `actions/setup-node`.

@@ -10,7 +10,7 @@ API REST **pública, somente leitura e sem chave**, com questões de **ENEM, Fuv
 - Anos **2009–2023** via enem.dev e **2024–2026** via PDFs oficiais do INEP (18 provas).
 - Ingestão retomável da enem.dev com cache `.json.gz` por prova, rate limit, retry e verificação contra gabaritos oficiais do INEP.
 - API Hono com OpenAPI **3.1**, `/docs`, Zod, paginação, erros padronizados, CORS, ETag/Cache-Control e rate limit por IP.
-- Export estático em `dist-static/` (JSON + `.gz`).
+- Export estático em `dist-static/` (um JSON + `.gz` por prova, índice e imagens).
 - Pipeline de imagens em memória (WebP via sharp), com `--dry-run` por padrão; as imagens finais ficam versionadas em `data/assets`.
 
 ## Requisitos e desvio documentado
@@ -39,7 +39,8 @@ Outros comandos:
 | `pnpm.cmd backfill:alternatives` | completa alternativas do ENEM/INEP a partir do cache local |
 | `pnpm.cmd images` | dry-run: conta imagens e bytes WebP, sem gravar |
 | `pnpm.cmd images:confirm` | converte/envia imagens e reescreve `<img>` no banco |
-| `pnpm.cmd export:static` | gera `dist-static/` com JSON e `.gz` |
+| `pnpm.cmd export:static` | gera `dist-static/` com um JSON/.gz por prova, `index.json` e imagens |
+| `pnpm.cmd audit:assets` | confere referências do banco/HTML contra os WebP locais |
 | `pnpm.cmd clean:cache` | apaga `data/cache/*.json.gz` |
 | `pnpm.cmd space` | mede espaço com GNU `du` |
 

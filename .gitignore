@@ -8,6 +8,7 @@ tools/pdf-ingest/.venv/
 tools/pdf-ingest/tessdata/
 dist/
 dist-static/
+dist-static-final/
 .env
 .env.*
 !.env.example

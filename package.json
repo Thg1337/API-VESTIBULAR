@@ -23,6 +23,7 @@
     "images": "tsx scripts/process-images.ts",
     "images:confirm": "tsx scripts/process-images.ts --confirm",
     "export:static": "tsx scripts/export-static.ts",
+    "audit:assets": "tsx scripts/audit-assets.ts",
     "storage:report": "tsx scripts/storage-report.ts",
     "import:inep": "tsx src/inep/import.ts",
     "reports:rebuild": "tsx tools/rebuild-report.ts",

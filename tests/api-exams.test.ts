@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { clearRateLimitBuckets, createApp } from '../src/api/app.js';
+import { listQuestions } from '../src/api/repository.js';
 
 function fixtureDatabase(): Database.Database {
   const sqlite = new Database(':memory:');
@@ -148,5 +149,12 @@ describe('consultas por ano com mais de uma banca', () => {
     expect(status).toBe(200);
     expect((body.pagination as { total: number }).total).toBe(1);
     expect((body.data as Array<{ area: string }>)[0]?.area).toBe('linguagens');
+  });
+
+  it('filtra por examId exato para o export estatico', () => {
+    const day2 = listQuestions(db, { examId: 3 }, 10, 0);
+    expect(day2.pagination.total).toBe(1);
+    expect(day2.data[0]?.examId).toBe(3);
+    expect(day2.data[0]?.statementText).toBe('Questao UFRN 2011 dia 2');
   });
 });

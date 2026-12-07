@@ -200,6 +200,7 @@ export function listInstitutions(db: Database.Database): Array<{
 }
 
 export interface QuestionFilters {
+  examId?: number | undefined;
   year?: number | undefined;
   area?: Question['area'] | undefined;
   subject?: string | undefined;
@@ -217,6 +218,10 @@ const PUBLIC_ONLY = 'coalesce(i.publish, 1) = 1';
 function whereClause(filters: QuestionFilters, alias = 'q'): { sql: string; params: unknown[] } {
   const clauses: string[] = [];
   const params: unknown[] = [];
+  if (filters.examId !== undefined) {
+    clauses.push(`${alias}.exam_id = ?`);
+    params.push(filters.examId);
+  }
   if (filters.year !== undefined) {
     clauses.push('e.year = ?');
     params.push(filters.year);
