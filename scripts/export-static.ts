@@ -1,4 +1,13 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
 import Database from 'better-sqlite3';
@@ -102,6 +111,11 @@ try {
   );
   // GitHub Pages nao precisa processar o conteudo com Jekyll.
   writeFileSync(join(outDir, '.nojekyll'), '');
+  writeFileSync(
+    join(outDir, 'index.html'),
+    readFileSync(resolve(root, 'scripts', 'static-index.html'), 'utf8'),
+  );
+  writeFileSync(join(outDir, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 
   let copiedAssets = 0;
   if (copyAssets && existsSync(assetsDir)) {

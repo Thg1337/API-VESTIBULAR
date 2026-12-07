@@ -4,6 +4,8 @@ A public, read-only REST API for questions from **ENEM, Fuvest, UFRN and FGV**: 
 
 [Português](README.md) · [Sources and licenses](DATA_SOURCES.md) · [API notes](docs/API_NOTES.md)
 
+Static dataset: **https://thg1337.github.io/API-VESTIBULAR/**
+
 ## Current status
 
 - SQLite database (`data/enem.db`) with **93 exams / 7,233 questions / 161 image assets**, FTS5, WAL and `foreign_keys = ON`.

@@ -19,6 +19,10 @@ pnpm.cmd start           # PORT define a porta (padrão 3000)
 
 ## 2. Export estático (sem servidor)
 
+**Site publicado:** https://thg1337.github.io/API-VESTIBULAR/
+
+O workflow `.github/workflows/pages.yml` roda `pnpm export:static` a cada push na `main` e publica `dist-static/` no GitHub Pages. O export usa `PUBLIC_ASSET_BASE_URL=./assets`, então as imagens funcionam tanto na raiz quanto em subcaminho.
+
 ```powershell
 pnpm.cmd export:static
 ```

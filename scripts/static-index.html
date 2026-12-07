@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>API VESTIBULAR — acervo estático</title>
+    <style>
+      :root {
+        --bg: #f7f7f4;
+        --panel: #ffffff;
+        --text: #1d2320;
+        --muted: #63716a;
+        --line: #dce3df;
+        --accent: #116149;
+        --accent-soft: #e3f1ea;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121614;
+          --panel: #1a211e;
+          --text: #edf3ef;
+          --muted: #9eada5;
+          --line: #303b35;
+          --accent: #6fd3aa;
+          --accent-soft: #203a30;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        width: min(1050px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 48px 0 32px;
+      }
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        letter-spacing: -0.04em;
+      }
+      .summary {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+      .note {
+        max-width: 760px;
+        margin: 20px 0 0;
+        color: var(--muted);
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 3px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: end;
+        margin: 32px 0 14px;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      input,
+      select {
+        min-width: 220px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+      }
+      input:focus,
+      select:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.94rem;
+      }
+      th,
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+      }
+      th {
+        color: var(--muted);
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr:hover {
+        background: var(--accent-soft);
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .files {
+        display: flex;
+        gap: 10px;
+      }
+      .empty {
+        padding: 28px 14px;
+        color: var(--muted);
+        text-align: center;
+      }
+      footer {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">API VESTIBULAR</p>
+        <h1>Acervo de provas</h1>
+        <p class="summary" id="summary">Carregando…</p>
+        <p class="note">
+          Esta é a versão estática do acervo: um arquivo JSON por prova, com enunciados,
+          alternativas, gabaritos e imagens. A API REST completa (Node/Hono) está no
+          <a href="https://github.com/Thg1337/API-VESTIBULAR">repositório</a>.
+        </p>
+      </header>
+
+      <section class="controls" aria-label="Filtros">
+        <label>
+          Buscar
+          <input id="filter" type="search" placeholder="ano, banca ou dia" autocomplete="off" />
+        </label>
+        <label>
+          Fonte
+          <select id="source">
+            <option value="">Todas</option>
+          </select>
+        </label>
+      </section>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ano</th>
+              <th>Fonte</th>
+              <th>Dia</th>
+              <th>Questões</th>
+              <th>Arquivos</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr>
+              <td class="empty" colspan="5">Carregando…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer>
+        <span id="meta"></span> ·
+        <a href="./index.json">index.json</a> ·
+        <a href="./index.json.gz">index.json.gz</a>
+      </footer>
+    </main>
+
+    <script>
+      const labels = {
+        'enem.dev': 'ENEM (enem.dev)',
+        inep: 'ENEM (INEP)',
+        fuvest: 'Fuvest',
+        fgv: 'FGV',
+        ufrn: 'UFRN',
+      };
+      const number = new Intl.NumberFormat('pt-BR');
+      const rows = document.querySelector('#rows');
+      const summary = document.querySelector('#summary');
+      const meta = document.querySelector('#meta');
+      const filter = document.querySelector('#filter');
+      const source = document.querySelector('#source');
+      let exams = [];
+
+      function label(value) {
+        return labels[value] || value;
+      }
+
+      function dayLabel(day) {
+        return day === null ? 'Único' : `Dia ${day}`;
+      }
+
+      function render() {
+        const term = filter.value.trim().toLowerCase();
+        const chosen = source.value;
+        const visible = exams.filter((exam) => {
+          if (chosen && exam.source !== chosen) return false;
+          if (!term) return true;
+          return `${exam.year} ${exam.source} ${label(exam.source)} ${dayLabel(exam.day)}`
+            .toLowerCase()
+            .includes(term);
+        });
+
+        rows.replaceChildren();
+        if (visible.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.className = 'empty';
+          td.colSpan = 5;
+          td.textContent = 'Nenhuma prova encontrada.';
+          tr.append(td);
+          rows.append(tr);
+          return;
+        }
+
+        for (const exam of visible) {
+          const tr = document.createElement('tr');
+          const cells = [
+            String(exam.year),
+            label(exam.source),
+            dayLabel(exam.day),
+            number.format(exam.questions),
+          ];
+          for (const [index, value] of cells.entries()) {
+            const td = document.createElement('td');
+            if (index === 0 || index === 3) td.className = 'num';
+            td.textContent = value;
+            tr.append(td);
+          }
+
+          const files = document.createElement('td');
+          files.className = 'files';
+          for (const [text, href] of [
+            ['JSON', exam.json],
+            ['GZ', exam.gz],
+          ]) {
+            const link = document.createElement('a');
+            link.textContent = text;
+            link.href = `./${href}`;
+            files.append(link);
+          }
+          tr.append(files);
+          rows.append(tr);
+        }
+      }
+
+      async function load() {
+        try {
+          const response = await fetch('./index.json', { cache: 'no-store' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          exams = data.exams;
+          summary.textContent = `${number.format(data.totalExams)} provas · ${number.format(
+            data.totalQuestions,
+          )} questões · ${new Set(exams.map((exam) => exam.source)).size} fontes`;
+          meta.textContent = `Gerado em ${new Date(data.generatedAt).toLocaleString('pt-BR')} · base de imagens: ${data.assetBase}`;
+
+          const sources = [...new Set(exams.map((exam) => exam.source))].sort();
+          for (const value of sources) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = label(value);
+            source.append(option);
+          }
+          filter.addEventListener('input', render);
+          source.addEventListener('change', render);
+          render();
+        } catch (error) {
+          summary.textContent = 'Não foi possível carregar o índice.';
+          rows.innerHTML = '';
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.className = 'empty';
+          td.colSpan = 5;
+          td.textContent = `Erro ao carregar index.json: ${error.message}`;
+          tr.append(td);
+          rows.append(tr);
+        }
+      }
+
+      load();
+    </script>
+  </body>
+</html>

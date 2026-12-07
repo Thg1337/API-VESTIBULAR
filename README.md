@@ -4,6 +4,8 @@ API REST **pública, somente leitura e sem chave**, com questões de **ENEM, Fuv
 
 > [Leia em English](README.en.md) · [Fontes e licenças](DATA_SOURCES.md) · [Notas da API](docs/API_NOTES.md) · [Pesquisa de extração de PDF](docs/PESQUISA_EXTRACAO.md) · [Memória de trabalho](docs/PROGRESS.md)
 
+Acervo estático publicado: **https://thg1337.github.io/API-VESTIBULAR/**
+
 ## O que existe hoje
 
 - Banco SQLite populado (`data/enem.db`, versionado no repositório) com FTS5, WAL e `foreign_keys = ON`.
