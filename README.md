@@ -65,7 +65,7 @@ Exemplo real:
 
 ```powershell
 curl.exe http://localhost:3000/v1/health
-# {"status":"ok","exams":84,"questions":6693}
+# {"status":"ok","exams":85,"questions":6753}
 ```
 
 ## Configuração de imagens
@@ -86,6 +86,6 @@ O ENEM é a base pública (18 provas/3.285 questões). A Fuvest foi implementada
 
 A UFRN (COMPERVE) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **312 questões em 6 exames/dias** (2011–2013, dias 1 e 2, variante Inglês), todas com gabarito oficial, `publish = 1`, `license_status = 'incerto'`. A cobertura agora é integral (60/60 e 44/44 por ano), com **84 questões com imagem** e revisão aprovada. Detalhes em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`.
 
-A FGV (Vestibular Unificado) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **180 questões em 3 edições** (2027.1, 2026.1 e 2025.1), **179 com gabarito oficial**, **1 anulada** (2027.1, questão 10) e **16 com imagem**, `publish = 1`, `license_status = 'incerto'`. O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva publicada. A edição 2025.1 é escaneada e foi transcrita com OCR local e conferência visual; a revisão permanece pendente (`review_status = 'revisar'`) por decisão explícita do responsável. Detalhes em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.
+A FGV (Vestibular Unificado) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **240 questões em 4 edições** (2027.1, 2026.1, 2025.1 e 2024.1), **239 com gabarito oficial**, **1 anulada** (2027.1, questão 10) e **27 com imagem**, `publish = 1`, `license_status = 'incerto'`. O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva publicada. A edição 2025.1 é escaneada e foi transcrita com OCR local e conferência visual; a edição 2024.1 usa layout antigo sem numeração de questões e teve expoentes/frações linearizados automaticamente. A revisão permanece pendente (`review_status = 'revisar'`) por decisão explícita do responsável. Detalhes em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.
 
-A API pública passa a ter **84 provas/6.693 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.
+A API pública passa a ter **85 provas/6.753 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.

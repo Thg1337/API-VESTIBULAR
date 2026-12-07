@@ -285,15 +285,19 @@ coverage = [
     "## Lacunas",
     "",
     "Nenhuma lacuna de numeração: 1–60 completos em todas as edições. A questão "
-    "10 de 2027.1 é anulada por decisão oficial da banca; 2026.1 e 2025.1 não "
-    "têm questão anulada.",
+    "10 de 2027.1 é anulada por decisão oficial da banca; 2026.1, 2025.1 e "
+    "2024.1 não têm questão anulada.",
     "",
     "## Observações",
     "",
     "- Apenas uma versão de cada caderno foi importada (`T01` em 2027.1 e "
-    "2026.1; `A101` em 2025.1); as demais são a mesma prova em ordens diferentes.",
-    "- `day = 1` no banco identifica a edição (2027.1, 2026.1 ou 2025.1), não um "
-    "segundo dia de aplicação.",
+    "2026.1; `A101` em 2025.1; `A` em 2024.1); as demais são a mesma prova em "
+    "ordens diferentes.",
+    "- `day = 1` no banco identifica a edição (2027.1, 2026.1, 2025.1 ou "
+    "2024.1), não um segundo dia de aplicação.",
+    "- Em 2024.1 o caderno não numera as questões e usa o layout antigo; a "
+    "extração reconstrói os 60 blocos pela ordem de leitura e marca expoentes "
+    "e frações de forma linear (ex.: `3^2024`, `16/25`).",
     "- Questões com tirinha, foto, gráfico ou mapa recebem um recorte WebP da "
     "imagem (a questão inteira quando o layout exige).",
     "- O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva "

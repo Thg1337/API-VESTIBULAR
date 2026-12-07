@@ -99,6 +99,48 @@
         "A questão 4 tem gabarito E (88), conforme o destaque oficial.",
         "Fórmulas e alternativas com radicais, frações e expoentes foram conferidas nas páginas renderizadas do PDF."
       ]
+    },
+    {
+      "year": 2024,
+      "day": 1,
+      "label": "2024.1",
+      "version": "A",
+      "exam_description": "Prova A (caderno objetivo)",
+      "pages": 26,
+      "source_url": "https://vestibular.fgv.br/sites/default/files/2025-01/materiais/unificado-objetivo-15-11-23.zip",
+      "source_sha256": "abe83a6e177747d1d0f651946f6a4f0d41dd4dd27c360041f84fb31852c2685b",
+      "source_hash_kind": "zip",
+      "exam_pdf_sha256": "4c98fca23e56087dfecc6584b61aba8c683283cbd9dfe0e0634026c51a98a2c5",
+      "exam_pdf_name": "UNIFICADO-A-2024.pdf",
+      "gabarito_url": null,
+      "gabarito_member_hint": "UNIFICADO-A-2024-G.pdf",
+      "gabarito_sha256": "e7d106ce54e2038f1f7b53c235e6d4ff29911ff4c77cdcfc95dd3f3647e20bd3",
+      "gabarito_status": "oficial (alternativas corretas destacadas em amarelo no arquivo UNIFICADO-A-2024-G.pdf do ZIP)",
+      "other_versions_note": "O ZIP oficial contém o caderno UNIFICADO-A-2024.pdf e o gabarito UNIFICADO-A-2024-G.pdf. Apenas a versão A foi importada para não duplicar questões.",
+      "answers": "DAAEDBCBDBCEECACBECDEDAEBACADBDBCECBAEADDACBEECDABDEBACDACBE",
+      "allow_passage_markers": true,
+      "images": [5, 10, 12, 15, 16, 31, 46, 47, 48, 51, 60],
+      "image_notes": {
+        "5": "gráfico da taxa de crescimento populacional",
+        "10": "sólido formado por dois cubos idênticos",
+        "12": "cilindro formado por uma folha retangular enrolada",
+        "15": "gráfico da espiral logarítmica",
+        "16": "tirinha de Bob Thaves (Frank & Ernest)",
+        "31": "fotografia de Lyndon Johnson prestando juramento",
+        "46": "logotipo do Drex",
+        "47": "ilustração sobre a disputa tecnológica entre EUA e China",
+        "48": "fotografia do manto tupinambá",
+        "51": "charge de Belmonte (Folha da Noite, 20/7/1934)",
+        "60": "gráfico da matriz energética do Brasil e do mundo"
+      },
+      "image_crop_note": "Os recortes foram gerados automaticamente a partir dos blocos de imagem do PDF; o enunciado e as alternativas permanecem em texto.",
+      "notes": [
+        "O caderno não numera as questões: as 60 questões foram reconstruídas pela ordem de leitura e pela sequência de alternativas A-E.",
+        "O gabarito foi lido dos retângulos amarelos vetoriais do arquivo UNIFICADO-A-2024-G.pdf, na mesma ordem sequencial do caderno.",
+        "A página 3 do PDF traz uma página avulsa 'Questão 51' com a mesma charge da questão 51; ela foi ignorada.",
+        "Expoentes e frações foram linearizados automaticamente (por exemplo, 3^2024 e 16/25). Fórmulas com radicais ou frações compostas podem perder parte da estrutura; a revisão permanece pendente.",
+        "As questões foram importadas com review_status = 'revisar'."
+      ]
     }
   ]
 }

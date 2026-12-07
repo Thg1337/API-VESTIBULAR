@@ -220,7 +220,7 @@ const report = [
   `# FGV ${year}.${examDay} — prova objetiva (importação local)`,
   '',
   `Arquivo: ${payload.sourceDocument.url}`,
-  `SHA-256 do PDF: ${payload.sourceDocument.sha256}`,
+  `SHA-256 do arquivo fonte: ${payload.sourceDocument.sha256}`,
   '',
   institution.publish === 1
     ? '**Publicação: LIGADA.** `institutions.publish = 1`, `license_status = incerto`.'

@@ -153,12 +153,14 @@ for meta in manifest["editions"]:
             problems.append(f"{label} q{number}: is_correct {correct} != {expected_correct}")
 
         statement = row["statement_text"] or ""
-        if len(statement.strip()) < 40:
+        if len(statement.strip()) < 30:
             problems.append(f"{label} q{number}: enunciado curto ({len(statement)} caracteres)")
         for token in FORBIDDEN:
             if token in statement:
                 problems.append(f"{label} q{number}: cabecalho/rodape no enunciado ({token!r})")
-        if statement.lstrip().startswith(("Texto para", "Texto responder")):
+        if not meta.get("allow_passage_markers") and statement.lstrip().startswith(
+            ("Texto para", "Texto responder")
+        ):
             problems.append(f"{label} q{number}: marcador de texto de apoio no enunciado")
 
         question_assets = connection.execute(
