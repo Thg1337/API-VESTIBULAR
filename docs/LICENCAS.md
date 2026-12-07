@@ -51,7 +51,7 @@ A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_ufr
 Estado em 2026-12-06: **720 questões em 12 edições**, todas com `source = 'fgv'`, `publish = 1`, `license_status = 'incerto'` e `review_status = 'revisar'`. São **717 com gabarito oficial**, **3 anuladas** (2027.1, questão 10; 2026.2, questões 19 e 53) e **77 com imagem**.
 
 - Edições importadas: **2027.1, 2026.2, 2026.1, 2025.2, 2025.1, 2024.2, 2024.1, 2023.2, 2023.1, 2022.2, 2022.1 e 2021.1**, com 60 questões cada.
-- **2026.1** usa gabarito oficial **preliminar**; não foi localizada versão definitiva publicada. **2025.1** é escaneada e foi transcrita com OCR local e conferência visual. As edições **2021.1 a 2024.1** usam layouts antigos sem numeração de questões e fórmulas/frações podem perder parte da estrutura.
+- **2026.1** usa gabarito oficial **preliminar**; a banca não publicou versão definitiva (confirmado pelo responsável em 2026-12-07). **2025.1** é escaneada e foi transcrita com OCR local e conferência visual. As edições **2021.1 a 2024.1** usam layouts antigos sem numeração de questões e fórmulas/frações podem perder parte da estrutura.
 - **2023.1** também cobre Direito e Administração Pública: o ZIP desse processo contém os mesmos cadernos objetivos, com SHA-256 idêntico, e não foi duplicado.
 - **2019.1** e **2024.1 Período 3** não têm prova objetiva completa no pacote oficial (apenas materiais discursivos e gabaritos) e ficaram fora do escopo.
 - Apenas uma versão de cada edição foi importada para não duplicar as versões em outras ordens. Os PDFs, ZIPs e gabaritos foram apagados após o processamento. Cobertura em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.

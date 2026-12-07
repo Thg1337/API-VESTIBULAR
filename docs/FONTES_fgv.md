@@ -73,12 +73,12 @@ As edições com questão anulada são 2027.1 (q10) e 2026.2 (q19 e q53). Todas 
 - SHA-256 do PDF: `e1e011fdd9ebe7b8b845d98787d85b15ec8a47c1ed2ea2ca04845604fa01c3be`
 - PDF(s) processado(s): `T2OBJ-T01.pdf`
 - Gabarito: `Gabarito`
-- Situação do gabarito: **preliminar (não foi localizada versão definitiva publicada)**.
+- Situação do gabarito: **preliminar (a banca não publicou versão definitiva; confirmado pelo responsável em 2026-12-07)**.
 - SHA-256 do gabarito: `7030bb047afb7c445e8efd0a3935ea47c1d120d477e9ca87da67dface09d3131`.
 - Respostas oficiais: `CBADDCBABBECEDAECADBDAAAAEBAAEBADCEDADBEBEACCEABEDBEAEBECDED`
 - Imagens anexadas: q16 (tirinha de Bob Thaves (Frank & Ernest)); q47 (foto de Vladimir Putin e Xi Jinping); q48 (obra de Maxwell Alexandre, série Pardo é Papel); q50 (pintura Coroação de uma rainha negra na festa de reis); q52 (desenho da Inscrição da Gavia); q53 (charge de Biganti sobre a sucessão de Médici).
 - O ZIP oficial contém T2OBJ-T01 a T2OBJ-T04 (mesma prova em outras ordens) e materiais discursivos. Apenas a versão T01 foi importada.
-- O gabarito incluído no ZIP é identificado como preliminar; não foi localizada versão definitiva publicada na página oficial de provas e gabaritos.
+- O gabarito incluído no ZIP é identificado como preliminar; a banca não publicou versão definitiva na página oficial de provas e gabaritos (confirmado pelo responsável em 2026-12-07).
 - Tabelas das questões 2 e 7 reconstruídas em markdown a partir do PDF; fórmulas das questões 13 e 15 transcritas do PDF (a linearização perdia a fração).
 - O marcador da questão 16 anuncia 'quatro questões', mas o texto também fundamenta a questão 21; o texto de apoio foi mantido para as cinco questões.
 
@@ -286,7 +286,7 @@ As edições com questão anulada são 2027.1 (q10) e 2026.2 (q19 e q53). Todas 
 
 - Em 2021.1 a 2023.2, fórmulas, frações empilhadas e fatoriais podem perder parte da estrutura; a revisão permanece pendente.
 - Em 2024.1, expoentes e frações foram linearizados automaticamente; fórmulas compostas podem perder estrutura.
-- O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva publicada na página oficial.
+- O gabarito de 2026.1 é preliminar; a banca não publicou versão definitiva na página oficial (confirmado pelo responsável em 2026-12-07).
 - A licença é incerta; não há termo oficial de reuso localizado.
 - Não há revisão manual aprovada; `review_status = 'revisar'` em todas as questões, por decisão explícita do responsável ao autorizar a publicação.
 
