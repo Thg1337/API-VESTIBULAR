@@ -29,7 +29,7 @@ Nenhuma lacuna de numeração: 1–60 completos em todas as edições. Questões
 - `day` no banco identifica a edição dentro do ano (1 = primeira edição, 2 = segunda, 3 = terceira), não o dia de aplicação da prova.
 - As edições antigas (2021.1 a 2024.1) usam layout sem numeração de questões e alternativas sem letra; os 60 blocos foram reconstruídos pela ordem de leitura e pela sequência de cinco alternativas por questão.
 - Em 2021.1 a 2023.2, fórmulas, frações empilhadas e fatoriais podem perder parte da estrutura; a revisão permanece pendente.
-- Questões com tirinha, foto, gráfico ou mapa recebem um recorte WebP da imagem (a questão inteira quando o layout exige). Em 2026-12-07, 20 recortes de 2025.2–2027.1 que incluíam o texto da questão foram substituídos por recortes apenas da figura e do crédito; coordenadas em `tools/pdf-ingest/fgv_*_crops.json`.
+- Questões com tirinha, foto, gráfico ou mapa recebem um recorte WebP da imagem (a questão inteira quando o layout exige). Em 2026-12-07, 20 recortes de 2025.2–2027.1 que incluíam o texto da questão foram substituídos por recortes apenas da figura e do crédito, e as legendas de 2021.1 q60 e 2023.2 q49 foram recuperadas; coordenadas em `tools/pdf-ingest/fgv_*_crops*.json`.
 - O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva publicada na página oficial de provas e gabaritos.
 - `review_status = 'revisar'` e `publish = 1`; publicação autorizada em 2026-12-06, com revisão pendente por decisão do responsável.
 

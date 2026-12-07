@@ -63,15 +63,19 @@ Foi criado um recorte independente de `A101.pdf` p. 7, área
 `11.5, 109.5, 291.5, 191.5`, com 1168×342. O hash é único e não reaproveita o
 asset da q16. A FGV passou de 77 para **78 questões com imagem**.
 
-## FGV 2025.2–2027.1 — recortes de coluna inteira
+## FGV 2021.1–2027.1 — recortes de figuras
 
-Vinte assets dessas edições eram recortes da coluna inteira (enunciado + figura),
-o que deixava a imagem pequena e duplicava o texto. Eles foram substituídos no
-lugar por recortes apenas da figura e de sua fonte/crédito, a 300 dpi. A contagem
-da FGV permaneceu em **78 questões com imagem**.
+Vinte e dois assets dessas edições foram refeitos a 300 dpi. Em 2025.2–2027.1,
+vinte recortes da coluna inteira (enunciado + figura) foram substituídos no lugar
+por recortes apenas da figura e de sua fonte/crédito. Em 2021.1 q60 e 2023.2 q49,
+as figuras já estavam isoladas, mas as legendas oficiais estavam cortadas; o
+recorte foi ampliado para incluí-las. A contagem da FGV permaneceu em
+**78 questões com imagem**.
 
 | edição | questões corrigidas |
 |---|---|
+| 2021.1 | q60 |
+| 2023.2 | q49 |
 | 2025.2 | q16, q46, q49, q51, q57 |
 | 2026.1 | q16, q47, q48, q50, q52, q53 |
 | 2026.2 | q46, q54, q60 |
@@ -79,9 +83,9 @@ da FGV permaneceu em **78 questões com imagem**.
 
 Os recortes também receberam `altText` específico (tirinha, capa de jornal, mapa,
 fotografia, pintura, charge, gráfico etc.). As coordenadas foram registradas em
-`tools/pdf-ingest/fgv_2025_2_crops.json`, `fgv_2026_1_crops.json`,
-`fgv_2026_2_crops.json` e `fgv_2027_1_crops.json`; a q17 de 2025.1 foi incluída
-em `fgv_2025_1_crops.json`.
+`tools/pdf-ingest/fgv_2021_1_crops_mat.json`, `fgv_2023_2_crops.json`,
+`fgv_2025_2_crops.json`, `fgv_2026_1_crops.json`, `fgv_2026_2_crops.json` e
+`fgv_2027_1_crops.json`; a q17 de 2025.1 foi incluída em `fgv_2025_1_crops.json`.
 
 ## Totais e validação
 
@@ -92,16 +96,15 @@ em `fgv_2025_1_crops.json`.
 - Export estático: 423 assets e 430 imagens copiadas; 0 referências quebradas.
 - `typecheck`, `lint`, **61 testes** e `audit:assets` passaram.
 - Conferência visual: os seis recortes ENEM 2023, os seis assets UFRN, a
-  tirinha FGV 2025.1 q17 e os 20 recortes FGV de 2025.2–2027.1 foram abertos e
-  aprovados; a q43 da UFRN foi corrigida após a revisão.
+  tirinha FGV 2025.1 q17 e os 22 recortes FGV de 2021.1–2027.1 foram abertos e
+  aprovados (as legendas de 2021.1 q60 e 2023.2 q49 foram recuperadas na
+  revisão); a q43 da UFRN foi corrigida após a revisão.
 - Arquivos antigos substituídos foram removidos somente depois de confirmar que
   não havia mais referência no banco nem no HTML.
 
 ## Pendências
 
 - Autorização para publicar o lote (commit local feito, sem push).
-- FGV 2021.1 q60 e 2023.2 q49 continuam com recorte de coluna inteira: os PDFs
-  dessas edições não estão em `data/tmp/agent_fgv/extracted`.
 - Rechecados os 5 timeouts transitórios do enem.dev (2012 q56, 2013 q17/q127,
   2015 q53 e 2022 q115): todos responderam HTTP 200 com o tipo de imagem
   esperado; não era link quebrado.
