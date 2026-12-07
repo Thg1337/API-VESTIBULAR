@@ -1,0 +1,2100 @@
+{
+  "2020": {
+    "1": [
+      {
+        "page": 2,
+        "rect": [
+          25.4,
+          67.4,
+          157.4,
+          212.5
+        ],
+        "alt": "Imagem da questão 1 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "3": [
+      {
+        "page": 2,
+        "rect": [
+          313.8,
+          64.7,
+          558.6,
+          168.3
+        ],
+        "alt": "Figura da questão 3 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "4": [
+      {
+        "page": 3,
+        "rect": [
+          36.0,
+          205.2,
+          280.9,
+          418.9
+        ],
+        "alt": "Tabela da questão 4 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "5": [
+      {
+        "page": 3,
+        "rect": [
+          352.5,
+          116.6,
+          520.7,
+          248.1
+        ],
+        "alt": "Gráfico da questão 5 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "6": [
+      {
+        "page": 3,
+        "rect": [
+          409.1,
+          490.7,
+          573.5,
+          602.1
+        ],
+        "alt": "Esquema da questão 6 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "7": [
+      {
+        "page": 4,
+        "rect": [
+          53.7,
+          128.1,
+          262.8,
+          217.1
+        ],
+        "alt": "Esquema da questão 7 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "8": [
+      {
+        "page": 4,
+        "rect": [
+          70,
+          625,
+          268,
+          651
+        ],
+        "alt": "Alternativa A da questão 8 da Fuvest 2020.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 4,
+        "rect": [
+          70,
+          648,
+          268,
+          674
+        ],
+        "alt": "Alternativa B da questão 8 da Fuvest 2020.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 4,
+        "rect": [
+          70,
+          670,
+          268,
+          697
+        ],
+        "alt": "Alternativa C da questão 8 da Fuvest 2020.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 4,
+        "rect": [
+          70,
+          693,
+          268,
+          720
+        ],
+        "alt": "Alternativa D da questão 8 da Fuvest 2020.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 4,
+        "rect": [
+          70,
+          716,
+          268,
+          742
+        ],
+        "alt": "Alternativa E da questão 8 da Fuvest 2020.",
+        "alternative_letter": "E"
+      }
+    ],
+    "9": [
+      {
+        "page": 4,
+        "rect": [
+          346.8,
+          183.2,
+          525.8,
+          612.3
+        ],
+        "alt": "Figura da questão 9 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "10": [
+      {
+        "page": 5,
+        "rect": [
+          59,
+          95,
+          258,
+          139
+        ],
+        "alt": "Equação química da reação de cetonas com hidrazinas (questão 10, Fuvest 2020).",
+        "alternative_letter": null
+      },
+      {
+        "page": 5,
+        "rect": [
+          40,
+          195,
+          278,
+          264
+        ],
+        "alt": "Equação química com a 2,4-dinitrofenilhidrazina e o produto colorido (questão 10, Fuvest 2020).",
+        "alternative_letter": null
+      },
+      {
+        "page": 5,
+        "rect": [
+          118,
+          297,
+          200,
+          349
+        ],
+        "alt": "Estrutura do composto cetônico a ser quantificado (questão 10, Fuvest 2020).",
+        "alternative_letter": null
+      },
+      {
+        "page": 5,
+        "rect": [
+          53,
+          371,
+          171,
+          438
+        ],
+        "alt": "Alternativa A da questão 10 da Fuvest 2020.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 5,
+        "rect": [
+          53,
+          440,
+          171,
+          515
+        ],
+        "alt": "Alternativa B da questão 10 da Fuvest 2020.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 5,
+        "rect": [
+          53,
+          517,
+          171,
+          592
+        ],
+        "alt": "Alternativa C da questão 10 da Fuvest 2020.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 5,
+        "rect": [
+          53,
+          594,
+          171,
+          670
+        ],
+        "alt": "Alternativa D da questão 10 da Fuvest 2020.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 5,
+        "rect": [
+          53,
+          671,
+          171,
+          747
+        ],
+        "alt": "Alternativa E da questão 10 da Fuvest 2020.",
+        "alternative_letter": "E"
+      }
+    ],
+    "11": [
+      {
+        "page": 5,
+        "rect": [
+          353.9,
+          174.6,
+          533.2,
+          311.8
+        ],
+        "alt": "Gráfico da questão 11 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "12": [
+      {
+        "page": 6,
+        "rect": [
+          48.0,
+          692.4,
+          270.2,
+          730.8
+        ],
+        "alt": "Tabela da questão 12 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "13": [
+      {
+        "page": 6,
+        "rect": [
+          347.6,
+          138.0,
+          525.0,
+          269.5
+        ],
+        "alt": "Figura da questão 13 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "15": [
+      {
+        "page": 6,
+        "rect": [
+          425.5,
+          599.8,
+          569.4,
+          743.1
+        ],
+        "alt": "Figura da questão 15 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "24": [
+      {
+        "page": 8,
+        "rect": [
+          71.7,
+          294.6,
+          245.8,
+          511.4
+        ],
+        "alt": "Figura da questão 24 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "28": [
+      {
+        "page": 9,
+        "rect": [
+          49.5,
+          272.3,
+          267.6,
+          460.0
+        ],
+        "alt": "Figura da questão 28 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "51": [
+      {
+        "page": 15,
+        "rect": [
+          46,
+          101,
+          158,
+          178
+        ],
+        "alt": "Alternativa A da questão 51 da Fuvest 2020.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 15,
+        "rect": [
+          46,
+          210,
+          158,
+          286
+        ],
+        "alt": "Alternativa B da questão 51 da Fuvest 2020.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 15,
+        "rect": [
+          46,
+          318,
+          158,
+          395
+        ],
+        "alt": "Alternativa C da questão 51 da Fuvest 2020.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 15,
+        "rect": [
+          187,
+          101,
+          298,
+          178
+        ],
+        "alt": "Alternativa D da questão 51 da Fuvest 2020.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 15,
+        "rect": [
+          187,
+          210,
+          298,
+          286
+        ],
+        "alt": "Alternativa E da questão 51 da Fuvest 2020.",
+        "alternative_letter": "E"
+      }
+    ],
+    "52": [
+      {
+        "page": 15,
+        "rect": [
+          101.1,
+          446.3,
+          216.5,
+          592.0
+        ],
+        "alt": "Esquema da questão 52 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "53": [
+      {
+        "page": 15,
+        "rect": [
+          341.6,
+          83.0,
+          531.5,
+          220.2
+        ],
+        "alt": "Figura da questão 53 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "54": [
+      {
+        "page": 15,
+        "rect": [
+          322.8,
+          408.0,
+          550.3,
+          511.1
+        ],
+        "alt": "Esquema da questão 54 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "60": [
+      {
+        "page": 17,
+        "rect": [
+          38.2,
+          95.1,
+          279.3,
+          249.3
+        ],
+        "alt": "Mapa da questão 60 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "62": [
+      {
+        "page": 17,
+        "rect": [
+          315.9,
+          168.4,
+          557.2,
+          333.9
+        ],
+        "alt": "Figura da questão 62 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "75": [
+      {
+        "page": 20,
+        "rect": [
+          319.8,
+          156.2,
+          553.4,
+          244.0
+        ],
+        "alt": "Figura da questão 75 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "76": [
+      {
+        "page": 20,
+        "rect": [
+          345.0,
+          507.6,
+          527.2,
+          639.1
+        ],
+        "alt": "Gráfico da questão 76 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "77": [
+      {
+        "page": 21,
+        "rect": [
+          71,
+          95,
+          245,
+          170
+        ],
+        "alt": "Solenoide percorrido por corrente elétrica, com indicação do sentido (Figura 1, questão 77, Fuvest 2020).",
+        "alternative_letter": null
+      },
+      {
+        "page": 21,
+        "rect": [
+          58,
+          263,
+          258,
+          387
+        ],
+        "alt": "Carga positiva em movimento entre os polos de um solenóide, com legendas de orientação (Figura 2, questão 77, Fuvest 2020).",
+        "alternative_letter": null
+      },
+      {
+        "page": 21,
+        "rect": [
+          53,
+          432,
+          130,
+          484
+        ],
+        "alt": "Alternativa A da questão 77 da Fuvest 2020.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 21,
+        "rect": [
+          53,
+          480,
+          130,
+          532
+        ],
+        "alt": "Alternativa B da questão 77 da Fuvest 2020.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 21,
+        "rect": [
+          53,
+          528,
+          130,
+          580
+        ],
+        "alt": "Alternativa C da questão 77 da Fuvest 2020.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 21,
+        "rect": [
+          173,
+          432,
+          250,
+          484
+        ],
+        "alt": "Alternativa D da questão 77 da Fuvest 2020.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 21,
+        "rect": [
+          173,
+          480,
+          250,
+          532
+        ],
+        "alt": "Alternativa E da questão 77 da Fuvest 2020.",
+        "alternative_letter": "E"
+      }
+    ],
+    "78": [
+      {
+        "page": 21,
+        "rect": [
+          112.1,
+          675.9,
+          282.4,
+          781.9
+        ],
+        "alt": "Figura da questão 78 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "80": [
+      {
+        "page": 21,
+        "rect": [
+          329.4,
+          480.7,
+          543.8,
+          575.4
+        ],
+        "alt": "Figura da questão 80 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "81": [
+      {
+        "page": 22,
+        "rect": [
+          43.4,
+          241.4,
+          274.2,
+          403.2
+        ],
+        "alt": "Figura da questão 81 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "82": [
+      {
+        "page": 22,
+        "rect": [
+          313.8,
+          150.2,
+          558.7,
+          313.0
+        ],
+        "alt": "Mapa da questão 82 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "84": [
+      {
+        "page": 23,
+        "rect": [
+          36.0,
+          96.1,
+          280.9,
+          536.0
+        ],
+        "alt": "Figura da questão 84 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "85": [
+      {
+        "page": 23,
+        "rect": [
+          309.8,
+          180.6,
+          574.7,
+          292.6
+        ],
+        "alt": "Mapa da questão 85 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "89": [
+      {
+        "page": 25,
+        "rect": [
+          46.5,
+          264.8,
+          271.0,
+          481.4
+        ],
+        "alt": "Gráfico da questão 89 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ],
+    "90": [
+      {
+        "page": 25,
+        "rect": [
+          309.8,
+          213.8,
+          569.0,
+          432.4
+        ],
+        "alt": "Figura da questão 90 da Fuvest 2020.",
+        "alternative_letter": null
+      }
+    ]
+  },
+  "2022": {
+    "1": [
+      {
+        "page": 2,
+        "rect": [
+          43.4,
+          164.7,
+          274.1,
+          402.9
+        ],
+        "alt": "Mapa da questão 1 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "4": [
+      {
+        "page": 3,
+        "rect": [
+          36.0,
+          66.0,
+          280.9,
+          200.0
+        ],
+        "alt": "Tirinha da questão 4 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "5": [
+      {
+        "page": 3,
+        "rect": [
+          50.7,
+          508.5,
+          266.8,
+          724.9
+        ],
+        "alt": "Gráfico da questão 5 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "6": [
+      {
+        "page": 3,
+        "rect": [
+          321.2,
+          333.6,
+          552.0,
+          594.6
+        ],
+        "alt": "Mapa da questão 6 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "8": [
+      {
+        "page": 4,
+        "rect": [
+          67.5,
+          508.9,
+          249.5,
+          796.3
+        ],
+        "alt": "Gráfico da questão 8 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "9": [
+      {
+        "page": 4,
+        "rect": [
+          334.7,
+          324.6,
+          538.5,
+          450.4
+        ],
+        "alt": "Gráfico da questão 9 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "10": [
+      {
+        "page": 5,
+        "rect": [
+          43.4,
+          163.0,
+          274.3,
+          371.7
+        ],
+        "alt": "Gráfico da questão 10 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "11": [
+      {
+        "page": 5,
+        "rect": [
+          41.3,
+          536.7,
+          276.1,
+          688.1
+        ],
+        "alt": "Gráfico da questão 11 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "12": [
+      {
+        "page": 5,
+        "rect": [
+          328.8,
+          92.7,
+          544.1,
+          278.1
+        ],
+        "alt": "Esquema da questão 12 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "13": [
+      {
+        "page": 5,
+        "rect": [
+          321.2,
+          531.7,
+          552.0,
+          706.9
+        ],
+        "alt": "Esquema da questão 13 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "14": [
+      {
+        "page": 6,
+        "rect": [
+          57.6,
+          184.8,
+          260.1,
+          451.9
+        ],
+        "alt": "Figura da questão 14 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "16": [
+      {
+        "page": 6,
+        "rect": [
+          322.8,
+          300.5,
+          549.7,
+          436.6
+        ],
+        "alt": "Figura da questão 16 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "30": [
+      {
+        "page": 9,
+        "rect": [
+          340.8,
+          570.5,
+          532.0,
+          710.5
+        ],
+        "alt": "Figura da questão 30 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "31": [
+      {
+        "page": 10,
+        "rect": [
+          45,
+          207,
+          272,
+          266
+        ],
+        "alt": "Símbolos do sistema de numeração chinês científico (questão 31, Fuvest 2022).",
+        "alternative_letter": null
+      },
+      {
+        "page": 10,
+        "rect": [
+          66,
+          330,
+          293,
+          375
+        ],
+        "alt": "Alternativa A da questão 31 da Fuvest 2022.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 10,
+        "rect": [
+          66,
+          378,
+          293,
+          423
+        ],
+        "alt": "Alternativa B da questão 31 da Fuvest 2022.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 10,
+        "rect": [
+          66,
+          426,
+          293,
+          471
+        ],
+        "alt": "Alternativa C da questão 31 da Fuvest 2022.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 10,
+        "rect": [
+          66,
+          474,
+          293,
+          519
+        ],
+        "alt": "Alternativa D da questão 31 da Fuvest 2022.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 10,
+        "rect": [
+          66,
+          522,
+          293,
+          567
+        ],
+        "alt": "Alternativa E da questão 31 da Fuvest 2022.",
+        "alternative_letter": "E"
+      }
+    ],
+    "37": [
+      {
+        "page": 11,
+        "rect": [
+          72.8,
+          490.2,
+          244.5,
+          655.8
+        ],
+        "alt": "Figura da questão 37 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "39": [
+      {
+        "page": 11,
+        "rect": [
+          309.8,
+          287.0,
+          563.3,
+          636.0
+        ],
+        "alt": "Figura da questão 39 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "41": [
+      {
+        "page": 12,
+        "rect": [
+          55.5,
+          511.9,
+          261.5,
+          685.9
+        ],
+        "alt": "Gráfico da questão 41 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "49": [
+      {
+        "page": 14,
+        "rect": [
+          48.0,
+          57.7,
+          268.8,
+          246.0
+        ],
+        "alt": "Figura da questão 49 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "52": [
+      {
+        "page": 14,
+        "rect": [
+          331.8,
+          196.4,
+          541.1,
+          296.7
+        ],
+        "alt": "Figura da questão 52 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "53": [
+      {
+        "page": 14,
+        "rect": [
+          442.6,
+          470.1,
+          528.4,
+          615.9
+        ],
+        "alt": "Figura da questão 53 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "54": [
+      {
+        "page": 15,
+        "rect": [
+          72.0,
+          130.1,
+          245.2,
+          241.8
+        ],
+        "alt": "Figura da questão 54 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "55": [
+      {
+        "page": 15,
+        "rect": [
+          65.7,
+          467.7,
+          251.4,
+          596.7
+        ],
+        "alt": "Gráfico da questão 55 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "56": [
+      {
+        "page": 15,
+        "rect": [
+          363.3,
+          203.4,
+          509.8,
+          349.1
+        ],
+        "alt": "Esquema da questão 56 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "60": [
+      {
+        "page": 16,
+        "rect": [
+          304.2,
+          125.1,
+          568.9,
+          268.8
+        ],
+        "alt": "Figura da questão 60 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "61": [
+      {
+        "page": 17,
+        "rect": [
+          33,
+          118,
+          284,
+          425
+        ],
+        "alt": "Mapa topográfico com cobertura vegetal e observador (questão 61, Fuvest 2022).",
+        "alternative_letter": null
+      },
+      {
+        "page": 17,
+        "rect": [
+          44,
+          466,
+          158,
+          549
+        ],
+        "alt": "Alternativa A da questão 61 da Fuvest 2022.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 17,
+        "rect": [
+          44,
+          556,
+          158,
+          639
+        ],
+        "alt": "Alternativa B da questão 61 da Fuvest 2022.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 17,
+        "rect": [
+          44,
+          646,
+          158,
+          729
+        ],
+        "alt": "Alternativa C da questão 61 da Fuvest 2022.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 17,
+        "rect": [
+          178,
+          466,
+          292,
+          549
+        ],
+        "alt": "Alternativa D da questão 61 da Fuvest 2022.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 17,
+        "rect": [
+          178,
+          556,
+          292,
+          639
+        ],
+        "alt": "Alternativa E da questão 61 da Fuvest 2022.",
+        "alternative_letter": "E"
+      }
+    ],
+    "62": [
+      {
+        "page": 17,
+        "rect": [
+          319.5,
+          139.4,
+          553.6,
+          553.2
+        ],
+        "alt": "Figura da questão 62 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "63": [
+      {
+        "page": 18,
+        "rect": [
+          43.4,
+          133.1,
+          274.1,
+          264.4
+        ],
+        "alt": "Imagem da questão 63 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "64": [
+      {
+        "page": 18,
+        "rect": [
+          43.4,
+          530.3,
+          274.1,
+          723.0
+        ],
+        "alt": "Gráfico da questão 64 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "66": [
+      {
+        "page": 19,
+        "rect": [
+          32.7,
+          171.3,
+          284.8,
+          467.2
+        ],
+        "alt": "Mapa da questão 66 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "68": [
+      {
+        "page": 19,
+        "rect": [
+          313.8,
+          368.4,
+          558.7,
+          473.7
+        ],
+        "alt": "Figura da questão 68 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "69": [
+      {
+        "page": 20,
+        "rect": [
+          52,
+          140,
+          266,
+          215
+        ],
+        "alt": "Equação genérica de formação do silicone acético (questão 69, Fuvest 2022).",
+        "alternative_letter": null
+      },
+      {
+        "page": 20,
+        "rect": [
+          56,
+          273,
+          163,
+          366
+        ],
+        "alt": "Alternativa A da questão 69 da Fuvest 2022.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 20,
+        "rect": [
+          56,
+          362,
+          163,
+          455
+        ],
+        "alt": "Alternativa B da questão 69 da Fuvest 2022.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 20,
+        "rect": [
+          56,
+          451,
+          163,
+          545
+        ],
+        "alt": "Alternativa C da questão 69 da Fuvest 2022.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 20,
+        "rect": [
+          56,
+          541,
+          163,
+          635
+        ],
+        "alt": "Alternativa D da questão 69 da Fuvest 2022.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 20,
+        "rect": [
+          56,
+          631,
+          163,
+          724
+        ],
+        "alt": "Alternativa E da questão 69 da Fuvest 2022.",
+        "alternative_letter": "E"
+      }
+    ],
+    "75": [
+      {
+        "page": 21,
+        "rect": [
+          335.4,
+          353.6,
+          537.7,
+          584.5
+        ],
+        "alt": "Esquema da questão 75 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "76": [
+      {
+        "page": 22,
+        "rect": [
+          56,
+          202,
+          261,
+          243
+        ],
+        "alt": "Esquema das espécies de alumínio conforme o pH (questão 76, Fuvest 2022).",
+        "alternative_letter": null
+      },
+      {
+        "page": 22,
+        "rect": [
+          69,
+          270,
+          274,
+          313
+        ],
+        "alt": "Alternativa A da questão 76 da Fuvest 2022.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 22,
+        "rect": [
+          69,
+          313,
+          274,
+          356
+        ],
+        "alt": "Alternativa B da questão 76 da Fuvest 2022.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 22,
+        "rect": [
+          69,
+          356,
+          274,
+          400
+        ],
+        "alt": "Alternativa C da questão 76 da Fuvest 2022.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 22,
+        "rect": [
+          69,
+          399,
+          274,
+          443
+        ],
+        "alt": "Alternativa D da questão 76 da Fuvest 2022.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 22,
+        "rect": [
+          69,
+          442,
+          274,
+          486
+        ],
+        "alt": "Alternativa E da questão 76 da Fuvest 2022.",
+        "alternative_letter": "E"
+      }
+    ],
+    "80": [
+      {
+        "page": 23,
+        "rect": [
+          37.9,
+          61.1,
+          279.6,
+          317.3
+        ],
+        "alt": "Tabela da questão 80 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "85": [
+      {
+        "page": 24,
+        "rect": [
+          65.3,
+          290.7,
+          252.1,
+          549.9
+        ],
+        "alt": "Reprodução de obra de arte da questão 85 da Fuvest 2022.",
+        "alternative_letter": null
+      }
+    ],
+    "88": [
+      {
+        "page": 25,
+        "rect": [
+          46.2,
+          63.7,
+          271.2,
+          218.7
+        ],
+        "alt": "Imagem da questão 88 da Fuvest 2022 — parte 1.",
+        "alternative_letter": null
+      },
+      {
+        "page": 25,
+        "rect": [
+          46.2,
+          243.8,
+          271.3,
+          390.3
+        ],
+        "alt": "Imagem da questão 88 da Fuvest 2022 — parte 2.",
+        "alternative_letter": null
+      }
+    ]
+  },
+  "2023": {
+    "1": [
+      {
+        "page": 2,
+        "rect": [
+          32.1,
+          247.7,
+          285.4,
+          438.5
+        ],
+        "alt": "Figura da questão 1 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "9": [
+      {
+        "page": 4,
+        "rect": [
+          36.0,
+          595.1,
+          280.9,
+          753.4
+        ],
+        "alt": "Figura da questão 9 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "11": [
+      {
+        "page": 5,
+        "rect": [
+          38,
+          372,
+          280,
+          452
+        ],
+        "alt": "Estruturas da cocaína e do benzoato de metila (questão 11, Fuvest 2023).",
+        "alternative_letter": null
+      },
+      {
+        "page": 5,
+        "rect": [
+          65,
+          501,
+          206,
+          542
+        ],
+        "alt": "Alternativa A da questão 11 da Fuvest 2023.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 5,
+        "rect": [
+          65,
+          545,
+          206,
+          586
+        ],
+        "alt": "Alternativa B da questão 11 da Fuvest 2023.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 5,
+        "rect": [
+          65,
+          589,
+          206,
+          630
+        ],
+        "alt": "Alternativa C da questão 11 da Fuvest 2023.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 5,
+        "rect": [
+          65,
+          633,
+          206,
+          674
+        ],
+        "alt": "Alternativa D da questão 11 da Fuvest 2023.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 5,
+        "rect": [
+          65,
+          677,
+          206,
+          718
+        ],
+        "alt": "Alternativa E da questão 11 da Fuvest 2023.",
+        "alternative_letter": "E"
+      }
+    ],
+    "13": [
+      {
+        "page": 5,
+        "rect": [
+          321.2,
+          647.0,
+          552.0,
+          794.7
+        ],
+        "alt": "Figura da questão 13 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "14": [
+      {
+        "page": 6,
+        "rect": [
+          86,
+          360,
+          167,
+          427
+        ],
+        "alt": "Alternativa A da questão 14 da Fuvest 2023.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 6,
+        "rect": [
+          86,
+          429,
+          167,
+          496
+        ],
+        "alt": "Alternativa B da questão 14 da Fuvest 2023.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 6,
+        "rect": [
+          86,
+          499,
+          167,
+          566
+        ],
+        "alt": "Alternativa C da questão 14 da Fuvest 2023.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 6,
+        "rect": [
+          86,
+          569,
+          167,
+          635
+        ],
+        "alt": "Alternativa D da questão 14 da Fuvest 2023.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 6,
+        "rect": [
+          86,
+          638,
+          167,
+          705
+        ],
+        "alt": "Alternativa E da questão 14 da Fuvest 2023.",
+        "alternative_letter": "E"
+      }
+    ],
+    "15": [
+      {
+        "page": 6,
+        "rect": [
+          321.2,
+          160.7,
+          551.9,
+          304.7
+        ],
+        "alt": "Figura da questão 15 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "18": [
+      {
+        "page": 7,
+        "rect": [
+          32.0,
+          585.0,
+          291.1,
+          763.5
+        ],
+        "alt": "Imagem da questão 18 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "19": [
+      {
+        "page": 7,
+        "rect": [
+          340.8,
+          427.9,
+          532.2,
+          548.1
+        ],
+        "alt": "Gráfico da questão 19 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "23": [
+      {
+        "page": 8,
+        "rect": [
+          312.0,
+          309.9,
+          561.1,
+          442.7
+        ],
+        "alt": "Figura da questão 23 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "27": [
+      {
+        "page": 9,
+        "rect": [
+          309.8,
+          107.3,
+          567.3,
+          301.5
+        ],
+        "alt": "Figura da questão 27 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "28": [
+      {
+        "page": 9,
+        "rect": [
+          309.8,
+          605.0,
+          540.6,
+          783.6
+        ],
+        "alt": "Gráfico da questão 28 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "29": [
+      {
+        "page": 10,
+        "rect": [
+          36.0,
+          338.3,
+          280.9,
+          436.8
+        ],
+        "alt": "Figura da questão 29 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "35": [
+      {
+        "page": 11,
+        "rect": [
+          336.3,
+          358.7,
+          536.7,
+          589.5
+        ],
+        "alt": "Figura da questão 35 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "36": [
+      {
+        "page": 12,
+        "rect": [
+          51.8,
+          172.1,
+          265.3,
+          326.2
+        ],
+        "alt": "Figura da questão 36 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "48": [
+      {
+        "page": 15,
+        "rect": [
+          43.4,
+          69.9,
+          274.1,
+          207.2
+        ],
+        "alt": "Imagem da questão 48 da Fuvest 2023 — parte 1.",
+        "alternative_letter": null
+      },
+      {
+        "page": 15,
+        "rect": [
+          43.4,
+          271.4,
+          274.1,
+          427.8
+        ],
+        "alt": "Imagem da questão 48 da Fuvest 2023 — parte 2.",
+        "alternative_letter": null
+      }
+    ],
+    "49": [
+      {
+        "page": 15,
+        "rect": [
+          321.1,
+          205.1,
+          552.0,
+          356.1
+        ],
+        "alt": "Charge da questão 49 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "50": [
+      {
+        "page": 16,
+        "rect": [
+          43.4,
+          61.0,
+          274.0,
+          291.7
+        ],
+        "alt": "Imagem da questão 50 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "51": [
+      {
+        "page": 16,
+        "rect": [
+          43.4,
+          594.1,
+          274.1,
+          740.8
+        ],
+        "alt": "Mapa da questão 51 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "53": [
+      {
+        "page": 16,
+        "rect": [
+          319.8,
+          403.5,
+          553.3,
+          675.7
+        ],
+        "alt": "Mapa da questão 53 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "54": [
+      {
+        "page": 17,
+        "rect": [
+          45.0,
+          277.6,
+          272.5,
+          457.5
+        ],
+        "alt": "Tabela da questão 54 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "58": [
+      {
+        "page": 18,
+        "rect": [
+          46.2,
+          470.2,
+          271.3,
+          681.7
+        ],
+        "alt": "Gráfico da questão 58 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "60": [
+      {
+        "page": 18,
+        "rect": [
+          338.6,
+          467.0,
+          534.4,
+          676.6
+        ],
+        "alt": "Figura da questão 60 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "61": [
+      {
+        "page": 19,
+        "rect": [
+          43.4,
+          329.7,
+          274.1,
+          492.8
+        ],
+        "alt": "Figura da questão 61 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "62": [
+      {
+        "page": 19,
+        "rect": [
+          321.2,
+          132.9,
+          552.0,
+          239.2
+        ],
+        "alt": "Gráfico da questão 62 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "63": [
+      {
+        "page": 19,
+        "rect": [
+          319.8,
+          413.7,
+          553.3,
+          605.2
+        ],
+        "alt": "Figura da questão 63 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "64": [
+      {
+        "page": 20,
+        "rect": [
+          43.4,
+          102.5,
+          274.2,
+          364.5
+        ],
+        "alt": "Mapa da questão 64 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "65": [
+      {
+        "page": 20,
+        "rect": [
+          55.9,
+          634.7,
+          261.6,
+          769.6
+        ],
+        "alt": "Figura da questão 65 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "67": [
+      {
+        "page": 20,
+        "rect": [
+          320.3,
+          495.9,
+          552.8,
+          652.9
+        ],
+        "alt": "Figura da questão 67 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "74": [
+      {
+        "page": 22,
+        "rect": [
+          358.0,
+          346.1,
+          515.1,
+          595.6
+        ],
+        "alt": "Reprodução de obra de arte da questão 74 da Fuvest 2023 — parte 1.",
+        "alternative_letter": null
+      },
+      {
+        "page": 22,
+        "rect": [
+          321.2,
+          683.6,
+          551.9,
+          735.1
+        ],
+        "alt": "Reprodução de obra de arte da questão 74 da Fuvest 2023 — parte 2.",
+        "alternative_letter": null
+      }
+    ],
+    "75": [
+      {
+        "page": 23,
+        "rect": [
+          43.4,
+          157.8,
+          274.1,
+          299.4
+        ],
+        "alt": "Figura da questão 75 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "76": [
+      {
+        "page": 23,
+        "rect": [
+          47,
+          573,
+          270,
+          774
+        ],
+        "alt": "Figura da questão 76 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "77": [
+      {
+        "page": 23,
+        "rect": [
+          335.4,
+          333.3,
+          537.7,
+          445.7
+        ],
+        "alt": "Figura da questão 77 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "79": [
+      {
+        "page": 24,
+        "rect": [
+          52.5,
+          559.7,
+          264.7,
+          756.4
+        ],
+        "alt": "Figura da questão 79 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "81": [
+      {
+        "page": 25,
+        "rect": [
+          32.0,
+          151.4,
+          262.8,
+          233.9
+        ],
+        "alt": "Gráfico da questão 81 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "82": [
+      {
+        "page": 25,
+        "rect": [
+          43,
+          482,
+          274,
+          637
+        ],
+        "alt": "Gráfico do total de mortes e nascimentos, com projeção até 2100 (questão 82, Fuvest 2023).",
+        "alternative_letter": null
+      },
+      {
+        "page": 25,
+        "rect": [
+          343,
+          40,
+          550,
+          185
+        ],
+        "alt": "Alternativa A da questão 82 da Fuvest 2023.",
+        "alternative_letter": "A"
+      },
+      {
+        "page": 25,
+        "rect": [
+          343,
+          182,
+          550,
+          327
+        ],
+        "alt": "Alternativa B da questão 82 da Fuvest 2023.",
+        "alternative_letter": "B"
+      },
+      {
+        "page": 25,
+        "rect": [
+          343,
+          324,
+          550,
+          469
+        ],
+        "alt": "Alternativa C da questão 82 da Fuvest 2023.",
+        "alternative_letter": "C"
+      },
+      {
+        "page": 25,
+        "rect": [
+          343,
+          473,
+          550,
+          618
+        ],
+        "alt": "Alternativa D da questão 82 da Fuvest 2023.",
+        "alternative_letter": "D"
+      },
+      {
+        "page": 25,
+        "rect": [
+          343,
+          615,
+          550,
+          760
+        ],
+        "alt": "Alternativa E da questão 82 da Fuvest 2023.",
+        "alternative_letter": "E"
+      }
+    ],
+    "83": [
+      {
+        "page": 26,
+        "rect": [
+          53.3,
+          108.5,
+          264.2,
+          206.0
+        ],
+        "alt": "Figura da questão 83 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "86": [
+      {
+        "page": 26,
+        "rect": [
+          321.2,
+          345.1,
+          551.9,
+          514.5
+        ],
+        "alt": "Figura da questão 86 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "88": [
+      {
+        "page": 27,
+        "rect": [
+          37.2,
+          181.7,
+          279.1,
+          307.3
+        ],
+        "alt": "Imagem da questão 88 da Fuvest 2023 — parte 1.",
+        "alternative_letter": null
+      },
+      {
+        "page": 27,
+        "rect": [
+          45.0,
+          333.8,
+          271.9,
+          635.1
+        ],
+        "alt": "Imagem da questão 88 da Fuvest 2023 — parte 2.",
+        "alternative_letter": null
+      }
+    ],
+    "89": [
+      {
+        "page": 27,
+        "rect": [
+          335.4,
+          121.4,
+          537.7,
+          274.5
+        ],
+        "alt": "Figura da questão 89 da Fuvest 2023.",
+        "alternative_letter": null
+      }
+    ],
+    "78": [
+      {
+        "page": 24,
+        "rect": [
+          34,
+          40,
+          272,
+          160
+        ],
+        "alt": "Esquema fora de escala com o Sol, a Terra e o telescópio Webb, suas massas e distâncias (questão 78, Fuvest 2023).",
+        "alternative_letter": null
+      }
+    ],
+    "7": [
+      {
+        "page": 4,
+        "rect": [
+          39,
+          128,
+          278,
+          218
+        ],
+        "alt": "Tirinha sobre patrimônio público (texto das questões 07 e 08, Fuvest 2023).",
+        "alternative_letter": null
+      }
+    ],
+    "8": [
+      {
+        "page": 4,
+        "rect": [
+          40,
+          129,
+          277,
+          217
+        ],
+        "alt": "Tirinha sobre patrimônio público (texto das questões 07 e 08, Fuvest 2023).",
+        "alternative_letter": null
+      }
+    ],
+    "73": [
+      {
+        "page": 22,
+        "rect": [
+          47,
+          518,
+          270,
+          622
+        ],
+        "alt": "Prisma de vidro iluminado por um feixe de luz branca, com três raios refratados separados: cor 3 desviada para cima, cor 2 no meio e cor 1 desviada para baixo.",
+        "alternative_letter": null
+      }
+    ]
+  }
+}

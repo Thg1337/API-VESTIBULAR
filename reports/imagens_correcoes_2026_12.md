@@ -112,6 +112,33 @@ Os recortes foram revisados para não cortar títulos, eixos ou legendas e para
 não incluir texto do enunciado, exceto quando o texto faz parte da própria obra
 (q21/2024 e q34/2025).
 
+## Fuvest 2020–2023
+
+Foram aplicados **170 assets** em 111 questões da Fuvest:
+
+- 2020 (32 questões, 53 assets): figuras de enunciado e alternativas visuais em
+  q8 (fileiras de íons), q10 (estruturas químicas), q51 (gráficos) e q77
+  (diagramas de forças); q78 é a figura de enunciado do drone. As questões 16 e
+  71 não existem no banco e foram ignoradas.
+- 2022 (36 questões, 57 assets): alternativas visuais em q31 (numerais chineses),
+  q61 (fotografias), q69 (estruturas) e q76 (faixas de pH). As questões 33, 72
+  e 73 não existem no banco e foram ignoradas.
+- 2023 (43 questões, 60 assets): alternativas visuais em q11 (reações), q14
+  (estruturas) e q82 (pirâmides etárias); q73 é o prisma de dispersão, q78 é o
+  esquema Sol–Terra–Webb e q7/q8 compartilham a tirinha sobre patrimônio
+  público. O recorte detectado no topo da p4 era dessa tirinha, não da q4; o
+  asset foi movido para q7/q8. As questões 12 e 85 não existem no banco e foram
+  ignoradas.
+
+As coordenadas estão em `tools/pdf-ingest/fuvest_2020_2023_crops.json`, com
+prévias em `data/tmp/fuvest_2020_2023_final/`. Os recortes foram revisados em
+contact sheets; 22 recortes com legendas ou alternativas cortadas foram
+refeitos antes da aprovação.
+
+A Fuvest 2021 não recebeu assets: a extração textual está intercalada e os
+enunciados não correspondem ao PDF oficial. Vincular imagens ao texto corrompido
+seria pior do que manter a lacuna; a reconstrução da extração fica pendente.
+
 ## ENEM 2024–2026 — ajustes de recorte
 
 - **2024 D2 q141**: recorte refeito para excluir o título duplicado e preservar
@@ -129,16 +156,16 @@ não incluir texto do enunciado, exceto quando o texto faz parte da própria obr
 
 ## Totais e validação
 
-- Banco: **93 provas, 7.244 questões, 35.908 alternativas, 561 assets**
-  (258 INEP, 78 FGV, 88 UFRN, 137 Fuvest) e **568 WebP** locais.
-- Referências de imagem: **568** (561 na tabela `assets` + 7 inline no
+- Banco: **93 provas, 7.244 questões, 35.908 alternativas, 735 assets**
+  (258 INEP, 78 FGV, 88 UFRN, 311 Fuvest) e **742 WebP** locais.
+- Referências de imagem: **742** (735 na tabela `assets` + 7 inline no
   `statement_html`); 0 arquivos faltando e 0 não referenciados.
-- Export estático: 561 assets e 568 imagens copiadas; 0 referências quebradas.
+- Export estático: 735 assets e 742 imagens copiadas; 0 referências quebradas.
 - `typecheck`, `lint`, **61 testes** e `audit:assets` passaram.
-- Conferência visual: os 73 recortes Fuvest 2024 e os recortes Fuvest
-  2025/2026 foram abertos em contact sheets e aprovados; os seis recortes ENEM
-  2023, os seis assets UFRN, a tirinha FGV 2025.1 q17 e os 22 recortes FGV de
-  2021.1–2027.1 seguem aprovados.
+- Conferência visual: os recortes Fuvest 2020–2026 foram abertos em contact
+  sheets e aprovados (2020: 53, 2022: 57, 2023: 60, 2024: 73, 2025: 17 e 2026:
+  46); os seis recortes ENEM 2023, os seis assets UFRN, a tirinha FGV 2025.1
+  q17 e os 22 recortes FGV de 2021.1–2027.1 seguem aprovados.
 - Arquivos antigos substituídos foram removidos somente depois de confirmar que
   não havia mais referência no banco nem no HTML.
 
@@ -148,8 +175,8 @@ não incluir texto do enunciado, exceto quando o texto faz parte da própria obr
 - Rechecados os 5 timeouts transitórios do enem.dev (2012 q56, 2013 q17/q127,
   2015 q53 e 2022 q115): todos responderam HTTP 200 com o tipo de imagem
   esperado; não era link quebrado.
-- Fuvest: 63 assets criados em 2025–2026; os anos 2020–2024 estão em extração
-  por subagentes e ainda não foram aplicados.
+- Fuvest 2021: sem assets; a extração textual está intercalada e precisa ser
+  reconstruída antes de vincular imagens.
 - No ENEM 2024–2026, os cortes pendentes foram corrigidos; resta apenas o
   `altText` genérico de parte das alternativas visuais, sem impacto na imagem.
 - O acervo antigo do enem.dev ainda usa 1.115 imagens inline externas em 974
