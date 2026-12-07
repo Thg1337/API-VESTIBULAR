@@ -1,15 +1,15 @@
 # Nota da auditoria de questões — 2026-12-07 (snapshot 16:55)
 
-Snapshot do banco compartilhado: **93 provas, 7.244 questões, 35.908 alternativas, 735 assets**.
+Snapshot do banco compartilhado: **93 provas, 7.244 questões, 35.908 alternativas, 797 assets**.
 O outro chat segue adicionando recortes (FUVEST 2024–2026); os números de assets mudam durante a auditoria.
 
 ## FUVEST — estado atual
 
 - **2.916 questões**; **2.232 com gabarito verificado**; **684 sem gabarito** (todas também sem alternativa correta).
-- **77 questões com a alternativa correta vazia** no texto.
-  - **14 já estão completas por imagem**: as 5 alternativas têm asset próprio (2020 q8/q10/q51/q77, 2022 q31/q61/q69/q76, 2023 q11/q14/q82, 2024 q19/q60/q72).
-  - **63 seguem pendentes**; 4 delas são 2025/2026 (em tratamento pelo outro chat).
-  - As **59 restantes** são, em sua maioria, 2010–2017 com mapa de glifos quebrado: o enunciado também perdeu variáveis/números, então não basta preencher a alternativa.
+- **22 questões com a alternativa correta vazia no texto**, todas completas por imagem (asset próprio por letra): 2019 q3/q35/q41/q44/q49/q56, 2020 q8/q10/q51/q77, 2022 q31/q61/q69/q76, 2023 q11/q14/q82, 2024 q19/q60/q72, 2025 q60/q69.
+  - **0 pendentes sem asset**: toda alternativa correta vazia tem imagem correspondente; nenhuma questão quebrada por falta de texto.
+  - O lote 2010–2017 e 2019 foi fechado por transcrição visual do PDF oficial (enunciado + alternativas), com recortes das figuras.
+  - As 2 restantes de 2025 seguem em tratamento pelo outro chat.
 - **35/35 gabaritos antigos recuperados e aplicados** a partir dos PDFs oficiais, com alternativa correta textual. **12** precisaram ser reaplicados após a descoberta da numeração compartilhada entre inglês/francês/alemão:
   - 1978 q93: **D** (o gabarito oficial E é da variante alemã/inglesa; a francesa é D).
   - 1979 q91: **B** (`parce qu'`; o E oficial é o inglês `chosen`).
@@ -23,6 +23,14 @@ O outro chat segue adicionando recortes (FUVEST 2024–2026); os números de ass
 
 ## Correções textuais aplicadas neste lote
 
+- **2010**: q71, q72 (com figura), q73, q77, q79 e q80 — enunciado e 5 alternativas.
+- **2011**: q21, q22 e q24 (com figuras), q23, q25 e q27.
+- **2013**: q25 e q31.
+- **2014**: q36, q37, q38, q39 (com figura), q42, q43, q45, q46 (com figura) e q48.
+- **2015**: q45 (com figura), q46, q48 (com figura), q49 (com figura), q50 e q51.
+- **2016**: q2–q10, q25 (com figura), q28 e q68 (com gráfico).
+- **2017**: q81 (com figura), q82, q83, q84 (com figura) e q85 (com figura).
+- **2019**: q3 (5 gráficos), q9, q20 (circuito), q35 (estruturas), q41 (5 gráficos), q44 (polímeros), q49 (5 gráficos), q54, q55 e q56 (5 dispersões) — enunciados e alternativas visuais com recorte próprio.
 - **2012**: q58, q59, q60, q61, q63 (com figura), q64, q65, q67, q68 e q69 — enunciados e alternativas transcritos do PDF oficial.
 - **1984 q10**, **1987 q69** (com figura da torre de destilação), **1987 q70**, **2018 q3** (com esquema dos estuários e gráficos I–III).
 - **2023 q73** (com figura do prisma) e **2024 q32/q55/q59**.
@@ -53,12 +61,12 @@ O outro chat segue adicionando recortes (FUVEST 2024–2026); os números de ass
 
 ## Validação local do lote
 
-- `audit:assets`: **742 referências / 742 arquivos / 0 faltando / 0 não referenciados**.
-- `export:static`: **93 provas, 7.244 questões, 35.908 alternativas, 735 assets, 742 imagens**.
-- `typecheck`, `lint` e `test`: **61/61 testes passando**.
+- `audit:assets`: **804 referências / 804 arquivos / 0 faltando / 0 não referenciados**.
+- `export:static`: **93 provas, 7.244 questões, 35.908 alternativas, 797 assets, 804 imagens**.
+- `typecheck`, `lint` e `test`: **80/80 testes passando**.
 
 ## Pendente
 
-- **59 questões** com alternativa correta vazia fora de 2025/2026, concentradas em 2010–2017 (fonte com glifos quebrados; enunciado também incompleto). Precisam de transcrição conjunta de enunciado + alternativas.
-- 2025/2026: 4 questões em tratamento pelo outro chat.
-- Acompanhar CI/Deploy do commit da nota; o lote de banco/assets já foi commitado em `d1bb43d`.
+- **0 questões** com alternativa correta vazia e sem imagem de apoio. As 22 restantes são todas image-based (asset por letra).
+- 2025 q60/q69: em tratamento pelo outro chat.
+- Reexecutar `audit:assets`, `export:static`, `typecheck`, `lint` e `test` antes de commitar o novo lote de banco/assets.
