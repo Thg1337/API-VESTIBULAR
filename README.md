@@ -142,7 +142,7 @@ Exemplo real:
 
 ```powershell
 curl.exe http://localhost:3000/v1/health
-# {"status":"ok","exams":93,"questions":7233}
+# {"status":"ok","exams":93,"questions":7238}
 ```
 
 ## Configuração de imagens

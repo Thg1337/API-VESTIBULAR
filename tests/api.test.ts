@@ -6,6 +6,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { clearRateLimitBuckets, createApp } from '../src/api/app.js';
+import { AssetSchema } from '../src/api/schemas.js';
 
 function fixtureDatabase(): Database.Database {
   const sqlite = new Database(':memory:');
@@ -39,11 +40,24 @@ function fixtureDatabase(): Database.Database {
     }
   }
 
-  sqlite
-    .prepare(
-      'insert into assets (question_id, url, hash, alt_text, width, height, bytes) values (?, ?, ?, ?, ?, ?, ?)',
-    )
-    .run(1, '/assets/aa/sintetica.webp', 'abc123', 'alt sintético', 1200, 600, 1234);
+  const insertAsset = sqlite.prepare(
+    `insert into assets
+       (question_id, url, hash, alt_text, alternative_letter, width, height, bytes)
+     values (?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  // Asset comum: a coluna nullable permanece NULL.
+  insertAsset.run(1, '/assets/aa/sintetica.webp', 'abc123', 'alt sintético', null, 1200, 600, 1234);
+  // Figura de alternativa visual: preserva a letra da alternativa.
+  insertAsset.run(
+    2,
+    '/assets/bb/alternativa-a.webp',
+    'def456',
+    'Figura da alternativa A',
+    'A',
+    800,
+    400,
+    4321,
+  );
   return sqlite;
 }
 
@@ -86,7 +100,9 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
   });
 
   it('GET /v1/exams/:year/questions com filtros e paginação', async () => {
-    const { status, body } = await getJson('/v1/exams/2023/questions?limit=1&offset=1&area=linguagens');
+    const { status, body } = await getJson(
+      '/v1/exams/2023/questions?limit=1&offset=1&area=linguagens',
+    );
     expect(status).toBe(200);
     expect(body.data).toHaveLength(1);
     expect(body.pagination).toEqual({ total: 2, limit: 1, offset: 1 });
@@ -98,6 +114,23 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
     expect(body.alternatives).toHaveLength(5);
     expect(body.assets).toHaveLength(1);
     expect(body.answer).toBe('A');
+  });
+
+  it('expõe alternativeLetter null para assets existentes', async () => {
+    const { status, body } = await getJson('/v1/questions/1');
+    expect(status).toBe(200);
+    const assets = body.assets as Array<Record<string, unknown>>;
+    expect(assets).toHaveLength(1);
+    expect(assets[0]).toHaveProperty('alternativeLetter', null);
+  });
+
+  it('expõe alternativeLetter da figura de alternativa visual', async () => {
+    const { status, body } = await getJson('/v1/questions/2');
+    expect(status).toBe(200);
+    const assets = body.assets as Array<{ url: string; alternativeLetter: string | null }>;
+    expect(assets).toHaveLength(1);
+    expect(assets[0]?.url).toBe('/assets/bb/alternativa-a.webp');
+    expect(assets[0]?.alternativeLetter).toBe('A');
   });
 
   it('GET /v1/questions/random', async () => {
@@ -195,9 +228,7 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
     const sqlite = new Database(':memory:');
     sqlite.pragma('foreign_keys = ON');
     migrate(drizzle(sqlite), { migrationsFolder: resolve(process.cwd(), 'drizzle') });
-    sqlite
-      .prepare("insert into exams (year, day, source) values (2099, null, 'enem.dev')")
-      .run();
+    sqlite.prepare("insert into exams (year, day, source) values (2099, null, 'enem.dev')").run();
     sqlite
       .prepare(
         `insert into questions
@@ -284,5 +315,59 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
       expect(status).toBe(200);
       validateWithOpenApi(doc, specPath, body);
     }
+  });
+});
+
+describe('contrato de assets de alternativa visual', () => {
+  const baseAsset = {
+    url: '/assets/aa/exemplo.webp',
+    altText: null,
+    width: 1200,
+    height: 600,
+    bytes: 1234,
+  };
+
+  it('AssetSchema aceita alternativeLetter nullable e letras A-E', () => {
+    expect(AssetSchema.safeParse({ ...baseAsset, alternativeLetter: null }).success).toBe(true);
+    for (const letter of ['A', 'B', 'C', 'D', 'E']) {
+      expect(AssetSchema.safeParse({ ...baseAsset, alternativeLetter: letter }).success).toBe(true);
+    }
+  });
+
+  it('AssetSchema rejeita letra inválida ou minúscula', () => {
+    expect(AssetSchema.safeParse({ ...baseAsset, alternativeLetter: 'F' }).success).toBe(false);
+    expect(AssetSchema.safeParse({ ...baseAsset, alternativeLetter: 'a' }).success).toBe(false);
+    expect(AssetSchema.safeParse({ ...baseAsset, alternativeLetter: '' }).success).toBe(false);
+  });
+
+  it('Asset no OpenAPI mantém nullable e restringe as letras', async () => {
+    const doc = (await (await app.request('/openapi.json')).json()) as Record<string, unknown>;
+    const ajv = new Ajv2020({ strict: false, allErrors: true });
+    const validate = ajv.compile({ ...doc, $ref: '#/components/schemas/Asset' });
+
+    expect(
+      validate({ ...baseAsset, alternativeLetter: null }),
+      JSON.stringify(validate.errors),
+    ).toBe(true);
+    expect(
+      validate({ ...baseAsset, alternativeLetter: 'A' }),
+      JSON.stringify(validate.errors),
+    ).toBe(true);
+    expect(validate({ ...baseAsset, alternativeLetter: 'F' })).toBe(false);
+    expect(validate({ ...baseAsset, alternativeLetter: 'a' })).toBe(false);
+  });
+
+  it('migration 0006 cria a coluna e o CHECK de alternative_letter', () => {
+    const columns = db.prepare("pragma table_info('assets')").all() as Array<{ name: string }>;
+    expect(columns.map((column) => column.name)).toContain('alternative_letter');
+    expect(() =>
+      db
+        .prepare(
+          `insert into assets
+             (question_id, url, hash, alt_text, alternative_letter, width, height, bytes)
+           values (?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(2, '/assets/bb/invalida.webp', 'invalida', null, 'F', 100, 100, 100),
+    ).toThrow(/CHECK constraint failed/);
   });
 });

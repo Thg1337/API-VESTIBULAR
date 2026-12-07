@@ -46,6 +46,7 @@ interface AlternativeRow {
 interface AssetRow {
   url: string;
   alt_text: string | null;
+  alternative_letter: string | null;
   width: number;
   height: number;
   bytes: number;
@@ -71,7 +72,9 @@ function mapQuestion(db: Database.Database, row: QuestionRow): Question {
     .prepare('select letter, text, is_correct from alternatives where question_id = ? order by letter')
     .all(row.id) as AlternativeRow[];
   const assets = db
-    .prepare('select url, alt_text, width, height, bytes from assets where question_id = ? order by id')
+    .prepare(
+      'select url, alt_text, alternative_letter, width, height, bytes from assets where question_id = ? order by id',
+    )
     .all(row.id) as AssetRow[];
 
   return {
@@ -98,6 +101,7 @@ function mapQuestion(db: Database.Database, row: QuestionRow): Question {
     assets: assets.map((asset) => ({
       url: asset.url,
       altText: asset.alt_text,
+      alternativeLetter: asset.alternative_letter as Alternative['letter'] | null,
       width: asset.width,
       height: asset.height,
       bytes: asset.bytes,

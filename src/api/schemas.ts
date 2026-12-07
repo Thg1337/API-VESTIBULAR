@@ -24,6 +24,7 @@ export const AssetSchema = z
   .object({
     url: z.string(),
     altText: z.string().nullable(),
+    alternativeLetter: z.enum(['A', 'B', 'C', 'D', 'E']).nullable(),
     width: z.number().int(),
     height: z.number().int(),
     bytes: z.number().int(),

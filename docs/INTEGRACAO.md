@@ -13,7 +13,7 @@ O acervo publicado no GitHub Pages é somente leitura e serve JSONs estáticos. 
 | `question-map.json` | Mapa `id da questão -> id da prova`, para buscar uma questão sem carregar o índice inteiro. |
 | `<ano>-<fonte>-<dia>-<id>.json` | Prova completa: enunciados, alternativas, gabarito e assets. |
 | `api-client.js` | Cliente ES module sem dependências, com cache e busca. |
-| `assets/...` | Imagens WebP. As URLs no JSON são relativas (`./assets/...`). |
+| `assets/...` | Imagens WebP. As URLs no JSON são relativas à base do acervo (`./assets/...`), não à página que consome o JSON. |
 
 Todos os arquivos também têm uma versão `.gz` (exceto `api-client.js` e as imagens).
 
@@ -86,9 +86,9 @@ print(exam["json"], len(payload["data"]))
   "formatVersion": 1,
   "generatedAt": "2026-12-07T05:44:00.000Z",
   "totalExams": 93,
-  "totalQuestions": 7233,
-  "totalAlternatives": 35853,
-  "totalAssets": 161,
+  "totalQuestions": 7238,
+  "totalAlternatives": 35878,
+  "totalAssets": 409,
   "assetBase": "./assets",
   "searchIndex": "search-index.json",
   "questionMap": "question-map.json",
@@ -107,11 +107,13 @@ print(exam["json"], len(payload["data"]))
 }
 ```
 
-Cada questão no arquivo da prova tem `id`, `examId`, `number`, `area`, `subject`, `topic`, `language`, `statementHtml`, `statementText`, `answer`, `status`, `hasImage`, `alternatives[]` e `assets[]`.
+Cada questão no arquivo da prova tem `id`, `examId`, `number`, `area`, `subject`, `topic`, `language`, `statementHtml`, `statementText`, `answer`, `status`, `hasImage`, `alternatives[]` e `assets[]`. Cada asset tem `url`, `altText`, `alternativeLetter` (`A`–`E` quando a imagem é uma alternativa visual, ou `null`), `width`, `height` e `bytes`.
+
+`alternativeLetter` é `null` para figuras do enunciado e `A`–`E` para figuras que pertencem à alternativa correspondente; renderize essas figuras ao lado da alternativa, não no enunciado. `hasImage` pode ser `true` mesmo com `assets: []` quando a imagem está inline no `statementHtml` (caso das imagens históricas do enem.dev); não use `assets.length` como substituto de `hasImage`.
 
 O `totalAssets` do catálogo conta os assets registrados na tabela `assets`; as duas imagens compartilhadas inline no HTML não entram nesse total. As entradas de `search-index.json` são resumos: para obter enunciado e alternativas completas, carregue o arquivo da prova indicado por `examId`.
 
-Para exibir `statementHtml` em outro site, use `api.resolveHtml(question.statementHtml)` antes de inserir no DOM. Isso converte imagens locais (`./assets/...`) para URLs absolutas. Sanitize o HTML com uma biblioteca como DOMPurify antes de usar `innerHTML`; para texto simples, use `statementText`.
+Para exibir `statementHtml` em outro site, use `api.resolveHtml(question.statementHtml)` antes de inserir no DOM. Isso converte imagens locais (`./assets/...`) para URLs absolutas. Para um asset isolado, use `api.imageUrl(asset.url)` ou resolva contra a base do acervo (`new URL(asset.url, 'https://thg1337.github.io/API-VESTIBULAR/')`); em uma página de outro domínio, `./assets/...` apontaria para o domínio errado. Sanitize o HTML com uma biblioteca como DOMPurify antes de usar `innerHTML`; para texto simples, use `statementText`.
 
 ## Cache e atualização
 

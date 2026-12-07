@@ -8,7 +8,7 @@ Static dataset: **https://thg1337.github.io/API-VESTIBULAR/**
 
 ## Current status
 
-- SQLite database (`data/enem.db`) with **93 exams / 7,233 questions / 161 image assets**, FTS5, WAL and `foreign_keys = ON`.
+- SQLite database (`data/enem.db`) with **93 exams / 7,238 questions / 409 image assets**, FTS5, WAL and `foreign_keys = ON`.
 - ENEM: 2009–2023 via enem.dev and 2024–2026 via official INEP PDFs (18 exams / 3,285 questions).
 - Fuvest: **2,916 questions in 57 exams/days**, 2,197 with answer key.
 - UFRN (COMPERVE): **312 questions in 6 exams/days** (2011–2013), all with answer key, 84 with images.

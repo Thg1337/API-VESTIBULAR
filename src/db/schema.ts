@@ -129,12 +129,20 @@ export const assets = sqliteTable(
     url: text('url').notNull(),
     hash: text('hash').notNull(),
     altText: text('alt_text'),
+    // Quando a figura pertence a uma alternativa visual, preserva a letra.
+    alternativeLetter: text('alternative_letter'),
     width: integer('width').notNull(),
     height: integer('height').notNull(),
     bytes: integer('bytes').notNull(),
     originalBytes: integer('original_bytes').notNull().default(0),
   },
-  (table) => [uniqueIndex('assets_hash_unique').on(table.hash)],
+  (table) => [
+    uniqueIndex('assets_hash_unique').on(table.hash),
+    check(
+      'assets_alternative_letter_check',
+      sql`${table.alternativeLetter} is null or ${table.alternativeLetter} in ('A', 'B', 'C', 'D', 'E')`,
+    ),
+  ],
 );
 
 export const ingestState = sqliteTable('ingest_state', {

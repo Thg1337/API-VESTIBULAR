@@ -2,6 +2,15 @@
 
 Atualizado em: 2026-12-07 (conclusão em andamento)
 
+## Atualização 2026-12-07 — imagens do ENEM 2024–2026
+
+- Foram anexados **248 assets ENEM** (80 em 2024, 91 em 2025 e 77 em 2026), sendo **60 de alternativas visuais** (12 por letra A–E) e 188 de enunciado. O banco passou a **409 assets** e **411 WebP locais** (409 registrados + 2 inline).
+- Cobertura: **181 questões INEP com figura**; 2024 D1 11/13, 2024 D2 45/67, 2025 D1 18/18, 2025 D2 45/73, 2026 D1 17/18 e 2026 D2 45/59 (questões/assets).
+- Estado do banco: **93 provas, 7.238 questões e 35.878 alternativas**. O contrato `assets[].alternativeLetter` foi adicionado (migration 0006) e o export estático preserva o campo.
+- Validação: `typecheck`, `lint`, **60 testes**, `audit:assets` (411 referências/411 arquivos), export estático, smoke test da API e teste visual em Firefox headless sob `/API-VESTIBULAR/`.
+- Relatório detalhado: `reports/enem_imagens_2024_2026.md`.
+- Pendências: publicar o Pages (o site ainda está em 161 assets/7.233 questões); adaptar o Study Hub (allowlist de origem e `assets` → `files`/`altFiles`); importar as questões ausentes q124/2024 D2, q115/q118/q170/q172/2025 D2 e q164/2026 D2 (apenas q170 e q164 têm figuras, 6 e 1 respectivamente). As variantes de espanhol de q1–q5 já existem em 2024, 2025 e 2026.
+
 ## (a) Fase atual
 
 **Conclusão em andamento em 2026-12-06.** O usuário pediu para continuar até o final sem pedir aprovação entre fases. Ingestão 2009–2023 concluída (2741 questões); 2024–2026 acrescentados por PDFs oficiais do INEP (544 questões, 6 inválidas reportadas). ENEM: 18 provas/3.285 questões. Estado final desta rodada: **93 provas/7.233 questões** (ENEM + Fuvest + UFRN + FGV), confirmado por `/v1/health`; Fuvest, UFRN e FGV publicadas com `publish = 1` e `license_status = 'incerto'`; a FGV mantém `review_status = 'revisar'` por decisão explícita do responsável.
