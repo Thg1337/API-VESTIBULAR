@@ -65,7 +65,7 @@ Exemplo real:
 
 ```powershell
 curl.exe http://localhost:3000/v1/health
-# {"status":"ok","exams":85,"questions":6753}
+# {"status":"ok","exams":93,"questions":7233}
 ```
 
 ## Configuração de imagens
@@ -86,6 +86,6 @@ O ENEM é a base pública (18 provas/3.285 questões). A Fuvest foi implementada
 
 A UFRN (COMPERVE) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **312 questões em 6 exames/dias** (2011–2013, dias 1 e 2, variante Inglês), todas com gabarito oficial, `publish = 1`, `license_status = 'incerto'`. A cobertura agora é integral (60/60 e 44/44 por ano), com **84 questões com imagem** e revisão aprovada. Detalhes em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`.
 
-A FGV (Vestibular Unificado) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **240 questões em 4 edições** (2027.1, 2026.1, 2025.1 e 2024.1), **239 com gabarito oficial**, **1 anulada** (2027.1, questão 10) e **27 com imagem**, `publish = 1`, `license_status = 'incerto'`. O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva publicada. A edição 2025.1 é escaneada e foi transcrita com OCR local e conferência visual; a edição 2024.1 usa layout antigo sem numeração de questões e teve expoentes/frações linearizados automaticamente. A revisão permanece pendente (`review_status = 'revisar'`) por decisão explícita do responsável. Detalhes em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.
+A FGV (Vestibular Unificado) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **720 questões em 12 edições** (2027.1, 2026.2, 2026.1, 2025.2, 2025.1, 2024.2, 2024.1, 2023.2, 2023.1, 2022.2, 2022.1 e 2021.1), **717 com gabarito oficial**, **3 anuladas** (2027.1, questão 10; 2026.2, questões 19 e 53) e **73 com imagem**, `publish = 1`, `license_status = 'incerto'`. O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva publicada. A edição 2025.1 é escaneada e foi transcrita com OCR local e conferência visual. As edições 2021.1 a 2024.1 usam layouts antigos sem numeração de questões; as alternativas podem ser quadrados Wingdings, linhas sem letra ou A–E em BoldCond, e fórmulas/frações podem perder parte da estrutura. A edição 2023.1 também cobre Direito e Administração Pública, pois usa o mesmo caderno objetivo (hashes idênticos). 2019.1 e 2024.1 Período 3 não têm prova objetiva completa no pacote oficial. A revisão permanece pendente (`review_status = 'revisar'`) por decisão explícita do responsável. Detalhes em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.
 
-A API pública passa a ter **85 provas/6.753 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.
+A API pública passa a ter **93 provas/7.233 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.

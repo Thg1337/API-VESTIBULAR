@@ -27,6 +27,7 @@ if institution is None:
 
 coverage_rows: list[dict] = []
 coverage_lines: list[str] = []
+annulled_by_edition: dict[str, list[int]] = {}
 total_all = answers_all = annulled_all = images_all = 0
 
 for meta in manifest["editions"]:
@@ -183,6 +184,8 @@ for meta in manifest["editions"]:
 
     annulled_numbers = [row["number"] for row in rows if row["status"] == "anulada"]
     if annulled_numbers:
+        annulled_by_edition[label] = annulled_numbers
+    if annulled_numbers:
         annulled_text = (
             f"a questão {', '.join(str(number) for number in annulled_numbers)} "
             "anulada (`*`) no gabarito"
@@ -268,6 +271,15 @@ for meta in manifest["editions"]:
 
 connection.close()
 
+if annulled_by_edition:
+    annulled_parts = []
+    for label, numbers in annulled_by_edition.items():
+        joined = ", ".join(f"q{number}" for number in numbers)
+        annulled_parts.append(f"{label} ({joined})")
+    annulled_summary = "Questões anuladas: " + "; ".join(annulled_parts) + "."
+else:
+    annulled_summary = "Nenhuma questão anulada."
+
 coverage = [
     "# FGV - cobertura local por ano/edição",
     "",
@@ -284,20 +296,21 @@ coverage = [
     "",
     "## Lacunas",
     "",
-    "Nenhuma lacuna de numeração: 1–60 completos em todas as edições. A questão "
-    "10 de 2027.1 é anulada por decisão oficial da banca; 2026.1, 2025.1 e "
-    "2024.1 não têm questão anulada.",
+    "Nenhuma lacuna de numeração: 1–60 completos em todas as edições. "
+    + annulled_summary,
     "",
     "## Observações",
     "",
-    "- Apenas uma versão de cada caderno foi importada (`T01` em 2027.1 e "
-    "2026.1; `A101` em 2025.1; `A` em 2024.1); as demais são a mesma prova em "
-    "ordens diferentes.",
-    "- `day = 1` no banco identifica a edição (2027.1, 2026.1, 2025.1 ou "
-    "2024.1), não um segundo dia de aplicação.",
-    "- Em 2024.1 o caderno não numera as questões e usa o layout antigo; a "
-    "extração reconstrói os 60 blocos pela ordem de leitura e marca expoentes "
-    "e frações de forma linear (ex.: `3^2024`, `16/25`).",
+    "- Apenas a versão indicada na coluna `versão` de cada edição foi "
+    "importada; as demais versões do mesmo caderno foram descartadas para "
+    "evitar questões duplicadas.",
+    "- `day` no banco identifica a edição dentro do ano (1 = primeira edição, "
+    "2 = segunda, 3 = terceira), não o dia de aplicação da prova.",
+    "- As edições antigas (2021.1 a 2024.1) usam layout sem numeração de "
+    "questões e alternativas sem letra; os 60 blocos foram reconstruídos pela "
+    "ordem de leitura e pela sequência de cinco alternativas por questão.",
+    "- Em 2021.1 a 2023.2, fórmulas, frações empilhadas e fatoriais podem "
+    "perder parte da estrutura; a revisão permanece pendente.",
     "- Questões com tirinha, foto, gráfico ou mapa recebem um recorte WebP da "
     "imagem (a questão inteira quando o layout exige).",
     "- O gabarito de 2026.1 é preliminar; não foi localizada versão definitiva "

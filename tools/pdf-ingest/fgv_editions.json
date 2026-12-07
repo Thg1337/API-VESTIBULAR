@@ -44,7 +44,8 @@
         "O ZIP oficial também contém T2OBJ-T02 a T2OBJ-T04 (mesma prova em outras ordens). Apenas a versão T01 foi importada para não duplicar questões.",
         "O RM-T01.pdf é discursivo (redação e 8 questões de matemática) e ficou fora do escopo de múltipla escolha.",
         "Transcrições curadas conferidas no PDF: q5 (símbolo de grau), q10 (expoente x²) e q12 (fração da fórmula do efeito Doppler)."
-      ]
+      ],
+      "exam_pdf_name": "T2OBJ-T01.pdf"
     },
     {
       "year": 2026,
@@ -114,7 +115,8 @@
         "O gabarito incluído no ZIP é identificado como preliminar; não foi localizada versão definitiva publicada na página oficial de provas e gabaritos.",
         "Tabelas das questões 2 e 7 reconstruídas em markdown a partir do PDF; fórmulas das questões 13 e 15 transcritas do PDF (a linearização perdia a fração).",
         "O marcador da questão 16 anuncia 'quatro questões', mas o texto também fundamenta a questão 21; o texto de apoio foi mantido para as cinco questões."
-      ]
+      ],
+      "exam_pdf_name": "T2OBJ-T01.pdf"
     },
     {
       "year": 2025,
@@ -328,7 +330,7 @@
       "gabarito_member_hint": "3-UNIFICADO-2023_1-MAT-HUMANAS-G.pdf; 9-UNIFICADO-2023_1-INGLES-LP-G.pdf",
       "gabarito_sha256": "MAT-G 4c5264647a1936a1af8ec6687e3c546bd4387692bdfee02616a5fe896b98f947; INGLES-LP-G 72bbfbe4ce9e92f021555f9d963b0c045a7a691dd7702a2798dd8456af2aabdb",
       "gabarito_status": "oficial (quadrado preenchido na alternativa correta nos arquivos -G do ZIP)",
-      "other_versions_note": "O ZIP oficial contém os cadernos unificados MAT-HUMANAS e INGLÊS-LP e os respectivos gabaritos -G; não há versões A-D no pacote.",
+      "other_versions_note": "O ZIP oficial contém os cadernos unificados MAT-HUMANAS e INGLÊS-LP e os respectivos gabaritos -G; não há versões A-D no pacote. Os mesmos cadernos objetivos, com SHA-256 idêntico, também estão no ZIP de 2023.1 Direito e Administração Pública; por isso a edição não foi duplicada.",
       "answers": "BDADBECECBEDCBDDAEBDCBAACABBDECAAEBDCADECBABDADCACEBDCECCBDE",
       "allow_passage_markers": true,
       "images": [
@@ -358,7 +360,8 @@
         "O gabarito foi lido dos quadrados preenchidos (U+F0A3) dos arquivos -G, um por questão.",
         "A imagem da página 6 do caderno INGLÊS-LP foi anexada à primeira questão do bloco (q43).",
         "Fórmulas com símbolos Wingdings/CambriaMath podem perder parte da estrutura; a revisão permanece pendente.",
-        "As questões foram importadas com review_status = 'revisar'."
+        "As questões foram importadas com review_status = 'revisar'.",
+        "O caderno objetivo é o mesmo usado em 2023.1 Direito e Administração Pública (hashes idênticos); o registro cobre os dois processos seletivos."
       ]
     },
     {
