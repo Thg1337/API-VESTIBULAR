@@ -16,6 +16,9 @@ import { listExams, listQuestions } from '../src/api/repository.js';
 const root = process.cwd();
 const db = new Database(resolve(root, 'data', 'enem.db'), { readonly: true });
 db.pragma('foreign_keys = ON');
+// Uma unica transacao de leitura garante que o export veja um snapshot
+// consistente mesmo se outro processo estiver gravando no banco.
+db.exec('BEGIN');
 
 const outDir = resolve(root, 'dist-static');
 // Recria o diretorio para nao deixar arquivos de exportacoes antigas.
@@ -39,6 +42,15 @@ function withAssetBaseInHtml(html: string): string {
   );
 }
 
+function normalizeSearchText(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function fileStem(year: number, day: number | null, source: string, id: number): string {
   const sourceSlug = source
     .normalize('NFKD')
@@ -50,7 +62,7 @@ function fileStem(year: number, day: number | null, source: string, id: number):
 }
 
 try {
-  const exams = listExams(db, 1000, 0);
+  const exams = listExams(db, {}, 1000, 0);
   const searchEntries: Array<{
     id: number;
     examId: number;
@@ -65,7 +77,11 @@ try {
     answer: string | null;
     status: string;
     hasImage: boolean;
+    answerVerified: boolean;
+    questionType: string;
+    simulado: boolean;
     preview: string;
+    searchText: string;
   }> = [];
   const sourceCounts = new Map<string, { exams: number; questions: number }>();
   let totalAlternatives = 0;
@@ -81,9 +97,11 @@ try {
     totalQuestions: 0,
     totalAlternatives: 0,
     totalAssets: 0,
+    totalSimuladoQuestions: 0,
     sources: [] as Array<{ source: string; exams: number; questions: number }>,
     searchIndex: 'search-index.json',
     searchIndexGz: 'search-index.json.gz',
+    searchIndexFormatVersion: 2,
     questionMap: 'question-map.json',
     questionMapGz: 'question-map.json.gz',
     exams: [] as Array<{
@@ -133,8 +151,15 @@ try {
         answer: question.answer,
         status: question.status,
         hasImage: question.hasImage,
+        answerVerified: question.answerVerified,
+        questionType: question.questionType,
+        simulado: question.simulado,
         preview: question.statementText.replace(/\s+/g, ' ').trim().slice(0, 180),
+        // O texto completo (normalizado) permite achar termos depois dos
+        // primeiros 180 caracteres e iguala busca com/sem acento.
+        searchText: normalizeSearchText(question.statementText),
       });
+      if (question.simulado) index.totalSimuladoQuestions += 1;
     }
     const payload = JSON.stringify(
       { exam, data: questions, pagination: result.pagination },
@@ -223,9 +248,13 @@ try {
 
   console.log(`Export estatico: ${outDir}`);
   console.log(`Provas: ${index.totalExams}; questoes: ${index.totalQuestions}`);
-  console.log(`Busca: ${searchEntries.length} entradas; alternativas: ${totalAlternatives}; assets: ${totalAssets}`);
+  console.log(
+    `Busca: ${searchEntries.length} entradas; simulados: ${index.totalSimuladoQuestions}; ` +
+      `alternativas: ${totalAlternatives}; assets: ${totalAssets}`,
+  );
   console.log(`Imagens: ${copiedAssets}${copyAssets ? '' : ' (copia desativada)'}; base: ${assetBase}`);
   console.log(`Tamanho JSON: ${normalBytes} bytes; tamanho .gz: ${gzBytes} bytes`);
 } finally {
+  db.exec('COMMIT');
   db.close();
 }

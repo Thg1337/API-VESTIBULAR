@@ -223,11 +223,23 @@ describe('export estático de assets', () => {
       expect(index.totalQuestions).toBe(2);
 
       const search = JSON.parse(readFileSync(join(outDir, 'search-index.json'), 'utf8')) as {
-        questions: Array<{ id: number; hasImage: boolean }>;
+        questions: Array<{
+          id: number;
+          hasImage: boolean;
+          searchText: string;
+          answerVerified: boolean;
+          questionType: string;
+          simulado: boolean;
+        }>;
       };
-      expect(search.questions.find((question) => question.id === local.withAsset)?.hasImage).toBe(
-        true,
+      const withAssetSearch = search.questions.find(
+        (question) => question.id === local.withAsset,
       );
+      expect(withAssetSearch?.hasImage).toBe(true);
+      expect(withAssetSearch?.searchText).toBe('questao com figura');
+      expect(withAssetSearch?.answerVerified).toBe(true);
+      expect(withAssetSearch?.questionType).toBe('multipla_escolha');
+      expect(withAssetSearch?.simulado).toBe(true);
     } finally {
       rmSync(tempRoot, { recursive: true, force: true });
     }

@@ -22,9 +22,21 @@ function sameValue(actual, expected) {
   return expected === undefined || actual === expected;
 }
 
+function normalize(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .toLowerCase();
+}
+
+function tokensOf(value) {
+  return normalize(value).match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
 export function createClient(options = {}) {
   const base = resolveBase(options.baseUrl);
   const cache = new Map();
+  const searchable = new WeakMap();
   let indexPromise = null;
 
   async function fetchJson(path, revalidate = false) {
@@ -49,7 +61,14 @@ export function createClient(options = {}) {
   }
 
   async function getIndex() {
-    if (!indexPromise) indexPromise = fetchJson('index.json', true);
+    if (!indexPromise) {
+      indexPromise = fetchJson('index.json', true).catch((error) => {
+        // Uma falha de rede/HTTP nao pode envenenar o cliente: a proxima
+        // chamada tenta de novo sem exigir refresh().
+        indexPromise = null;
+        throw error;
+      });
+    }
     return indexPromise;
   }
 
@@ -116,10 +135,33 @@ export function createClient(options = {}) {
     return question;
   }
 
+  function searchableText(question) {
+    let text = searchable.get(question);
+    if (text === undefined) {
+      text = normalize(
+        [
+          question.searchText ?? question.preview,
+          question.subject,
+          question.topic,
+          question.area,
+          question.language,
+          question.source,
+          question.year,
+          question.number,
+        ].join(' '),
+      );
+      searchable.set(question, text);
+    }
+    return text;
+  }
+
   async function search(query = '', filters = {}) {
     const { limit = 50, offset = 0, ...rest } = filters;
-    const normalized = String(query).trim().toLowerCase();
+    // "fotossíntese", "fotossintese" e "FOTOSSINTESE" produzem os mesmos termos.
+    // "COVID-19" vira ["covid", "19"], sem depender do hífen no enunciado.
+    const tokens = tokensOf(query);
     const entries = (await getSearchIndex()).questions.filter((question) => {
+      if (!sameValue(question.examId, rest.examId)) return false;
       if (!sameValue(question.year, rest.year)) return false;
       if (!sameValue(question.source, rest.source)) return false;
       if (!sameValue(question.day, rest.day)) return false;
@@ -127,21 +169,14 @@ export function createClient(options = {}) {
       if (!sameValue(question.subject, rest.subject)) return false;
       if (!sameValue(question.language, rest.language)) return false;
       if (!sameValue(question.answer, rest.answer)) return false;
+      if (!sameValue(question.status, rest.status)) return false;
       if (!sameValue(question.hasImage, rest.hasImage)) return false;
-      if (!normalized) return true;
-      return [
-        question.preview,
-        question.subject,
-        question.topic,
-        question.area,
-        question.language,
-        question.source,
-        question.year,
-        question.number,
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(normalized);
+      if (!sameValue(question.answerVerified, rest.answerVerified)) return false;
+      if (!sameValue(question.questionType, rest.questionType)) return false;
+      if (!sameValue(question.simulado, rest.simulado)) return false;
+      if (tokens.length === 0) return true;
+      const haystack = searchableText(question);
+      return tokens.every((token) => haystack.includes(token));
     });
 
     const safeLimit = Math.max(0, Math.min(Number(limit) || 0, 500));

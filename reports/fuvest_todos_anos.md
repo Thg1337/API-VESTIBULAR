@@ -2,6 +2,8 @@
 
 > **Resultado final (2026-12-06):** **2.916 questões** em 57 exames/dias, **2.197 com gabarito**, publicadas na API (`publish = 1`) por decisão explícita do responsável; `license_status = 'incerto'`.
 >
+> **Atualização (2026-12-08):** o banco fechou **3.012 questões**, **2.890 com gabarito verificado** e **3 anuladas**; restam **119 não anuladas sem gabarito** (1977, 1985, 1993 e 1995). A tabela abaixo permanece como registro do primeiro lote; os totais atuais estão em `reports/fuvest_cobertura.md`.
+>
 > Cobertura por ano/dia em `reports/fuvest_cobertura.md`; recuperação por OCR em `reports/fuvest_ocr.md`; 1998–2000 dia 1 em `reports/fuvest_dia1_recuperado.md`.
 >
 > Residuais sem recuperação segura: 1996-dia2 e 1997 (0); 1994–1996 e 1980–1993 com cobertura parcial por layout/digitalização. Nenhum dado foi inventado.

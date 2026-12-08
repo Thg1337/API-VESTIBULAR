@@ -10,7 +10,7 @@ db.pragma('foreign_keys = ON');
 const outDir = resolve(process.cwd(), process.env.EXPORT_DIR ?? 'dist-static');
 mkdirSync(outDir, { recursive: true });
 
-const exams = listExams(db, 1000, 0);
+const exams = listExams(db, {}, 1000, 0);
 const index = {
   generatedAt: new Date().toISOString(),
   source: 'enem.dev + INEP',

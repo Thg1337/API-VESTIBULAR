@@ -1,10 +1,100 @@
-# API ENEM aberta
+# API-VESTIBULAR aberta
 
-API REST **pública, somente leitura e sem chave**, com questões de **ENEM, Fuvest, UFRN e FGV**: enunciado, alternativas, gabarito, área, ano e imagens. Os dados são reproduzíveis por scripts abertos.
+API REST **pública, somente leitura e sem chave**, com **93 provas e 7.340 questões** de **ENEM, Fuvest, UFRN e FGV**: enunciado, alternativas, gabarito, área, ano e imagens. Os dados são reproduzíveis por scripts abertos.
 
-> [Leia em English](README.en.md) · [Fontes e licenças](DATA_SOURCES.md) · [Notas da API](docs/API_NOTES.md) · [Pesquisa de extração de PDF](docs/PESQUISA_EXTRACAO.md) · [Memória de trabalho](docs/PROGRESS.md)
+> [Leia em English](README.en.md) · [Guia de integração](docs/INTEGRACAO.md) · [Fontes e licenças](DATA_SOURCES.md) · [Notas da API](docs/API_NOTES.md) · [Pesquisa de extração de PDF](docs/PESQUISA_EXTRACAO.md) · [Memória de trabalho](docs/PROGRESS.md)
 
-Acervo estático publicado: **https://thg1337.github.io/API-VESTIBULAR/**
+## Comece pelo acervo publicado
+
+O GitHub Pages serve o catálogo, os JSONs de cada prova, o índice de busca e o cliente ES module. Não precisa de servidor, chave ou build:
+
+```js
+import { createClient } from 'https://thg1337.github.io/API-VESTIBULAR/api-client.js';
+
+const api = createClient();
+
+// 1. localize uma prova no catálogo
+const exam = await api.findExam({ year: 2026, source: 'fgv', day: 2 });
+if (!exam) throw new Error('Prova não encontrada');
+
+// 2. carregue as questões completas (enunciado, alternativas, gabarito e assets)
+const questions = await api.getQuestions(exam.id);
+
+// 3. busque no enunciado inteiro, sem exigir acento e com filtros
+const results = await api.search('fotossíntese', {
+  area: 'natureza',
+  limit: 10,
+});
+
+// 4. busque uma questão pelo id e resolva a URL da imagem contra a base do Pages
+const first = results.data[0];
+if (first) {
+  const question = await api.getQuestion(first.id);
+  const image = question.assets[0] ? api.imageUrl(question.assets[0].url) : null;
+  console.log(question.number, question.answer, image);
+}
+
+console.log(exam.id, questions.length, results.total);
+```
+
+O mesmo módulo funciona em uma página comum:
+
+```html
+<script type="module">
+  import { createClient } from 'https://thg1337.github.io/API-VESTIBULAR/api-client.js';
+  const api = createClient();
+  const exam = await api.findExam({ year: 2026, source: 'fgv', day: 2 });
+  console.log(await api.getQuestions(exam.id));
+</script>
+```
+
+### URLs do Pages
+
+**Base:** `https://thg1337.github.io/API-VESTIBULAR/`
+
+| URL | Conteúdo |
+|---|---|
+| `api-client.js` | Cliente ES module sem dependências (cache, busca e resolução de imagens). |
+| `index.json` | Catálogo das 93 provas, totais e nomes dos arquivos. |
+| `search-index.json` | Uma entrada por questão com metadados e o texto completo normalizado para busca. |
+| `question-map.json` | Mapa `id da questão -> id da prova` para abrir uma questão sem varrer o índice. |
+| `<ano>-<fonte>-<dia>-<id>.json` | Prova completa: questões, alternativas, gabarito e assets. |
+| `assets/...` | Imagens WebP. Resolva sempre contra a base do acervo, nunca contra a página que consome o JSON. |
+
+Todos os JSONs têm uma versão `.gz`. O Pages responde com `Access-Control-Allow-Origin: *`.
+
+### Detalhes que evitam erros de integração
+
+- `search()` não diferencia maiúsculas nem acentos: `fotossíntese`, `fotossintese` e `FOTOSSINTESE` retornam os mesmos resultados.
+- A busca cobre o enunciado **inteiro**, inclusive termos depois dos primeiros 180 caracteres.
+- `search('COVID-19')` é texto comum; o hífen não quebra a busca.
+- `simulado: true` inclui alternativas cuja imagem está em `assets[]` com `alternativeLetter` e exclui questões anuladas, sem gabarito verificado ou com alternativa vazia sem imagem. O export atual tem **5.153 questões** nesse filtro.
+- Para exibir `statementHtml`, use `api.resolveHtml(question.statementHtml)` antes de inserir no DOM. Para uma imagem isolada, use `api.imageUrl(asset.url)`.
+- `hasImage` pode ser `true` mesmo com `assets: []` quando a imagem está inline no HTML; não use `assets.length` como substituto.
+- Se uma chamada falhar por rede ou HTTP 503, a próxima tentativa funciona sem chamar `refresh()`; respostas bem-sucedidas continuam em cache.
+
+Guia completo, incluindo imagens de alternativas e paginação: [`docs/INTEGRACAO.md`](docs/INTEGRACAO.md).
+
+## Rodar a API REST e o Swagger localmente
+
+```powershell
+pnpm.cmd install
+pnpm.cmd db:migrate   # opcional: o banco populado já vem no repositório
+pnpm.cmd start        # http://localhost:3000
+```
+
+- API: `http://localhost:3000/v1/health`
+- Swagger UI: `http://localhost:3000/docs`
+- OpenAPI 3.1: `http://localhost:3000/openapi.json`
+
+Exemplos:
+
+```powershell
+curl.exe "http://localhost:3000/v1/exams?institution=fuvest&year=2026"
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?simulado=true&limit=5"
+curl.exe "http://localhost:3000/v1/search?q=COVID-19&year=2021&area=natureza"
+curl.exe "http://localhost:3000/v1/exams/2026/questions?examId=181&limit=5"
+```
 
 ## O que existe hoje
 
@@ -21,7 +111,7 @@ O projeto pede Node 20, mas a máquina de desenvolvimento tem **Node v24.22.3** 
 
 O projeto pode ser clonado em qualquer diretório; o banco populado e as imagens já vêm no repositório.
 
-## Começo rápido
+## Ingestão e manutenção
 
 ```powershell
 pnpm.cmd install
@@ -51,13 +141,15 @@ Para ingerir outros anos: `INGEST_YEARS=2021,2020,... pnpm.cmd ingest`. Use `ENE
 
 ## Endpoints (v1)
 
-- `GET /v1/exams?limit=&offset=`
-- `GET /v1/exams/:year?institution=&source=&day=`
-- `GET /v1/exams/:year/questions?institution=&source=&day=&area=&subject=&topic=&language=&limit=&offset=`
+- `GET /v1/exams?institution=&source=&year=&area=&limit=&offset=`
+- `GET /v1/exams/:year?examId=&institution=&source=&day=`
+- `GET /v1/exams/id/:id`
+- `GET /v1/exams/:year/questions?examId=&institution=&source=&day=&area=&subject=&topic=&language=&simulado=&limit=&offset=`
+- `GET /v1/exams/id/:id/questions?...` (mesmos filtros)
 - `GET /v1/questions/:id`
-- `GET /v1/questions/random?area=&subject=&year=&institution=`
+- `GET /v1/questions/random?area=&subject=&topic=&year=&institution=&source=&day=&simulado=`
 - `GET /v1/subjects`
-- `GET /v1/search?q=&limit=&offset=`
+- `GET /v1/search?q=&institution=&year=&area=&source=&day=&simulado=&limit=&offset=`
 - `GET /v1/health`
 - `GET /openapi.json` e `GET /docs`
 
@@ -68,10 +160,14 @@ Para ingerir outros anos: `INGEST_YEARS=2021,2020,... pnpm.cmd ingest`. Use `ENE
 1. **Sem filtros:** se o ano tem uma prova com `day = null` (ENEM/INEP), ela é
    retornada com **200**. Senão, se o ano tem exatamente uma prova publicada,
    ela é retornada com **200**. Senão, a resposta é **404** `not_found`.
-2. **Com `institution`, `source` e/ou `day`:** a resposta é **200** com a
-   primeira prova que satisfaz todos os filtros, ordenada por `id`. Se nenhuma
+2. **Com `examId`, `institution`, `source` e/ou `day`:** a resposta é **200** com a
+   primeira prova que satisfaz todos os filtros, ordenada por `id`. `examId`
+   identifica a prova exata, mas precisa pertencer ao ano da rota. Se nenhuma
    corresponder, a resposta é **404**. Se mais de uma corresponder, vence a de
    **menor `id`**; use `day` para fixar a edição desejada.
+
+Para selecionar somente pelo id, sem depender do ano, use `GET /v1/exams/id/:id`
+e `GET /v1/exams/id/:id/questions`.
 
 O desempate é por `id`, não por dia. Em 2011, por exemplo,
 `?institution=ufrn` sem `day` retorna o dia 2 (id 117); para o dia 1 use
@@ -105,7 +201,31 @@ curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn&source=ufrn&day=1
 # Filtro que corresponde a mais de uma edição: menor id vence (dia 2, id 117)
 curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn"
 # {"id":117,"year":2011,"day":2,"source":"ufrn",...}
+
+# Seleção por id exato, sem depender do ano na URL
+curl.exe "http://localhost:3000/v1/exams/id/181"
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?limit=1"
+
+# A mesma prova pela rota por ano (examId precisa pertencer ao ano)
+curl.exe "http://localhost:3000/v1/exams/2026/questions?examId=181&limit=1"
+
+# Catálogo por banca, ano e área
+curl.exe "http://localhost:3000/v1/exams?institution=fuvest&year=2026"
+curl.exe "http://localhost:3000/v1/exams?area=matematica"
+
+# Busca tolerante a acento e com filtros; COVID-19 não retorna 400
+curl.exe "http://localhost:3000/v1/search?q=fotossintese&area=natureza"
+curl.exe "http://localhost:3000/v1/search?q=COVID-19&year=2021"
+
+# Simulados: múltipla escolha, gabarito verificado e alternativas utilizáveis
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?simulado=true&limit=5"
+curl.exe "http://localhost:3000/v1/search?q=energia&simulado=true"
 ```
+
+O filtro `simulado=true` não altera o acervo: sem ele, todas as questões
+continuam disponíveis para navegação. Alternativas cuja imagem está em
+`assets[]` com `alternativeLetter` contam como utilizáveis; questões anuladas,
+sem gabarito verificado ou com alternativa vazia sem imagem ficam de fora.
 
 `source` aceita `enem.dev`, `inep`, `fuvest`, `fgv` e `ufrn`; `institution` usa
 o slug (`fgv`, `ufrn`, `fuvest`). `day` é o dia/edição; o ENEM usa `day = null`.
@@ -142,7 +262,7 @@ Exemplo real:
 
 ```powershell
 curl.exe http://localhost:3000/v1/health
-# {"status":"ok","exams":93,"questions":7238}
+# {"status":"ok","exams":93,"questions":7244}
 ```
 
 ## Configuração de imagens
@@ -159,10 +279,10 @@ Código MIT. Dados da enem.dev conforme a declaração deles (domínio público,
 
 ## DAO / bancas de vestibular
 
-O ENEM é a base pública (18 provas/3.285 questões). A Fuvest foi implementada e publicada em 2026-12-06 por decisão explícita do responsável, que assumiu a responsabilidade pelo uso: **2.916 questões em 57 exames/dias, 2.197 com gabarito**, `license_status = 'incerto'`. Detalhes em `docs/LICENCAS.md` e `reports/fuvest_cobertura.md`.
+O ENEM é a base pública (18 provas/3.285 questões). A Fuvest foi implementada e publicada em 2026-12-06 por decisão explícita do responsável, que assumiu a responsabilidade pelo uso: **3.012 questões em 57 exames/dias, 3 anuladas e 2.890 com gabarito verificado**, `license_status = 'incerto'`. Detalhes em `docs/LICENCAS.md` e `reports/fuvest_cobertura.md`.
 
 A UFRN (COMPERVE) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **312 questões em 6 exames/dias** (2011–2013, dias 1 e 2, variante Inglês), todas com gabarito oficial, `publish = 1`, `license_status = 'incerto'`. A cobertura agora é integral (60/60 e 44/44 por ano), com **84 questões com imagem** e revisão aprovada. Detalhes em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`.
 
 A FGV (Vestibular Unificado) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **720 questões em 12 edições** (2027.1, 2026.2, 2026.1, 2025.2, 2025.1, 2024.2, 2024.1, 2023.2, 2023.1, 2022.2, 2022.1 e 2021.1), **717 com gabarito oficial**, **3 anuladas** (2027.1, questão 10; 2026.2, questões 19 e 53) e **77 com imagem**, `publish = 1`, `license_status = 'incerto'`. O gabarito de 2026.1 é preliminar; a banca não publicou versão definitiva (confirmado pelo responsável em 2026-12-07). A edição 2025.1 é escaneada e foi transcrita com OCR local e conferência visual. As edições 2021.1 a 2024.1 usam layouts antigos sem numeração de questões; as alternativas podem ser quadrados Wingdings, linhas sem letra ou A–E em BoldCond, e fórmulas/frações podem perder parte da estrutura. A edição 2023.1 também cobre Direito e Administração Pública, pois usa o mesmo caderno objetivo (hashes idênticos). 2019.1 e 2024.1 Período 3 não têm prova objetiva completa no pacote oficial. As imagens de passagem de 2026.2 (q35, q36, q38 e q44) foram recuperadas do PDF oficial em 2026-12-07. A revisão permanece pendente (`review_status = 'revisar'`) por decisão explícita do responsável. Detalhes em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.
 
-A API pública passa a ter **93 provas/7.244 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.
+A API pública passa a ter **93 provas/7.340 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.

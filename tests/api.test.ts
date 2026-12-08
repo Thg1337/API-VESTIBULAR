@@ -303,7 +303,9 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
     const cases: Array<[string, string]> = [
       ['/v1/exams', '/v1/exams'],
       ['/v1/exams/2023', '/v1/exams/{year}'],
+      ['/v1/exams/id/1', '/v1/exams/id/{id}'],
       ['/v1/exams/2023/questions', '/v1/exams/{year}/questions'],
+      ['/v1/exams/id/1/questions', '/v1/exams/id/{id}/questions'],
       ['/v1/questions/random', '/v1/questions/random'],
       ['/v1/questions/1', '/v1/questions/{id}'],
       ['/v1/subjects', '/v1/subjects'],

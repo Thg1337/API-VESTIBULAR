@@ -33,10 +33,11 @@ pnpm.cmd import:inep
 
 ## Invariantes de dados
 
-- Estado de referência (2026-12-07, lote local): **93 provas, 7.244 questões,
-  35.908 alternativas, 423 assets** (258 INEP, 78 FGV, 87 UFRN), **430 WebP**
-  locais. 187 questões INEP têm figura; 65 assets são de alternativas visuais
-  A–E; 78 questões FGV e 87 UFRN têm figura.
+- Estado de referência (2026-12-08, lote local): **93 provas, 7.340 questões,
+  36.388 alternativas, 869 assets e 876 WebP**. O export estático tem
+  **5.153 questões no filtro `simulado`**. A Fuvest tem **3.012 questões**,
+  3 anuladas, **2.890 com gabarito verificado** e **119 não anuladas sem
+  gabarito** (1977, 1985, 1993 e 1995, sem chave oficial completa).
 - Preservar IDs, numeração, idioma, enunciados, alternativas e gabaritos oficiais.
   Nunca inventar texto, gabarito ou figura; dúvida vira pendência registrada.
 - `assets.alternative_letter` é `NULL` para figura de enunciado e `A`–`E` para
@@ -72,6 +73,9 @@ pnpm.cmd import:inep
 - O Pages publicado está no commit `45e031a` (93 provas/7.244 questões/735
   assets e 742 WebP), validado em 2026-12-07 com 258 assets INEP e 0 imagens
   faltando; CI e Deploy static passaram.
+- Estado local (2026-12-08): **93 provas, 7.340 questões, 36.388 alternativas,
+  869 assets e 876 WebP**, no commit local desta rodada (2 commits à frente de
+  `origin/main`), ainda sem push. O Pages publicado continua no `45e031a`.
 - Lote local de imagens aguardando autorização de push: recuperação das
   questões 2023 q1/q5/q44/q56/q65/q129 (recortes refeitos em segunda passada,
   sem legendas duplicadas), fórmula da 2018 q136, seis recortes
@@ -80,7 +84,8 @@ pnpm.cmd import:inep
   q49; 2025.2 q16/q46/q49/q51/q57; 2026.1 q16/q47/q48/q50/q52/q53; 2026.2
   q46/q54/q60; 2027.1 q46/q48/q54/q57/q59/q60), incluindo 20 recortes de
   coluna inteira substituídos pela figura isolada e 2 legendas recuperadas.
-  Estado local: 735 assets/742 WebP; inclui 170 recortes da Fuvest 2020–2023
+  Esse lote fechou em 735 assets/742 WebP e foi incorporado ao estado atual
+  (869/876); inclui 170 recortes da Fuvest 2020–2023
   (111 questões: 53/32 em 2020, 57/36 em 2022 e 60/43 em 2023; alternativas
   visuais em 2020 q8/q10/q51/q77, 2022 q31/q61/q69/q76 e 2023 q11/q14/q82;
   q7/q8 de 2023 compartilham a tirinha, q73 é o prisma e q78 o esquema do

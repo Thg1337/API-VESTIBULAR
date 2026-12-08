@@ -6,6 +6,8 @@ import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import {
   ErrorSchema,
+  ExamIdParamsSchema,
+  ExamListQuerySchema,
   ExamListSchema,
   ExamParamsSchema,
   ExamQuerySchema,
@@ -13,7 +15,6 @@ import {
   HealthSchema,
   InstitutionSchema,
   ListQuestionsQuerySchema,
-  PaginationQuerySchema,
   QuestionListSchema,
   QuestionParamsSchema,
   QuestionSchema,
@@ -23,6 +24,7 @@ import {
 } from './schemas.js';
 import {
   getExam,
+  getExamById,
   getQuestion,
   getRandomQuestion,
   healthCounts,
@@ -74,14 +76,23 @@ const responses = {
 const EXAM_SELECTION_DESCRIPTION =
   'Seleciona uma prova do ano. Sem filtros: usa a prova com day = null (ENEM/INEP), se existir; ' +
   'senão, usa a única prova publicada do ano; se houver várias, responde 404. ' +
-  'Com institution, source ou day: usa a primeira prova que satisfaz todos os filtros, ordenada por id; ' +
-  'se mais de uma corresponder, vence a de menor id. Informe day para fixar a edição desejada.';
+  'Com examId, institution, source ou day: usa a primeira prova que satisfaz todos os filtros, ' +
+  'ordenada por id; se mais de uma corresponder, vence a de menor id. examId identifica a prova ' +
+  'exata e precisa pertencer ao ano informado. Informe day para fixar a edição desejada.';
 
 const EXAM_QUESTIONS_DESCRIPTION =
-  'Lista as questões da prova selecionada. A seleção usa a mesma regra da rota /v1/exams/{year}: ' +
-  'sem filtros, prioriza day = null (ENEM/INEP); com filtros, usa a primeira prova por id; ' +
-  'quando mais de uma edição corresponde, vence a de menor id. ' +
-  'Os filtros area, subject, topic e language são aplicados dentro da prova escolhida.';
+  'Lista as questões da prova selecionada. A seleção usa a mesma regra da rota /v1/exams/{year}; ' +
+  'examId identifica a prova exata sem alterar as rotas por ano. ' +
+  'Os filtros area, subject, topic, language e simulado são aplicados dentro da prova escolhida.';
+
+const SEARCH_DESCRIPTION =
+  'Busca textual no enunciado via FTS5, sem diferenciar maiúsculas nem acentos. ' +
+  'A consulta é sanitizada: COVID-19 vira "covid" AND "19" em vez de erro 400. ' +
+  'Aceita filtros de institution, year, area, source, day e simulado.';
+
+const SIMULADO_DESCRIPTION =
+  'Questões de múltipla escolha, não anuladas, com gabarito verificado e todas as alternativas ' +
+  'utilizáveis (texto ou imagem vinculada à letra). O acervo completo continua disponível sem o filtro.';
 
 const ok = (schema: z.ZodTypeAny) => ({
   200: { description: 'OK', content: { 'application/json': { schema } } },
@@ -155,12 +166,57 @@ export function createApp(db: Database.Database) {
     createRoute({
       method: 'get',
       path: '/v1/exams',
-      request: { query: PaginationQuerySchema },
+      description:
+        'Catálogo de provas publicadas. Aceita filtros de institution (slug), source, year e area ' +
+        '(provas que tenham ao menos uma questão na área). A paginação continua igual.',
+      request: { query: ExamListQuerySchema },
       responses: { ...ok(ExamListSchema), ...responses },
     }),
     (c) => {
-      const { limit, offset } = c.req.valid('query');
-      return jsonWithCache(c, listExams(db, limit, offset));
+      const { limit, offset, ...filters } = c.req.valid('query');
+      return jsonWithCache(c, listExams(db, filters, limit, offset));
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/exams/id/{id}',
+      description: 'Seleciona uma prova pelo id exato, sem depender do ano na URL.',
+      request: { params: ExamIdParamsSchema },
+      responses: { ...ok(ExamSchema), ...responses },
+    }),
+    (c) => {
+      const { id } = c.req.valid('param');
+      const exam = getExamById(db, id);
+      if (!exam) throw new ApiError(404, 'not_found', 'Prova não encontrada');
+      return jsonWithCache(c, exam);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/exams/id/{id}/questions',
+      description:
+        'Lista as questões de uma prova pelo id exato. Aceita os mesmos filtros da rota por ano.',
+      request: { params: ExamIdParamsSchema, query: ListQuestionsQuerySchema },
+      responses: { ...ok(QuestionListSchema), ...responses },
+    }),
+    (c) => {
+      const { id } = c.req.valid('param');
+      const query = c.req.valid('query');
+      const exam = getExamById(db, id);
+      if (!exam) throw new ApiError(404, 'not_found', 'Prova não encontrada');
+      return jsonWithCache(
+        c,
+        listQuestions(
+          db,
+          { ...query, examId: exam.id, year: exam.year, source: exam.source, day: exam.day ?? undefined },
+          query.limit,
+          query.offset,
+        ),
+      );
     },
   );
 
@@ -193,6 +249,7 @@ export function createApp(db: Database.Database) {
       const { year } = c.req.valid('param');
       const query = c.req.valid('query');
       const exam = getExam(db, year, {
+        examId: query.examId,
         institution: query.institution,
         source: query.source,
         day: query.day,
@@ -204,7 +261,13 @@ export function createApp(db: Database.Database) {
         c,
         listQuestions(
           db,
-          { ...query, year, source: exam.source, day: exam.day ?? undefined },
+          {
+            ...query,
+            examId: exam.id,
+            year,
+            source: exam.source,
+            day: exam.day ?? undefined,
+          },
           query.limit,
           query.offset,
         ),
@@ -216,6 +279,7 @@ export function createApp(db: Database.Database) {
     createRoute({
       method: 'get',
       path: '/v1/questions/random',
+      description: SIMULADO_DESCRIPTION,
       request: { query: RandomQuerySchema },
       responses: { ...ok(QuestionSchema), ...responses },
     }),
@@ -260,16 +324,13 @@ export function createApp(db: Database.Database) {
     createRoute({
       method: 'get',
       path: '/v1/search',
+      description: SEARCH_DESCRIPTION,
       request: { query: SearchQuerySchema },
       responses: { ...ok(QuestionListSchema), ...responses },
     }),
     (c) => {
-      const { q, limit, offset } = c.req.valid('query');
-      try {
-        return jsonWithCache(c, searchQuestions(db, q, limit, offset));
-      } catch {
-        throw new ApiError(400, 'bad_request', 'Termo de busca inválido');
-      }
+      const { q, limit, offset, ...filters } = c.req.valid('query');
+      return jsonWithCache(c, searchQuestions(db, q, filters, limit, offset));
     },
   );
 
@@ -299,9 +360,11 @@ export function createApp(db: Database.Database) {
   app.doc31('/openapi.json', {
     openapi: '3.1.0',
     info: {
-      title: 'API ENEM aberta',
-      version: '1.0.0',
-      description: 'API somente leitura de questões do ENEM. Dados: enem.dev e INEP.',
+      title: 'API-VESTIBULAR aberta',
+      version: '1.1.0',
+      description:
+        'API somente leitura de questões de ENEM, Fuvest, FGV e UFRN. Dados: enem.dev, INEP, ' +
+        'Fuvest, FGV e UFRN. A busca é tolerante a acentos e aceita filtros de banca, ano e área.',
     },
     servers: [{ url: '/', description: 'Servidor local' }],
   });

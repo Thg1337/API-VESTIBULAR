@@ -35,6 +35,7 @@ interface QuestionRow {
   status: string;
   has_image: number;
   answer_verified: number;
+  question_type: string;
 }
 
 interface AlternativeRow {
@@ -67,6 +68,23 @@ function mapExam(row: ExamRow): Exam {
   };
 }
 
+function questionIsReadyForSimulado(
+  row: QuestionRow,
+  alternatives: Array<{ letter: string; text: string }>,
+  assets: Array<{ alternativeLetter: string | null }>,
+): boolean {
+  if (row.question_type !== 'multipla_escolha') return false;
+  if (row.status === 'anulada') return false;
+  if (row.answer_verified !== 1 || row.answer === null) return false;
+  if (alternatives.length < 2) return false;
+  if (!alternatives.some((alternative) => alternative.letter === row.answer)) return false;
+  return alternatives.every(
+    (alternative) =>
+      alternative.text.trim().length > 0 ||
+      assets.some((asset) => asset.alternativeLetter === alternative.letter),
+  );
+}
+
 function mapQuestion(db: Database.Database, row: QuestionRow): Question {
   const alternatives = db
     .prepare('select letter, text, is_correct from alternatives where question_id = ? order by letter')
@@ -76,6 +94,20 @@ function mapQuestion(db: Database.Database, row: QuestionRow): Question {
       'select url, alt_text, alternative_letter, width, height, bytes from assets where question_id = ? order by id',
     )
     .all(row.id) as AssetRow[];
+
+  const mappedAlternatives = alternatives.map((alternative) => ({
+    letter: alternative.letter as Alternative['letter'],
+    text: alternative.text,
+    isCorrect: alternative.is_correct === 1,
+  }));
+  const mappedAssets = assets.map((asset) => ({
+    url: asset.url,
+    altText: asset.alt_text,
+    alternativeLetter: asset.alternative_letter as Alternative['letter'] | null,
+    width: asset.width,
+    height: asset.height,
+    bytes: asset.bytes,
+  }));
 
   return {
     id: row.id,
@@ -93,19 +125,10 @@ function mapQuestion(db: Database.Database, row: QuestionRow): Question {
     status: row.status as Question['status'],
     hasImage: row.has_image === 1,
     answerVerified: row.answer_verified === 1,
-    alternatives: alternatives.map((alternative) => ({
-      letter: alternative.letter as Alternative['letter'],
-      text: alternative.text,
-      isCorrect: alternative.is_correct === 1,
-    })),
-    assets: assets.map((asset) => ({
-      url: asset.url,
-      altText: asset.alt_text,
-      alternativeLetter: asset.alternative_letter as Alternative['letter'] | null,
-      width: asset.width,
-      height: asset.height,
-      bytes: asset.bytes,
-    })),
+    questionType: row.question_type as Question['questionType'],
+    simulado: questionIsReadyForSimulado(row, mappedAlternatives, mappedAssets),
+    alternatives: mappedAlternatives,
+    assets: mappedAssets,
   };
 }
 
@@ -113,28 +136,94 @@ function paged<T>(data: T[], total: number, limit: number, offset: number): Page
   return { data, pagination: { total, limit, offset } };
 }
 
-export function listExams(db: Database.Database, limit: number, offset: number): Paged<Exam> {
+const PUBLIC_ONLY = 'coalesce(i.publish, 1) = 1';
+
+function simuladoCondition(alias: string): string {
+  return (
+    `(${alias}.question_type = 'multipla_escolha' ` +
+    `and ${alias}.status <> 'anulada' ` +
+    `and ${alias}.answer_verified = 1 ` +
+    `and ${alias}.answer is not null ` +
+    `and (select count(*) from alternatives sa where sa.question_id = ${alias}.id) >= 2 ` +
+    `and exists (select 1 from alternatives sa where sa.question_id = ${alias}.id and sa.letter = ${alias}.answer) ` +
+    `and not exists (` +
+    `select 1 from alternatives sa where sa.question_id = ${alias}.id ` +
+    `and trim(sa.text) = '' ` +
+    `and not exists (select 1 from assets sat where sat.question_id = ${alias}.id and sat.alternative_letter = sa.letter)` +
+    `))`
+  );
+}
+
+export interface ExamFilters {
+  examId?: number | undefined;
+  institution?: string | undefined;
+  source?: string | undefined;
+  year?: number | undefined;
+  day?: number | undefined;
+  area?: Question['area'] | undefined;
+}
+
+function examClauses(filters: ExamFilters, year?: number): { clauses: string[]; params: unknown[] } {
+  const clauses: string[] = [PUBLIC_ONLY];
+  const params: unknown[] = [];
+
+  if (year !== undefined) {
+    clauses.push('e.year = ?');
+    params.push(year);
+  }
+  if (filters.examId !== undefined) {
+    clauses.push('e.id = ?');
+    params.push(filters.examId);
+  }
+  if (filters.institution !== undefined) {
+    clauses.push('i.slug = ?');
+    params.push(filters.institution);
+  }
+  if (filters.source !== undefined) {
+    clauses.push('e.source = ?');
+    params.push(filters.source);
+  }
+  if (filters.year !== undefined) {
+    clauses.push('e.year = ?');
+    params.push(filters.year);
+  }
+  if (filters.day !== undefined) {
+    clauses.push('e.day = ?');
+    params.push(filters.day);
+  }
+  if (filters.area !== undefined) {
+    clauses.push(
+      'exists (select 1 from questions qa where qa.exam_id = e.id and qa.area = ?)',
+    );
+    params.push(filters.area);
+  }
+
+  return { clauses, params };
+}
+
+export function listExams(
+  db: Database.Database,
+  filters: ExamFilters,
+  limit: number,
+  offset: number,
+): Paged<Exam> {
+  const { clauses, params } = examClauses(filters);
+  const where = clauses.join(' and ');
   const total = (
     db
       .prepare(
-        `select count(*) as n from exams e left join institutions i on i.id = e.institution_id where ${PUBLIC_ONLY}`,
+        `select count(*) as n from exams e left join institutions i on i.id = e.institution_id where ${where}`,
       )
-      .get() as { n: number }
+      .get(...params) as { n: number }
   ).n;
   const rows = db
     .prepare(
       `select e.id, e.year, e.day, e.source, e.source_url from exams e ` +
-        `left join institutions i on i.id = e.institution_id where ${PUBLIC_ONLY} ` +
+        `left join institutions i on i.id = e.institution_id where ${where} ` +
         'order by e.year desc, e.id limit ? offset ?',
     )
-    .all(limit, offset) as ExamRow[];
+    .all(...params, limit, offset) as ExamRow[];
   return paged(rows.map(mapExam), total, limit, offset);
-}
-
-export interface ExamFilters {
-  institution?: string | undefined;
-  source?: string | undefined;
-  day?: number | undefined;
 }
 
 export function getExam(
@@ -145,24 +234,16 @@ export function getExam(
   const select =
     'select e.id, e.year, e.day, e.source, e.source_url from exams e ' +
     'left join institutions i on i.id = e.institution_id ';
-  const params: unknown[] = [year];
-  const clauses = ['e.year = ?', PUBLIC_ONLY];
-
-  if (filters.institution !== undefined) {
-    clauses.push('i.slug = ?');
-    params.push(filters.institution);
-  }
-  if (filters.source !== undefined) {
-    clauses.push('e.source = ?');
-    params.push(filters.source);
-  }
-  if (filters.day !== undefined) {
-    clauses.push('e.day = ?');
-    params.push(filters.day);
-  }
+  const { clauses, params } = examClauses(filters, year);
 
   const hasFilter =
-    filters.institution !== undefined || filters.source !== undefined || filters.day !== undefined;
+    filters.examId !== undefined ||
+    filters.institution !== undefined ||
+    filters.source !== undefined ||
+    filters.year !== undefined ||
+    filters.day !== undefined ||
+    filters.area !== undefined;
+
   if (!hasFilter) {
     // Compatibilidade: o endpoint por ano foi criado para o ENEM (day NULL).
     const enem = db
@@ -193,6 +274,17 @@ export function getExam(
   return row ? mapExam(row) : null;
 }
 
+export function getExamById(db: Database.Database, id: number): Exam | null {
+  const row = db
+    .prepare(
+      'select e.id, e.year, e.day, e.source, e.source_url from exams e ' +
+        'left join institutions i on i.id = e.institution_id ' +
+        `where e.id = ? and ${PUBLIC_ONLY}`,
+    )
+    .get(id) as ExamRow | undefined;
+  return row ? mapExam(row) : null;
+}
+
 export function listInstitutions(db: Database.Database): Array<{
   slug: string;
   name: string;
@@ -215,11 +307,13 @@ export interface QuestionFilters {
   day?: number | undefined;
   phase?: string | undefined;
   questionType?: string | undefined;
+  simulado?: boolean | undefined;
 }
 
-const PUBLIC_ONLY = 'coalesce(i.publish, 1) = 1';
-
-function whereClause(filters: QuestionFilters, alias = 'q'): { sql: string; params: unknown[] } {
+function filterClauses(
+  filters: QuestionFilters,
+  alias = 'q',
+): { clauses: string[]; params: unknown[] } {
   const clauses: string[] = [];
   const params: unknown[] = [];
   if (filters.examId !== undefined) {
@@ -266,13 +360,26 @@ function whereClause(filters: QuestionFilters, alias = 'q'): { sql: string; para
     clauses.push(`${alias}.question_type = ?`);
     params.push(filters.questionType);
   }
+  if (filters.simulado === true) {
+    clauses.push(simuladoCondition(alias));
+  }
   clauses.push(PUBLIC_ONLY);
+  return { clauses, params };
+}
+
+function whereClause(filters: QuestionFilters, alias = 'q'): { sql: string; params: unknown[] } {
+  const { clauses, params } = filterClauses(filters, alias);
   return { sql: `where ${clauses.join(' and ')}`, params };
 }
 
 function questionJoins(): string {
   return 'join exams e on e.id = q.exam_id left join institutions i on i.id = e.institution_id';
 }
+
+const QUESTION_COLUMNS =
+  'q.id, q.external_id, q.exam_id, q.number, q.area, q.subject, q.topic, q.language, ' +
+  'q.statement_html, q.statement_text, q.answer, q.status, q.has_image, q.answer_verified, ' +
+  'q.question_type';
 
 export function listQuestions(
   db: Database.Database,
@@ -282,27 +389,23 @@ export function listQuestions(
 ): Paged<Question> {
   const { sql, params } = whereClause(filters);
   const total = (
-    db.prepare(`select count(*) as n from questions q ${aliasJoin()} ${sql}`).get(...params) as { n: number }
+    db.prepare(`select count(*) as n from questions q ${questionJoins()} ${sql}`).get(...params) as {
+      n: number;
+    }
   ).n;
   const rows = db
     .prepare(
-      `select q.id, q.external_id, q.exam_id, q.number, q.area, q.subject, q.topic, q.language, ` +
-        `q.statement_html, q.statement_text, q.answer, q.status, q.has_image, q.answer_verified ` +
-        `from questions q ${aliasJoin()} ${sql} ` +
+      `select ${QUESTION_COLUMNS} from questions q ${questionJoins()} ${sql} ` +
         `order by e.year desc, q.number, q.language_key limit ? offset ?`,
     )
     .all(...params, limit, offset) as QuestionRow[];
   return paged(rows.map((row) => mapQuestion(db, row)), total, limit, offset);
 }
 
-function aliasJoin(): string {
-  return questionJoins();
-}
-
 export function getQuestion(db: Database.Database, id: number): Question | null {
   const row = db
     .prepare(
-      `select q.* from questions q join exams e on e.id = q.exam_id ` +
+      `select ${QUESTION_COLUMNS} from questions q join exams e on e.id = q.exam_id ` +
         `left join institutions i on i.id = e.institution_id where q.id = ? and ${PUBLIC_ONLY}`,
     )
     .get(id) as QuestionRow | undefined;
@@ -313,9 +416,7 @@ export function getRandomQuestion(db: Database.Database, filters: QuestionFilter
   const { sql, params } = whereClause(filters);
   const row = db
     .prepare(
-      `select q.id, q.external_id, q.exam_id, q.number, q.area, q.subject, q.topic, q.language, ` +
-        `q.statement_html, q.statement_text, q.answer, q.status, q.has_image, q.answer_verified ` +
-        `from questions q ${questionJoins()} ${sql} order by random() limit 1`,
+      `select ${QUESTION_COLUMNS} from questions q ${questionJoins()} ${sql} order by random() limit 1`,
     )
     .get(...params) as QuestionRow | undefined;
   return row ? mapQuestion(db, row) : null;
@@ -337,29 +438,51 @@ export function listSubjects(db: Database.Database): Subject[] {
   }));
 }
 
+/**
+ * Converte texto livre em uma consulta FTS5 segura.
+ *
+ * A entrada do usuario nao pode ser repassada crua ao MATCH: `COVID-19`, por
+ * exemplo, e interpretado pelo FTS5 como uma expressao (coluna `COVID` menos
+ * `19`) e responde 400. Aqui separamos letras/numeros, removemos acentos e
+ * exigimos todos os termos com AND. Assim `COVID-19` vira `"covid" AND "19"`.
+ */
+export function toFtsQuery(query: string): string | null {
+  const tokens =
+    query
+      .normalize('NFKD')
+      .replace(/\p{M}+/gu, '')
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) ?? [];
+  if (tokens.length === 0) return null;
+  return tokens.map((token) => `"${token.replace(/"/g, '""')}"`).join(' AND ');
+}
+
 export function searchQuestions(
   db: Database.Database,
   query: string,
+  filters: QuestionFilters,
   limit: number,
   offset: number,
 ): Paged<Question> {
+  const ftsQuery = toFtsQuery(query);
+  if (ftsQuery === null) return paged([], 0, limit, offset);
+
+  const { clauses, params } = filterClauses(filters);
+  const where = ['questions_fts match ?', ...clauses].join(' and ');
   const total = (
     db
       .prepare(
-        `select count(*) as n from questions_fts f join questions q on q.id = f.rowid ` +
-          `${questionJoins()} where questions_fts match ? and ${PUBLIC_ONLY}`,
+        `select count(*) as n from questions_fts join questions q on q.id = questions_fts.rowid ` +
+          `${questionJoins()} where ${where}`,
       )
-      .get(query) as { n: number }
+      .get(ftsQuery, ...params) as { n: number }
   ).n;
   const rows = db
     .prepare(
-      `select q.id, q.external_id, q.exam_id, q.number, q.area, q.subject, q.topic, q.language, ` +
-        `q.statement_html, q.statement_text, q.answer, q.status, q.has_image, q.answer_verified ` +
-        `from questions_fts f join questions q on q.id = f.rowid ` +
-        `${questionJoins()} where questions_fts match ? and ${PUBLIC_ONLY} ` +
-        `order by q.id limit ? offset ?`,
+      `select ${QUESTION_COLUMNS} from questions_fts join questions q on q.id = questions_fts.rowid ` +
+        `${questionJoins()} where ${where} order by q.id limit ? offset ?`,
     )
-    .all(query, limit, offset) as QuestionRow[];
+    .all(ftsQuery, ...params, limit, offset) as QuestionRow[];
   return paged(rows.map((row) => mapQuestion(db, row)), total, limit, offset);
 }
 

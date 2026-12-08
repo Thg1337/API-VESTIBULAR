@@ -8,11 +8,11 @@ Static dataset: **https://thg1337.github.io/API-VESTIBULAR/**
 
 ## Current status
 
-- SQLite database (`data/enem.db`) with **93 exams / 7,238 questions / 409 image assets**, FTS5, WAL and `foreign_keys = ON`.
+- SQLite database (`data/enem.db`) with **93 exams / 7,340 questions / 869 image assets**, FTS5, WAL and `foreign_keys = ON`; **5,153 questions** pass the `simulado=true` filter.
 - ENEM: 2009–2023 via enem.dev and 2024–2026 via official INEP PDFs (18 exams / 3,285 questions).
-- Fuvest: **2,916 questions in 57 exams/days**, 2,197 with answer key.
-- UFRN (COMPERVE): **312 questions in 6 exams/days** (2011–2013), all with answer key, 84 with images.
-- FGV (Vestibular Unificado): **720 questions in 12 editions**, 717 with answer key, 3 annulled, 77 with images.
+- Fuvest: **3,012 questions in 57 exams/days**, 3 annulled and 2,890 with a verified answer key.
+- UFRN (COMPERVE): **312 questions in 6 exams/days** (2011–2013), all with answer key, 88 with images.
+- FGV (Vestibular Unificado): **720 questions in 12 editions**, 717 with answer key, 3 annulled, 78 with images.
 - Hono API with OpenAPI 3.1, `/docs`, Zod validation, pagination, standard errors, CORS, ETag/Cache-Control and per-IP rate limit.
 - Static export (one JSON + `.gz` per exam, index and images) in `dist-static/`.
 - In-memory image pipeline (WebP via sharp), dry-run by default; the final images are versioned in `data/assets`.
@@ -34,7 +34,7 @@ Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cm
 
 ## Endpoints
 
-`/v1/institutions`, `/v1/exams`, `/v1/exams/:year`, `/v1/exams/:year/questions`, `/v1/questions/:id`, `/v1/questions/random`, `/v1/subjects`, `/v1/search?q=`, `/v1/health`, `/openapi.json`, `/docs`.
+`/v1/institutions`, `/v1/exams?institution=&source=&year=&area=`, `/v1/exams/:year?examId=`, `/v1/exams/id/:id`, `/v1/exams/:year/questions?examId=&simulado=`, `/v1/exams/id/:id/questions`, `/v1/questions/:id`, `/v1/questions/random`, `/v1/subjects`, `/v1/search?q=&institution=&year=&area=&simulado=`, `/v1/health`, `/openapi.json`, `/docs`.
 
 ### Exam selection by year
 
@@ -44,10 +44,17 @@ Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cm
    returned with **200**. Otherwise, if the year has exactly one published exam,
    that exam is returned with **200**. Otherwise the response is **404**
    `not_found`.
-2. **With `institution`, `source` and/or `day`:** the response is **200** with
-   the first exam matching every filter, ordered by `id`. If none matches, the
-   response is **404**. If more than one matches, the **lowest `id`** wins; use
-   `day` to pin the desired edition.
+2. **With `examId`, `institution`, `source` and/or `day`:** the response is **200**
+   with the first exam matching every filter, ordered by `id`. `examId` must
+   belong to the year in the path. If none matches, the response is **404**. If
+   more than one matches, the **lowest `id`** wins; use `day` to pin the desired
+   edition.
+
+To select by id alone, use `GET /v1/exams/id/:id` and
+`GET /v1/exams/id/:id/questions`. The search is accent/case-insensitive,
+accepts `institution`, `year`, `area`, `source`, `day` and `simulado`, and
+`simulado=true` returns only multiple-choice questions with a verified answer
+key and usable alternatives.
 
 The tie-breaker is `id`, not day. In 2011, for example, `?institution=ufrn`
 without `day` returns day 2 (id 117); use `&day=1` for day 1 (id 121). Years
