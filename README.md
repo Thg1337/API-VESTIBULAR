@@ -145,7 +145,7 @@ Para ingerir outros anos: `INGEST_YEARS=2021,2020,... pnpm.cmd ingest`. Use `ENE
 - `GET /v1/exams/:year?examId=&institution=&source=&day=`
 - `GET /v1/exams/id/:id`
 - `GET /v1/exams/:year/questions?examId=&institution=&source=&day=&area=&subject=&topic=&language=&simulado=&limit=&offset=`
-- `GET /v1/exams/id/:id/questions?...` (mesmos filtros)
+- `GET /v1/exams/id/:id/questions?...` (o id do caminho é a autoridade da prova; filtros de seleção incompatíveis retornam **400**)
 - `GET /v1/questions/:id`
 - `GET /v1/questions/random?area=&subject=&topic=&year=&institution=&source=&day=&simulado=`
 - `GET /v1/subjects`
@@ -174,6 +174,28 @@ O desempate é por `id`, não por dia. Em 2011, por exemplo,
 `&day=1` (id 121). Anos sem `day = null` e com duas ou mais provas também
 retornam **404** sem filtro; informe `institution`/`source` e, se necessário,
 `day`.
+
+### Seleção de prova por id
+
+Em `GET /v1/exams/id/:id/questions`, o `id` do caminho é a autoridade da prova.
+Os filtros de seleção `examId`, `source`, `day` e `institution` não são
+sobrescritos: eles só são aceitos quando descrevem a mesma prova.
+
+- `examId` precisa ser igual ao id do caminho.
+- `source` precisa ser igual ao `source` da prova.
+- `day` precisa ser igual ao `day` da prova; provas com `day = null`
+  (ENEM/INEP) não aceitam `day`.
+- `institution` precisa ser igual ao slug da instituição da prova (`fuvest`,
+  `fgv` ou `ufrn`). O ENEM/INEP não tem instituição cadastrada
+  (`institution_id` é `NULL`), então selecione essas provas por `source=inep`;
+  `institution=inep` é inválido.
+
+Em conflito, a resposta é **400** com
+`{ "error": { "code": "conflicting_filters", "message": "..." } }`. Filtros
+compatíveis são aceitos, e os filtros de questão (`area`, `subject`, `topic`,
+`language`, `phase`, `questionType`, `simulado`) e a paginação continuam
+valendo dentro da prova. A rota por ano (`/v1/exams/:year/questions`) mantém a
+regra de seleção descrita acima.
 
 Exemplos executados localmente:
 
@@ -206,6 +228,20 @@ curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn"
 curl.exe "http://localhost:3000/v1/exams/id/181"
 curl.exe "http://localhost:3000/v1/exams/id/181/questions?limit=1"
 
+# Filtros de seleção precisam ser compatíveis com a prova do caminho
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?source=fgv&day=2&institution=fgv&limit=1"
+# 200: source, day e institution descrevem a mesma prova (FGV 2026.2)
+
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?source=inep"
+# 400 {"error":{"code":"conflicting_filters","message":"..."}}
+
+# ENEM/INEP não tem instituição: selecione por source=inep
+curl.exe "http://localhost:3000/v1/exams/id/20/questions?source=inep&limit=1"
+# 200
+
+curl.exe "http://localhost:3000/v1/exams/id/20/questions?institution=inep"
+# 400 conflicting_filters
+
 # A mesma prova pela rota por ano (examId precisa pertencer ao ano)
 curl.exe "http://localhost:3000/v1/exams/2026/questions?examId=181&limit=1"
 
@@ -228,9 +264,12 @@ continuam disponíveis para navegação. Alternativas cuja imagem está em
 sem gabarito verificado ou com alternativa vazia sem imagem ficam de fora.
 
 `source` aceita `enem.dev`, `inep`, `fuvest`, `fgv` e `ufrn`; `institution` usa
-o slug (`fgv`, `ufrn`, `fuvest`). `day` é o dia/edição; o ENEM usa `day = null`.
-Filtros que não correspondem a nenhuma prova retornam **404**; parâmetros
-inválidos retornam **400**.
+o slug (`fgv`, `ufrn`, `fuvest`). O ENEM/INEP tem `institution_id = NULL`, então
+use `source=inep` — `institution=inep` não existe. `day` é o dia/edição; o ENEM
+usa `day = null`. Na rota por ano, filtros que não correspondem a nenhuma prova
+retornam **404**. Na rota por id, filtros de seleção incompatíveis com a prova
+do caminho retornam **400** `conflicting_filters`. Parâmetros inválidos
+retornam **400**.
 
 Paginação: `limit` padrão 20, máximo 100; resposta `{ data, pagination: { total, limit, offset } }`.
 Erros: `{ "error": { "code", "message" } }` com 400/404/429/500.

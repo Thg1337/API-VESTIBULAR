@@ -22,6 +22,7 @@ import {
   SearchQuerySchema,
   SubjectSchema,
 } from './schemas.js';
+import { getExamInstitutionSlug } from './exam-filters.js';
 import {
   getExam,
   getExamById,
@@ -55,6 +56,47 @@ class ApiError extends Error {
   }
 }
 
+interface ExamSelectionFilters {
+  examId?: number | undefined;
+  source?: string | undefined;
+  day?: number | undefined;
+  institution?: string | undefined;
+}
+
+/**
+ * Na rota /v1/exams/id/{id}/questions o id do caminho é a autoridade da prova.
+ * Filtros de seleção só são aceitos quando descrevem a mesma prova; qualquer
+ * divergência vira 400 conflicting_filters em vez de ser sobrescrita.
+ */
+function assertCompatibleExamFilters(
+  filters: ExamSelectionFilters,
+  exam: { id: number; source: string; day: number | null },
+  institutionSlug: string | null,
+): void {
+  const conflicts: string[] = [];
+  if (filters.examId !== undefined && filters.examId !== exam.id) {
+    conflicts.push(`examId=${filters.examId} (a prova do caminho é ${exam.id})`);
+  }
+  if (filters.source !== undefined && filters.source !== exam.source) {
+    conflicts.push(`source=${filters.source} (a prova usa source=${exam.source})`);
+  }
+  if (filters.day !== undefined && filters.day !== exam.day) {
+    conflicts.push(`day=${filters.day} (a prova usa day=${exam.day ?? 'null'})`);
+  }
+  if (filters.institution !== undefined && filters.institution !== institutionSlug) {
+    conflicts.push(
+      `institution=${filters.institution} (a prova usa institution=${institutionSlug ?? 'null'})`,
+    );
+  }
+  if (conflicts.length > 0) {
+    throw new ApiError(
+      400,
+      'conflicting_filters',
+      `Filtros incompatíveis com a prova ${exam.id}: ${conflicts.join('; ')}`,
+    );
+  }
+}
+
 function jsonWithCache(c: AppContext, data: unknown, maxAge = 60) {
   const etag = `"${createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 16)}"`;
   c.header('ETag', etag);
@@ -84,6 +126,16 @@ const EXAM_QUESTIONS_DESCRIPTION =
   'Lista as questões da prova selecionada. A seleção usa a mesma regra da rota /v1/exams/{year}; ' +
   'examId identifica a prova exata sem alterar as rotas por ano. ' +
   'Os filtros area, subject, topic, language e simulado são aplicados dentro da prova escolhida.';
+
+const EXAM_ID_QUESTIONS_DESCRIPTION =
+  'Lista as questões de uma prova pelo id exato. O id do caminho é a autoridade da prova: ' +
+  'os filtros de seleção examId, source, day e institution são aceitos apenas quando compatíveis ' +
+  'com a prova e, em conflito, respondem 400 conflicting_filters. examId precisa ser igual ao id ' +
+  'do caminho; source precisa ser igual ao source da prova; day precisa ser igual ao day da prova ' +
+  '(provas com day nulo, como o ENEM/INEP, não aceitam day); institution precisa ser igual ao slug ' +
+  'da instituição da prova (fuvest, fgv ou ufrn; o ENEM/INEP não tem instituição). ' +
+  'Os filtros area, subject, topic, language, phase, questionType e simulado e a paginação ' +
+  'continuam valendo dentro da prova.';
 
 const SEARCH_DESCRIPTION =
   'Busca textual no enunciado via FTS5, sem diferenciar maiúsculas nem acentos. ' +
@@ -198,8 +250,7 @@ export function createApp(db: Database.Database) {
     createRoute({
       method: 'get',
       path: '/v1/exams/id/{id}/questions',
-      description:
-        'Lista as questões de uma prova pelo id exato. Aceita os mesmos filtros da rota por ano.',
+      description: EXAM_ID_QUESTIONS_DESCRIPTION,
       request: { params: ExamIdParamsSchema, query: ListQuestionsQuerySchema },
       responses: { ...ok(QuestionListSchema), ...responses },
     }),
@@ -208,14 +259,15 @@ export function createApp(db: Database.Database) {
       const query = c.req.valid('query');
       const exam = getExamById(db, id);
       if (!exam) throw new ApiError(404, 'not_found', 'Prova não encontrada');
+      const { examId, source, day, institution, ...questionFilters } = query;
+      assertCompatibleExamFilters(
+        { examId, source, day, institution },
+        exam,
+        getExamInstitutionSlug(db, exam.id),
+      );
       return jsonWithCache(
         c,
-        listQuestions(
-          db,
-          { ...query, examId: exam.id, year: exam.year, source: exam.source, day: exam.day ?? undefined },
-          query.limit,
-          query.offset,
-        ),
+        listQuestions(db, { ...questionFilters, examId: exam.id }, query.limit, query.offset),
       );
     },
   );

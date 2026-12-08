@@ -6,6 +6,7 @@ import type {
   QuestionSchema,
   SubjectSchema,
 } from './schemas.js';
+import { isUsableAlternativeText, simuladoCondition } from './simulado.js';
 
 type Exam = z.infer<typeof ExamSchema>;
 type Question = z.infer<typeof QuestionSchema>;
@@ -80,7 +81,7 @@ function questionIsReadyForSimulado(
   if (!alternatives.some((alternative) => alternative.letter === row.answer)) return false;
   return alternatives.every(
     (alternative) =>
-      alternative.text.trim().length > 0 ||
+      isUsableAlternativeText(alternative.text) ||
       assets.some((asset) => asset.alternativeLetter === alternative.letter),
   );
 }
@@ -137,22 +138,6 @@ function paged<T>(data: T[], total: number, limit: number, offset: number): Page
 }
 
 const PUBLIC_ONLY = 'coalesce(i.publish, 1) = 1';
-
-function simuladoCondition(alias: string): string {
-  return (
-    `(${alias}.question_type = 'multipla_escolha' ` +
-    `and ${alias}.status <> 'anulada' ` +
-    `and ${alias}.answer_verified = 1 ` +
-    `and ${alias}.answer is not null ` +
-    `and (select count(*) from alternatives sa where sa.question_id = ${alias}.id) >= 2 ` +
-    `and exists (select 1 from alternatives sa where sa.question_id = ${alias}.id and sa.letter = ${alias}.answer) ` +
-    `and not exists (` +
-    `select 1 from alternatives sa where sa.question_id = ${alias}.id ` +
-    `and trim(sa.text) = '' ` +
-    `and not exists (select 1 from assets sat where sat.question_id = ${alias}.id and sat.alternative_letter = sa.letter)` +
-    `))`
-  );
-}
 
 export interface ExamFilters {
   examId?: number | undefined;
@@ -361,7 +346,9 @@ function filterClauses(
     params.push(filters.questionType);
   }
   if (filters.simulado === true) {
-    clauses.push(simuladoCondition(alias));
+    const condition = simuladoCondition(alias);
+    clauses.push(condition.sql);
+    params.push(...condition.params);
   }
   clauses.push(PUBLIC_ONLY);
   return { clauses, params };

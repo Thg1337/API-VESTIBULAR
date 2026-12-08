@@ -147,7 +147,29 @@ Para consumir com filtros no servidor, rode `pnpm.cmd start` e use `http://local
 curl.exe "http://localhost:3000/v1/exams?institution=fuvest&year=2026"
 curl.exe "http://localhost:3000/v1/exams/id/181/questions?simulado=true"
 curl.exe "http://localhost:3000/v1/search?q=COVID-19&area=natureza&year=2021"
+
+# Filtros de seleção compatíveis com a prova do caminho
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?source=fgv&day=2&institution=fgv&limit=5"
+
+# ENEM/INEP não tem instituição: use source=inep
+curl.exe "http://localhost:3000/v1/exams/id/20/questions?source=inep&limit=5"
+
+# Conflito: a prova 181 é FGV, não INEP
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?source=inep"
+# 400 {"error":{"code":"conflicting_filters","message":"..."}}
 ```
+
+Na rota `/v1/exams/id/:id/questions`, o `id` do caminho é a autoridade da
+prova. Os filtros de seleção `examId`, `source`, `day` e `institution` não são
+sobrescritos: eles só são aceitos quando descrevem a mesma prova. `examId`
+precisa ser igual ao id do caminho; `source` ao `source` da prova; `day` ao
+`day` da prova (provas com `day = null`, como o ENEM/INEP, não aceitam `day`);
+e `institution` ao slug da instituição (`fuvest`, `fgv` ou `ufrn`). Em
+conflito, a resposta é **400** `conflicting_filters`. O ENEM/INEP tem
+`institution_id = NULL`, então use `source=inep` — `institution=inep` não
+existe. Filtros de questão (`area`, `subject`, `topic`, `language`, `phase`,
+`questionType`, `simulado`) e paginação continuam valendo. A rota por ano
+(`/v1/exams/:year/questions`) mantém o comportamento anterior.
 
 O Swagger fica em `http://localhost:3000/docs` e o contrato em `/openapi.json`. A busca REST aceita `institution`, `year`, `area`, `source`, `day` e `simulado`; a consulta é sanitizada antes do FTS5.
 

@@ -150,16 +150,35 @@ export const QuestionParamsSchema = z.object({
 
 export const ListQuestionsQuerySchema = z.object({
   examId: z.coerce.number().int().min(1).optional().openapi({
-    description: 'Id exato da prova. Na rota por ano, precisa pertencer ao ano informado.',
+    description:
+      'Id exato da prova. Na rota por ano, precisa pertencer ao ano informado. ' +
+      'Em /v1/exams/id/{id}/questions, precisa ser igual ao id do caminho.',
     example: 181,
   }),
   area: z.enum(AREAS).optional(),
   subject: z.string().max(200).optional(),
   topic: z.string().max(200).optional(),
   language: z.string().max(50).optional(),
-  institution: z.string().max(50).optional(),
-  source: z.string().max(50).optional(),
-  day: z.coerce.number().int().min(1).optional(),
+  institution: z.string().max(50).optional().openapi({
+    description:
+      'Slug da instituição (fuvest, fgv ou ufrn). Na rota por ano, filtra a prova. ' +
+      'Em /v1/exams/id/{id}/questions, precisa ser igual ao slug da prova do caminho; ' +
+      'provas sem instituição (ENEM/INEP) não aceitam institution.',
+    example: 'fgv',
+  }),
+  source: z.string().max(50).optional().openapi({
+    description:
+      'Fonte da prova (enem.dev, inep, fuvest, fgv ou ufrn). Na rota por ano, filtra a prova. ' +
+      'Em /v1/exams/id/{id}/questions, precisa ser igual ao source da prova do caminho.',
+    example: 'fgv',
+  }),
+  day: z.coerce.number().int().min(1).optional().openapi({
+    description:
+      'Dia/edição da prova. Na rota por ano, filtra a prova. ' +
+      'Em /v1/exams/id/{id}/questions, precisa ser igual ao day da prova do caminho; ' +
+      'provas com day nulo (ENEM/INEP) não aceitam day.',
+    example: 2,
+  }),
   phase: z.string().max(50).optional(),
   questionType: z.enum(QUESTION_TYPES).optional(),
   simulado: z.stringbool().optional().openapi({

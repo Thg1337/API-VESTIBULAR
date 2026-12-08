@@ -34,7 +34,7 @@ Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cm
 
 ## Endpoints
 
-`/v1/institutions`, `/v1/exams?institution=&source=&year=&area=`, `/v1/exams/:year?examId=`, `/v1/exams/id/:id`, `/v1/exams/:year/questions?examId=&simulado=`, `/v1/exams/id/:id/questions`, `/v1/questions/:id`, `/v1/questions/random`, `/v1/subjects`, `/v1/search?q=&institution=&year=&area=&simulado=`, `/v1/health`, `/openapi.json`, `/docs`.
+`/v1/institutions`, `/v1/exams?institution=&source=&year=&area=`, `/v1/exams/:year?examId=`, `/v1/exams/id/:id`, `/v1/exams/:year/questions?examId=&simulado=`, `/v1/exams/id/:id/questions?source=&day=&institution=&simulado=` (the path id is authoritative; incompatible selection filters return **400**), `/v1/questions/:id`, `/v1/questions/random`, `/v1/subjects`, `/v1/search?q=&institution=&year=&area=&simulado=`, `/v1/health`, `/openapi.json`, `/docs`.
 
 ### Exam selection by year
 
@@ -60,6 +60,28 @@ The tie-breaker is `id`, not day. In 2011, for example, `?institution=ufrn`
 without `day` returns day 2 (id 117); use `&day=1` for day 1 (id 121). Years
 without `day = null` and with two or more exams also return **404** without a
 filter; provide `institution`/`source` and, if needed, `day`.
+
+### Exam selection by id
+
+In `GET /v1/exams/id/:id/questions`, the path `id` is the authority for the
+exam. The selection filters `examId`, `source`, `day` and `institution` are
+never silently overwritten: they are accepted only when they describe the same
+exam.
+
+- `examId` must equal the path id.
+- `source` must equal the exam `source`.
+- `day` must equal the exam `day`; exams with `day = null` (ENEM/INEP) do not
+  accept `day`.
+- `institution` must equal the exam institution slug (`fuvest`, `fgv` or
+  `ufrn`). ENEM/INEP has no institution (`institution_id` is `NULL`), so select
+  those exams with `source=inep`; `institution=inep` is invalid.
+
+On a conflict the response is **400** with
+`{ "error": { "code": "conflicting_filters", "message": "..." } }`. Compatible
+filters are accepted, and the question filters (`area`, `subject`, `topic`,
+`language`, `phase`, `questionType`, `simulado`) plus pagination still apply
+inside the exam. The year route (`/v1/exams/:year/questions`) keeps the
+selection rule above.
 
 Examples validated locally:
 
@@ -87,11 +109,31 @@ curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn&source=ufrn&day=1
 # Filter matching more than one edition: lowest id wins (day 2, id 117)
 curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn"
 # {"id":117,"year":2011,"day":2,"source":"ufrn",...}
+
+# Select by exact id, without relying on the year in the URL
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?limit=1"
+
+# Selection filters must be compatible with the exam in the path
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?source=fgv&day=2&institution=fgv&limit=1"
+# 200: source, day and institution describe the same exam (FGV 2026.2)
+
+curl.exe "http://localhost:3000/v1/exams/id/181/questions?source=inep"
+# 400 {"error":{"code":"conflicting_filters","message":"..."}}
+
+# ENEM/INEP has no institution: select it with source=inep
+curl.exe "http://localhost:3000/v1/exams/id/20/questions?source=inep&limit=1"
+# 200
+
+curl.exe "http://localhost:3000/v1/exams/id/20/questions?institution=inep"
+# 400 conflicting_filters
 ```
 
 `source` accepts `enem.dev`, `inep`, `fuvest`, `fgv` and `ufrn`; `institution`
-uses the slug (`fgv`, `ufrn`, `fuvest`). `day` is the day/edition; ENEM uses
-`day = null`. A filter matching no exam returns **404**; invalid parameters
+uses the slug (`fgv`, `ufrn`, `fuvest`). ENEM/INEP has `institution_id = NULL`,
+so use `source=inep` — `institution=inep` does not exist. `day` is the
+day/edition; ENEM uses `day = null`. On the year route, a filter matching no
+exam returns **404**. On the id route, selection filters that conflict with the
+exam in the path return **400** `conflicting_filters`. Invalid parameters
 return **400**.
 
 Pagination: `limit` defaults to 20, max 100; responses use `{ data, pagination }`. Errors: `{ "error": { "code", "message" } }`.
