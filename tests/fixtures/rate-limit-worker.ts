@@ -7,7 +7,7 @@ const requests = Number(process.env.RATE_LIMIT_REQUESTS ?? '30');
 if (!dbPath) throw new Error('Informe o caminho do banco');
 
 const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
+// O banco já é criado em WAL pelo processo de teste; aqui basta esperar o lock.
 db.pragma('busy_timeout = 30000');
 
 const limiter = createRateLimiter({

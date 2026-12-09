@@ -63,6 +63,10 @@ describe('rate limiter em processos independentes (Sprint 1.2)', () => {
     const dbPath = join(directory, 'rate-limit.db');
     const setup = new Database(dbPath);
     try {
+      // Deixa o arquivo em WAL antes de abrir as conexões concorrentes; trocar
+      // o journal mode com outro processo conectado pode retornar SQLITE_BUSY.
+      setup.pragma('journal_mode = WAL');
+      setup.pragma('busy_timeout = 30000');
       // Cria a tabela antes de disputar o lock entre os dois processos.
       createRateLimiter({ db: setup, trustedProxies: [], resolveIp: () => '198.51.100.90' });
       setup.close();

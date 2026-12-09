@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearRateLimitBuckets, createApp } from '../src/api/app.js';
 
 interface TempDatabaseSet {
@@ -227,27 +227,36 @@ describe('rate limiter distribuído em SQLite', () => {
   });
 
   it('remove buckets expirados e reinicia a janela', async () => {
-    await withTempDatabases(async ({ primary }) => {
-      const app = createApp(primary, () => '198.51.100.80', {
-        trustedProxies: [],
-        maxRequests: 2,
-        windowMs: 20,
+    // Congela apenas Date para que a janela de 20 ms não dependa da velocidade
+    // do runner; setTimeout e o I/O continuam reais.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      await withTempDatabases(async ({ primary }) => {
+        vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+
+        const app = createApp(primary, () => '198.51.100.80', {
+          trustedProxies: [],
+          maxRequests: 2,
+          windowMs: 20,
+        });
+
+        expect((await app.request('/openapi.json')).status).toBe(200);
+        expect((await app.request('/openapi.json')).status).toBe(200);
+        expect((await app.request('/openapi.json')).status).toBe(429);
+
+        vi.setSystemTime(new Date('2026-01-01T00:00:00.050Z'));
+
+        const renewed = await app.request('/openapi.json');
+        expect(renewed.status).toBe(200);
+        expect(renewed.headers.get('X-RateLimit-Remaining')).toBe('1');
+
+        const rows = primary
+          .prepare('SELECT ip, count FROM rate_limits')
+          .all() as Array<{ ip: string; count: number }>;
+        expect(rows).toEqual([{ ip: '198.51.100.80', count: 1 }]);
       });
-
-      expect((await app.request('/openapi.json')).status).toBe(200);
-      expect((await app.request('/openapi.json')).status).toBe(200);
-      expect((await app.request('/openapi.json')).status).toBe(429);
-
-      await new Promise((resolvePromise) => setTimeout(resolvePromise, 50));
-
-      const renewed = await app.request('/openapi.json');
-      expect(renewed.status).toBe(200);
-      expect(renewed.headers.get('X-RateLimit-Remaining')).toBe('1');
-
-      const rows = primary
-        .prepare('SELECT ip, count FROM rate_limits')
-        .all() as Array<{ ip: string; count: number }>;
-      expect(rows).toEqual([{ ip: '198.51.100.80', count: 1 }]);
-    });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
