@@ -4,282 +4,1167 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>API VESTIBULAR — acervo estático</title>
+    <meta name="theme-color" content="#f4f1e8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121511" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="Catálogo estático de questões de ENEM, Fuvest, UFRN e FGV em JSON, com gabaritos, imagens e procedência documentada."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="API Vestibular — acervo de provas em JSON" />
+    <meta
+      property="og:description"
+      content="ENEM, Fuvest, UFRN e FGV em JSON, com gabaritos, imagens e procedência documentada."
+    />
+    <meta property="og:url" content="https://thg1337.github.io/API-VESTIBULAR/" />
+    <title>API Vestibular — acervo de provas em JSON</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f5c43'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' text-anchor='middle' fill='%23fbf9f2'%3EA%3C/text%3E%3C/svg%3E"
+    />
     <style>
       :root {
-        --bg: #f7f7f4;
-        --panel: #ffffff;
-        --text: #1d2320;
-        --muted: #63716a;
-        --line: #dce3df;
-        --accent: #116149;
-        --accent-soft: #e3f1ea;
+        color-scheme: light;
+        --paper: #f4f1e8;
+        --surface: #fbf9f2;
+        --ink: #1f231e;
+        --ink-2: #596157;
+        --ink-3: #62695f;
+        --rule: rgba(31, 35, 30, 0.16);
+        --rule-soft: rgba(31, 35, 30, 0.09);
+        --accent: #0f5c43;
+        --accent-deep: #0a4a35;
+        --wash: rgba(15, 92, 67, 0.05);
+        --button-bg: #0f5c43;
+        --button-hover: #0a4a35;
+        --button-ink: #fbf9f2;
+        --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+        --sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+        --mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #121614;
-          --panel: #1a211e;
-          --text: #edf3ef;
-          --muted: #9eada5;
-          --line: #303b35;
-          --accent: #6fd3aa;
-          --accent-soft: #203a30;
+          color-scheme: dark;
+          --paper: #121511;
+          --surface: #191d18;
+          --ink: #ecefe7;
+          --ink-2: #b7bdb2;
+          --ink-3: #949b90;
+          --rule: rgba(236, 239, 231, 0.16);
+          --rule-soft: rgba(236, 239, 231, 0.09);
+          --accent: #8fd0ae;
+          --accent-deep: #a7dcbf;
+          --wash: rgba(143, 208, 174, 0.07);
+          --button-bg: #ecefe7;
+          --button-hover: #dde1d8;
+          --button-ink: #121511;
         }
       }
       * {
         box-sizing: border-box;
       }
+      html {
+        scroll-behavior: smooth;
+      }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font:
-          16px/1.5 system-ui,
-          -apple-system,
-          'Segoe UI',
-          sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        font: 15px/1.6 var(--sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
       }
-      main {
-        width: min(1050px, calc(100% - 32px));
-        margin: 0 auto;
-        padding: 48px 0 32px;
-      }
-      .eyebrow {
-        margin: 0 0 6px;
-        color: var(--accent);
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-      }
-      h1 {
-        margin: 0;
-        font-size: clamp(2rem, 5vw, 3.2rem);
-        letter-spacing: -0.04em;
-      }
-      .summary {
-        margin: 10px 0 0;
-        color: var(--muted);
-        font-size: 1.05rem;
-      }
-      .note {
-        max-width: 760px;
-        margin: 20px 0 0;
-        color: var(--muted);
+      ::selection {
+        background: var(--accent);
+        color: var(--button-ink);
       }
       a {
-        color: var(--accent);
-        text-underline-offset: 3px;
+        color: inherit;
       }
-      .controls {
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .wrap {
+        width: min(1120px, calc(100% - 48px));
+        margin-inline: auto;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip {
+        position: absolute;
+        left: -9999px;
+        top: 12px;
+        z-index: 10;
+        padding: 8px 12px;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        text-decoration: none;
+      }
+      .skip:focus {
+        left: 24px;
+      }
+
+      /* Masthead */
+      .masthead {
+        border-bottom: 1px solid var(--rule-soft);
+      }
+      .masthead-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 64px;
+        gap: 24px;
+      }
+      .wordmark {
+        font-family: var(--serif);
+        font-size: 19px;
+        letter-spacing: -0.01em;
+        text-decoration: none;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        font-size: 13px;
+      }
+      .nav a {
+        color: var(--ink-2);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        transition:
+          color 120ms ease,
+          border-color 120ms ease;
+      }
+      .nav a:hover {
+        color: var(--ink);
+        border-color: var(--rule);
+      }
+
+      /* Hero */
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+        gap: 64px;
+        align-items: center;
+        padding: 64px 0 48px;
+      }
+      .kicker {
+        margin: 0 0 18px;
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      h1 {
+        max-width: 13ch;
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(2.5rem, 4.6vw, 3.9rem);
+        font-weight: 400;
+        line-height: 1.02;
+        letter-spacing: -0.022em;
+        text-wrap: balance;
+      }
+      .lede {
+        max-width: 46ch;
+        margin: 20px 0 0;
+        color: var(--ink-2);
+        font-size: 16px;
+        line-height: 1.6;
+        text-wrap: pretty;
+      }
+      .actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
-        align-items: end;
-        margin: 32px 0 14px;
+        align-items: center;
+        gap: 20px;
+        margin-top: 28px;
       }
-      label {
-        display: grid;
-        gap: 5px;
-        color: var(--muted);
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-      input,
-      select {
-        min-width: 220px;
-        padding: 10px 12px;
-        border: 1px solid var(--line);
+      .button {
+        display: inline-flex;
+        align-items: center;
+        height: 40px;
+        padding: 0 18px;
         border-radius: 8px;
-        background: var(--panel);
-        color: var(--text);
+        background: var(--button-bg);
+        color: var(--button-ink);
+        font-size: 13.5px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color 120ms ease;
+      }
+      .button:hover {
+        background: var(--button-hover);
+      }
+      .button:active {
+        transform: translateY(1px);
+      }
+      .text-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--ink-2);
+        font-size: 13.5px;
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        transition:
+          color 120ms ease,
+          border-color 120ms ease;
+      }
+      .text-link:hover {
+        color: var(--ink);
+        border-color: var(--rule);
+      }
+      .figures {
+        display: flex;
+        margin: 36px 0 0;
+        padding: 0;
+      }
+      .figures > div {
+        padding: 0 24px;
+        border-left: 1px solid var(--rule-soft);
+      }
+      .figures > div:first-child {
+        padding-left: 0;
+        border-left: 0;
+      }
+      .figures dt {
+        margin: 0 0 4px;
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      .figures dd {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 30px;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Coverage ledger */
+      .ledger {
+        padding: 20px 20px 16px;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: var(--surface);
+      }
+      .ledger-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--rule-soft);
+      }
+      .ledger-head h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 18px;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+      }
+      .ledger-note {
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      .ledger-rows {
+        display: grid;
+        gap: 16px;
+        padding: 16px 0 12px;
+      }
+      .ledger-loading {
+        margin: 0;
+        color: var(--ink-3);
+        font-size: 13px;
+      }
+      .ledger-row {
+        display: grid;
+        gap: 8px;
+      }
+      .ledger-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .ledger-name {
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .ledger-origin {
+        margin-left: 6px;
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 400;
+      }
+      .ledger-years {
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .ledger-track {
+        height: 3px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: var(--rule-soft);
+      }
+      .ledger-bar {
+        display: block;
+        height: 100%;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+      .ledger-bottom {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--ink-3);
+        font-size: 11px;
+      }
+      .ledger-bottom .questions {
+        color: var(--ink-2);
+        font-family: var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .ledger-foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--rule-soft);
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Catalog */
+      .catalog-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        padding-top: 32px;
+        border-top: 1px solid var(--rule);
+      }
+      .catalog-head .kicker {
+        margin-bottom: 4px;
+      }
+      .catalog-head h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 28px;
+        font-weight: 400;
+        letter-spacing: -0.015em;
+      }
+      .count {
+        margin: 0 0 4px;
+        color: var(--ink-2);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin: 16px 0 12px;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink-3);
+        transition:
+          border-color 120ms ease,
+          box-shadow 120ms ease;
+      }
+      .field:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--wash);
+      }
+      .search-field {
+        flex: 1 1 280px;
+        max-width: 420px;
+      }
+      .search-field input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: none;
+        color: var(--ink);
         font: inherit;
+        font-size: 13.5px;
+        outline: none;
       }
-      input:focus,
-      select:focus {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
+      .search-field input::placeholder {
+        color: var(--ink-3);
       }
+      .search-field input::-webkit-search-cancel-button {
+        appearance: none;
+      }
+      .search-field kbd {
+        padding: 1px 5px;
+        border: 1px solid var(--rule);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 10px;
+        line-height: 1.5;
+      }
+      .search-field:focus-within kbd {
+        opacity: 0;
+      }
+      .select-field {
+        position: relative;
+        flex: 0 0 auto;
+        padding-right: 32px;
+      }
+      .select-field select {
+        appearance: none;
+        border: 0;
+        background: none;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13.5px;
+        outline: none;
+        cursor: pointer;
+      }
+      .select-field svg {
+        position: absolute;
+        right: 11px;
+        pointer-events: none;
+      }
+      .clear {
+        padding: 8px;
+        border: 0;
+        background: none;
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 12.5px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      .clear:hover {
+        color: var(--ink);
+      }
+      .clear[hidden] {
+        display: none;
+      }
+
+      /* Table */
       .table-wrap {
-        overflow-x: auto;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        background: var(--panel);
+        margin-top: 4px;
       }
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.94rem;
       }
-      th,
-      td {
-        padding: 12px 14px;
-        border-bottom: 1px solid var(--line);
+      thead th {
+        padding: 0 12px 12px;
+        border-bottom: 1px solid var(--rule);
+        color: var(--ink-2);
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 400;
         text-align: left;
-        white-space: nowrap;
       }
-      th {
-        color: var(--muted);
-        font-size: 0.72rem;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+      tbody td {
+        padding: 12px;
+        border-bottom: 1px solid var(--rule-soft);
+        font-size: 13.5px;
+        vertical-align: middle;
       }
-      tbody tr:last-child td {
-        border-bottom: 0;
+      thead th:first-child,
+      tbody td:first-child {
+        padding-left: 2px;
+      }
+      thead th:last-child,
+      tbody td:last-child {
+        padding-right: 2px;
+      }
+      tbody tr {
+        transition: background-color 120ms ease;
       }
       tbody tr:hover {
-        background: var(--accent-soft);
+        background: var(--wash);
       }
-      .num {
+      tbody tr:last-child td {
+        border-bottom: 1px solid var(--rule);
+      }
+      td.year {
         font-variant-numeric: tabular-nums;
       }
-      .files {
-        display: flex;
-        gap: 10px;
+      .board-name {
+        font-weight: 500;
       }
-      .empty {
-        padding: 28px 14px;
-        color: var(--muted);
+      .origin {
+        margin-left: 6px;
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      td.day {
+        color: var(--ink-2);
+      }
+      th.questions,
+      td.questions {
+        text-align: right;
+      }
+      td.questions {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      th.files,
+      td.files {
+        text-align: right;
+        white-space: nowrap;
+      }
+      td.files a {
+        margin-left: 12px;
+        color: var(--ink-2);
+        font-family: var(--mono);
+        font-size: 11px;
+        text-decoration: none;
+        border-bottom: 1px solid var(--rule);
+      }
+      td.files a:first-child {
+        margin-left: 0;
+      }
+      td.files a:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .empty-cell {
+        padding: 0 !important;
+        border-bottom: 1px solid var(--rule) !important;
+      }
+      .empty-state {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        padding: 48px 16px;
         text-align: center;
       }
-      footer {
-        margin-top: 18px;
-        color: var(--muted);
-        font-size: 0.82rem;
+      .empty-state p {
+        margin: 0;
+        color: var(--ink-2);
+        font-size: 13.5px;
+      }
+      .empty-state .empty-title {
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 20px;
+      }
+      .empty-state button,
+      .empty-state a {
+        margin-top: 8px;
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 12.5px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .empty-state button {
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .empty-state button:hover,
+      .empty-state a:hover {
+        color: var(--ink);
+      }
+
+      /* Footer */
+      .site-foot {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 24px;
+        margin-top: 64px;
+        padding: 32px 0 40px;
+        border-top: 1px solid var(--rule);
+      }
+      .foot-brand {
+        margin: 0 0 2px;
+        font-family: var(--serif);
+        font-size: 16px;
+      }
+      .foot-note {
+        max-width: 64ch;
+        margin: 0;
+        color: var(--ink-3);
+        font-size: 12px;
+      }
+      .foot-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-self: start;
+        gap: 16px;
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      .foot-links a {
+        color: var(--ink-2);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+      }
+      .foot-links a:hover {
+        color: var(--ink);
+        border-color: var(--rule);
+      }
+      .foot-meta {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .hero-copy,
+        .ledger {
+          animation: rise 420ms cubic-bezier(0.2, 0.6, 0.2, 1) both;
+        }
+        .ledger {
+          animation-delay: 60ms;
+        }
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 40px;
+          padding: 52px 0 44px;
+        }
+        .ledger {
+          max-width: 560px;
+        }
+        h1 {
+          max-width: 16ch;
+        }
+      }
+      @media (max-width: 700px) {
+        .wrap {
+          width: calc(100% - 40px);
+        }
+        .masthead-inner {
+          min-height: 56px;
+        }
+        .nav {
+          gap: 16px;
+          font-size: 12.5px;
+        }
+        .nav .wide-only {
+          display: none;
+        }
+        .hero {
+          padding: 40px 0 36px;
+        }
+        h1 {
+          font-size: clamp(2.1rem, 9vw, 2.6rem);
+        }
+        .lede {
+          font-size: 15px;
+        }
+        .figures > div {
+          padding: 0 16px;
+        }
+        .figures dd {
+          font-size: 24px;
+        }
+        .catalog-head {
+          padding-top: 28px;
+        }
+        .catalog-head h2 {
+          font-size: 24px;
+        }
+        .search-field {
+          flex-basis: 100%;
+          max-width: none;
+        }
+        .search-field kbd {
+          display: none;
+        }
+        .select-field {
+          flex: 1;
+        }
+        table,
+        thead,
+        tbody,
+        tr,
+        td {
+          display: block;
+        }
+        thead {
+          display: none;
+        }
+        tbody tr {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          gap: 2px 8px;
+          padding: 14px 0;
+          border-bottom: 1px solid var(--rule-soft);
+        }
+        tbody tr:last-child {
+          border-bottom: 1px solid var(--rule);
+        }
+        tbody tr:last-child td {
+          border-bottom: 0;
+        }
+        tbody td {
+          padding: 0;
+          border: 0;
+        }
+        td.year {
+          font-family: var(--serif);
+          font-size: 20px;
+          line-height: 1.1;
+        }
+        td.day::before {
+          content: '·';
+          margin-right: 8px;
+          color: var(--ink-3);
+        }
+        td.questions {
+          margin-left: auto;
+        }
+        td.questions::after {
+          content: ' questões';
+          color: var(--ink-3);
+          font-family: var(--sans);
+          font-size: 11px;
+        }
+        td.files {
+          flex-basis: 100%;
+          margin-top: 4px;
+          text-align: left;
+        }
+        td.files a {
+          display: inline-block;
+          margin: 0 20px 0 0;
+          padding: 6px 0;
+          font-size: 12px;
+        }
+        tbody tr:hover {
+          background: transparent;
+        }
+        .site-foot {
+          grid-template-columns: 1fr;
+          margin-top: 48px;
+        }
       }
     </style>
   </head>
   <body>
-    <main>
-      <header>
-        <p class="eyebrow">API VESTIBULAR</p>
-        <h1>Acervo de provas</h1>
-        <p class="summary" id="summary">Carregando…</p>
-        <p class="note">
-          Esta é a versão estática do acervo: um arquivo JSON por prova, com enunciados,
-          alternativas, gabaritos e imagens. A API REST completa (Node/Hono) está no
-          <a href="https://github.com/Thg1337/API-VESTIBULAR">repositório</a>.
-        </p>
-      </header>
+    <a class="skip" href="#catalogo">Ir para o catálogo</a>
 
-      <section class="controls" aria-label="Filtros">
-        <label>
-          Buscar
-          <input id="filter" type="search" placeholder="ano, banca ou dia" autocomplete="off" />
-        </label>
-        <label>
-          Fonte
-          <select id="source">
-            <option value="">Todas</option>
-          </select>
-        </label>
+    <header class="masthead">
+      <div class="wrap masthead-inner">
+        <a class="wordmark" href="./">API Vestibular</a>
+        <nav class="nav" aria-label="Principal">
+          <a href="https://github.com/Thg1337/API-VESTIBULAR">Repositório</a>
+          <a class="wide-only" href="https://github.com/Thg1337/API-VESTIBULAR/blob/main/docs/INTEGRACAO.md"
+            >Integração</a
+          >
+          <a href="./index.json">index.json</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="kicker">Acervo estático · ENEM, Fuvest, UFRN e FGV</p>
+          <h1 id="hero-title">Um acervo de provas, aberto por inteiro</h1>
+          <p class="lede">
+            Enunciados, alternativas, gabaritos e imagens em JSON, com a procedência de cada
+            questão documentada.
+          </p>
+          <div class="actions">
+            <a class="button" href="#catalogo">Explorar o acervo</a>
+            <a
+              class="text-link"
+              href="https://github.com/Thg1337/API-VESTIBULAR/blob/main/docs/INTEGRACAO.md"
+              >Como consumir
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M5 11 11 5M6 5h5v5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <dl class="figures" aria-label="Números do acervo">
+            <div>
+              <dt>Provas</dt>
+              <dd id="fig-exams">—</dd>
+            </div>
+            <div>
+              <dt>Questões</dt>
+              <dd id="fig-questions">—</dd>
+            </div>
+            <div>
+              <dt>Bancas</dt>
+              <dd id="fig-boards">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="ledger" aria-labelledby="ledger-title">
+          <div class="ledger-head">
+            <h2 id="ledger-title">Cobertura</h2>
+            <span class="ledger-note">questões por fonte</span>
+          </div>
+          <div class="ledger-rows" id="coverage">
+            <p class="ledger-loading">Carregando cobertura…</p>
+          </div>
+          <div class="ledger-foot">
+            <span><span id="fig-assets">—</span> imagens WebP</span>
+            <span><span id="fig-simulado">—</span> no modo simulado</span>
+          </div>
+        </aside>
       </section>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Ano</th>
-              <th>Fonte</th>
-              <th>Dia</th>
-              <th>Questões</th>
-              <th>Arquivos</th>
-            </tr>
-          </thead>
-          <tbody id="rows">
-            <tr>
-              <td class="empty" colspan="5">Carregando…</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <section class="catalog" id="catalogo" aria-labelledby="catalog-title">
+        <div class="catalog-head">
+          <div>
+            <p class="kicker">Catálogo</p>
+            <h2 id="catalog-title">Provas publicadas</h2>
+          </div>
+          <p class="count" id="count" aria-live="polite">Carregando…</p>
+        </div>
 
-      <footer>
-        <span id="meta"></span> ·
-        <a href="./index.json">index.json</a> ·
-        <a id="search-index">search-index.json</a> ·
-        <a href="./api-client.js">api-client.js</a> ·
-        <a href="./index.json.gz">index.json.gz</a>
+        <div class="toolbar" role="search">
+          <label class="field search-field">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.25" />
+              <path d="m10.2 10.2 3 3" stroke-linecap="round" />
+            </svg>
+            <span class="visually-hidden">Buscar provas</span>
+            <input
+              id="filter"
+              type="search"
+              placeholder="Ano, banca ou dia"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <label class="field select-field">
+            <span class="visually-hidden">Filtrar por fonte</span>
+            <select id="source">
+              <option value="">Todas as fontes</option>
+            </select>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </label>
+          <button class="clear" id="clear" type="button" hidden>Limpar</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">
+              Provas disponíveis para consulta e download em JSON
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Ano</th>
+                <th scope="col">Banca</th>
+                <th scope="col">Dia</th>
+                <th scope="col" class="questions">Questões</th>
+                <th scope="col" class="files">Arquivos</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr>
+                <td class="empty-cell" colspan="5">
+                  <div class="empty-state">
+                    <p class="empty-title">Carregando catálogo…</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="site-foot">
+        <div>
+          <p class="foot-brand">API Vestibular</p>
+          <p class="foot-note">
+            Versão estática do acervo. A API REST completa (Node/Hono) está no repositório. Código
+            MIT; dados com status de licença por banca.
+          </p>
+        </div>
+        <nav class="foot-links" aria-label="Recursos">
+          <a href="./index.json">index.json</a>
+          <a id="search-index" href="./search-index.json">índice de busca</a>
+          <a href="./api-client.js">api-client.js</a>
+          <a href="https://github.com/Thg1337/API-VESTIBULAR">GitHub</a>
+        </nav>
+        <p class="foot-meta" id="meta"></p>
       </footer>
     </main>
 
     <script>
-      const labels = {
-        'enem.dev': 'ENEM (enem.dev)',
-        inep: 'ENEM (INEP)',
-        fuvest: 'Fuvest',
-        fgv: 'FGV',
-        ufrn: 'UFRN',
+      const sourceMeta = {
+        'enem.dev': { board: 'ENEM', origin: 'enem.dev' },
+        inep: { board: 'ENEM', origin: 'INEP' },
+        fuvest: { board: 'Fuvest', origin: null },
+        fgv: { board: 'FGV', origin: null },
+        ufrn: { board: 'UFRN', origin: null },
       };
+      const sourceOrder = ['enem.dev', 'inep', 'fuvest', 'fgv', 'ufrn'];
       const number = new Intl.NumberFormat('pt-BR');
       const rows = document.querySelector('#rows');
-      const summary = document.querySelector('#summary');
-      const meta = document.querySelector('#meta');
+      const count = document.querySelector('#count');
       const filter = document.querySelector('#filter');
       const source = document.querySelector('#source');
+      const clear = document.querySelector('#clear');
+      const coverage = document.querySelector('#coverage');
+      const meta = document.querySelector('#meta');
       let exams = [];
 
-      function label(value) {
-        return labels[value] || value;
+      function metaFor(value) {
+        return sourceMeta[value] || { board: value, origin: null };
+      }
+
+      function displayName(value) {
+        const info = metaFor(value);
+        return info.origin ? `${info.board} (${info.origin})` : info.board;
       }
 
       function dayLabel(day) {
         return day === null ? 'Único' : `Dia ${day}`;
       }
 
+      function normalize(value) {
+        return value
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '');
+      }
+
+      function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function plural(value, singular, plural) {
+        return `${number.format(value)} ${value === 1 ? singular : plural}`;
+      }
+
+      function updateCount(visible, total) {
+        count.textContent =
+          visible === total
+            ? plural(total, 'prova', 'provas')
+            : `${number.format(visible)} de ${number.format(total)} provas`;
+      }
+
+      function renderCoverage(sources) {
+        const maximum = Math.max(...sources.map((item) => item.questions), 1);
+        const years = new Map();
+        for (const exam of exams) {
+          const current = years.get(exam.source) || { min: exam.year, max: exam.year };
+          current.min = Math.min(current.min, exam.year);
+          current.max = Math.max(current.max, exam.year);
+          years.set(exam.source, current);
+        }
+
+        const rank = (value) => {
+          const index = sourceOrder.indexOf(value);
+          return index === -1 ? sourceOrder.length : index;
+        };
+        const ordered = [...sources].sort((a, b) => rank(a.source) - rank(b.source));
+
+        coverage.replaceChildren();
+        for (const item of ordered) {
+          const info = metaFor(item.source);
+          const range = years.get(item.source);
+          const row = element('div', 'ledger-row');
+
+          const top = element('div', 'ledger-top');
+          const name = element('span', 'ledger-name', info.board);
+          if (info.origin) name.append(element('span', 'ledger-origin', info.origin));
+          const yearsLabel = element(
+            'span',
+            'ledger-years',
+            range && range.min !== range.max ? `${range.min}–${range.max}` : String(range?.min ?? ''),
+          );
+          top.append(name, yearsLabel);
+
+          const track = element('div', 'ledger-track');
+          const bar = element('span', 'ledger-bar');
+          bar.style.width = `${Math.max(6, (item.questions / maximum) * 100)}%`;
+          track.append(bar);
+
+          const bottom = element('div', 'ledger-bottom');
+          const examsLabel = element('span', '', plural(item.exams, 'prova', 'provas'));
+          const questionsLabel = element(
+            'span',
+            'questions',
+            plural(item.questions, 'questão', 'questões'),
+          );
+          bottom.append(examsLabel, questionsLabel);
+
+          row.append(top, track, bottom);
+          coverage.append(row);
+        }
+      }
+
+      function renderEmpty(message) {
+        rows.replaceChildren();
+        const tr = document.createElement('tr');
+        const cell = element('td', 'empty-cell');
+        cell.colSpan = 5;
+        const box = element('div', 'empty-state');
+        box.append(element('p', 'empty-title', message));
+        box.append(element('p', '', 'Ajuste o ano, a banca ou o dia.'));
+        const reset = element('button', '', 'Limpar filtros');
+        reset.type = 'button';
+        reset.addEventListener('click', clearFilters);
+        box.append(reset);
+        cell.append(box);
+        tr.append(cell);
+        rows.append(tr);
+      }
+
+      function clearFilters() {
+        filter.value = '';
+        source.value = '';
+        render();
+        filter.focus();
+      }
+
       function render() {
-        const term = filter.value.trim().toLowerCase();
+        const term = normalize(filter.value.trim());
         const chosen = source.value;
         const visible = exams.filter((exam) => {
           if (chosen && exam.source !== chosen) return false;
           if (!term) return true;
-          return `${exam.year} ${exam.source} ${label(exam.source)} ${dayLabel(exam.day)}`
-            .toLowerCase()
-            .includes(term);
+          const info = metaFor(exam.source);
+          const haystack = normalize(
+            `${exam.year} ${exam.source} ${info.board} ${info.origin || ''} ${dayLabel(exam.day)}`,
+          );
+          return haystack.includes(term);
         });
 
-        rows.replaceChildren();
+        clear.hidden = !filter.value && !chosen;
+
         if (visible.length === 0) {
-          const tr = document.createElement('tr');
-          const td = document.createElement('td');
-          td.className = 'empty';
-          td.colSpan = 5;
-          td.textContent = 'Nenhuma prova encontrada.';
-          tr.append(td);
-          rows.append(tr);
+          renderEmpty('Nenhuma prova encontrada');
+          updateCount(0, exams.length);
           return;
         }
 
+        const fragment = document.createDocumentFragment();
         for (const exam of visible) {
+          const info = metaFor(exam.source);
           const tr = document.createElement('tr');
-          const cells = [
-            String(exam.year),
-            label(exam.source),
-            dayLabel(exam.day),
-            number.format(exam.questions),
-          ];
-          for (const [index, value] of cells.entries()) {
-            const td = document.createElement('td');
-            if (index === 0 || index === 3) td.className = 'num';
-            td.textContent = value;
-            tr.append(td);
-          }
+          tr.append(element('td', 'year', String(exam.year)));
 
-          const files = document.createElement('td');
-          files.className = 'files';
-          for (const [text, href] of [
-            ['JSON', exam.json],
-            ['GZ', exam.gz],
+          const board = element('td');
+          board.append(element('span', 'board-name', info.board));
+          if (info.origin) board.append(element('span', 'origin', info.origin));
+
+          tr.append(board);
+          tr.append(element('td', 'day', dayLabel(exam.day)));
+          tr.append(element('td', 'questions', number.format(exam.questions)));
+
+          const files = element('td', 'files');
+          for (const [label, key] of [
+            ['json', 'json'],
+            ['gz', 'gz'],
           ]) {
-            const link = document.createElement('a');
-            link.textContent = text;
-            link.href = `./${href}`;
+            const link = element('a', '', label);
+            link.href = `./${exam[key]}`;
+            link.setAttribute(
+              'aria-label',
+              `${label.toUpperCase()} da prova de ${exam.year}, ${displayName(exam.source)}, ${dayLabel(exam.day)}`,
+            );
             files.append(link);
           }
           tr.append(files);
-          rows.append(tr);
+          fragment.append(tr);
         }
+
+        rows.replaceChildren(fragment);
+        updateCount(visible.length, exams.length);
+      }
+
+      function renderError(message) {
+        count.textContent = '—';
+        coverage.replaceChildren(element('p', 'ledger-loading', 'Não foi possível carregar a cobertura.'));
+        rows.replaceChildren();
+        const tr = document.createElement('tr');
+        const cell = element('td', 'empty-cell');
+        cell.colSpan = 5;
+        const box = element('div', 'empty-state');
+        box.append(element('p', 'empty-title', message));
+        box.append(element('p', '', 'Verifique o index.json e recarregue a página.'));
+        const link = element('a', '', 'Abrir index.json');
+        link.href = './index.json';
+        box.append(link);
+        cell.append(box);
+        tr.append(cell);
+        rows.append(tr);
+      }
+
+      function isEditable(target) {
+        if (!(target instanceof HTMLElement)) return false;
+        return (
+          target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+        );
       }
 
       async function load() {
@@ -287,33 +1172,79 @@
           const response = await fetch('./index.json', { cache: 'no-store' });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const data = await response.json();
-          exams = data.exams;
-          document.querySelector('#search-index').href = data.searchIndex;
-          summary.textContent = `${number.format(data.totalExams)} provas · ${number.format(
-            data.totalQuestions,
-          )} questões · ${new Set(exams.map((exam) => exam.source)).size} fontes`;
-          meta.textContent = `Gerado em ${new Date(data.generatedAt).toLocaleString('pt-BR')} · base de imagens: ${data.assetBase}`;
+          if (!Array.isArray(data.exams)) throw new Error('Índice sem lista de provas');
 
-          const sources = [...new Set(exams.map((exam) => exam.source))].sort();
-          for (const value of sources) {
+          const boardRank = new Map([
+            ['ENEM', 0],
+            ['Fuvest', 1],
+            ['FGV', 2],
+            ['UFRN', 3],
+          ]);
+          exams = [...data.exams].sort((a, b) => {
+            return (
+              b.year - a.year ||
+              (boardRank.get(metaFor(a.source).board) ?? 99) -
+                (boardRank.get(metaFor(b.source).board) ?? 99) ||
+              (a.day ?? 0) - (b.day ?? 0) ||
+              a.id - b.id
+            );
+          });
+          document.querySelector('#fig-exams').textContent = number.format(data.totalExams);
+          document.querySelector('#fig-questions').textContent = number.format(data.totalQuestions);
+          const boards = new Set(data.exams.map((exam) => metaFor(exam.source).board));
+          document.querySelector('#fig-boards').textContent = number.format(boards.size);
+          document.querySelector('#fig-assets').textContent = number.format(data.totalAssets);
+          document.querySelector('#fig-simulado').textContent = number.format(
+            data.totalSimuladoQuestions,
+          );
+
+          const searchIndex = document.querySelector('#search-index');
+          searchIndex.href = data.searchIndex;
+          searchIndex.title = data.searchIndex;
+
+          meta.textContent = `Gerado em ${new Date(data.generatedAt).toLocaleString('pt-BR')} · ${number.format(
+            data.totalAlternatives,
+          )} alternativas · imagens em ${data.assetBase}`;
+
+          renderCoverage(data.sources || []);
+
+          const present = new Set(exams.map((exam) => exam.source));
+          const ordered = [
+            ...sourceOrder.filter((value) => present.has(value)),
+            ...[...present].filter((value) => !sourceOrder.includes(value)).sort(),
+          ];
+          for (const value of ordered) {
             const option = document.createElement('option');
             option.value = value;
-            option.textContent = label(value);
+            option.textContent = displayName(value);
             source.append(option);
           }
+
           filter.addEventListener('input', render);
           source.addEventListener('change', render);
+          clear.addEventListener('click', clearFilters);
+
+          document.addEventListener('keydown', (event) => {
+            if (
+              event.key === '/' &&
+              !event.metaKey &&
+              !event.ctrlKey &&
+              !event.altKey &&
+              !isEditable(document.activeElement)
+            ) {
+              event.preventDefault();
+              filter.focus();
+            }
+            if (event.key === 'Escape' && document.activeElement === filter && filter.value) {
+              filter.value = '';
+              render();
+            }
+          });
+
           render();
         } catch (error) {
-          summary.textContent = 'Não foi possível carregar o índice.';
-          rows.innerHTML = '';
-          const tr = document.createElement('tr');
-          const td = document.createElement('td');
-          td.className = 'empty';
-          td.colSpan = 5;
-          td.textContent = `Erro ao carregar index.json: ${error.message}`;
-          tr.append(td);
-          rows.append(tr);
+          renderError('Não foi possível carregar o catálogo');
+          meta.textContent = `Erro ao ler index.json: ${error.message}`;
         }
       }
 
