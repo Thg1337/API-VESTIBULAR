@@ -34,7 +34,7 @@ Páginas oficiais lidas (URLs reais, descobertas a partir de `https://www.fuvest
 ## Situação
 
 - Licença: **INCERTO** (não há termo oficial de reuso), com publicação autorizada pelo responsável do projeto em 2026-12-06; `publish = 1` no banco.
-- Ingestão concluída: **3.012 questões em 57 exames/dias**, 2.890 com gabarito verificado; PDFs processados um por vez em `data/tmp` e apagados. Restam 119 questões não anuladas sem gabarito (1977, 1985, 1993 e 1995), além de 3 anuladas.
+- Ingestão concluída: **3.049 questões em 57 exames/dias**, 2.932 com gabarito verificado; PDFs processados um por vez em `data/tmp` e apagados. Restam 114 questões não anuladas sem gabarito (105 de 1977 e 9 de 1985), além de 3 anuladas.
 - OCR local (Tesseract 5.4, português) usado somente quando a extração de texto falhou; resultados em `reports/fuvest_ocr.md` e `reports/fuvest_dia1_recuperado.md`.
 - A 1ª fase usa 5 alternativas (confirmado nos PDFs). Anos sem gabarito publicado ficam com `answer = null` e `review_status = 'revisar'`.
 - Cobertura parcial em parte dos anos 1980–1997 por layout em subcolunas ou digitalização de baixa qualidade; nenhum dado foi inventado.

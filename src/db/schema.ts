@@ -3,6 +3,7 @@ import {
   check,
   index,
   integer,
+  primaryKey,
   real,
   sqliteTable,
   text,
@@ -137,11 +138,68 @@ export const assets = sqliteTable(
     originalBytes: integer('original_bytes').notNull().default(0),
   },
   (table) => [
-    uniqueIndex('assets_hash_unique').on(table.hash),
+    index('assets_hash_idx').on(table.hash),
+    index('assets_question_letter_idx').on(table.questionId, table.alternativeLetter),
+    uniqueIndex('assets_question_stem_hash_unique').on(table.questionId, table.hash)
+      .where(sql`${table.alternativeLetter} is null`),
+    uniqueIndex('assets_question_alternative_hash_unique').on(table.questionId, table.alternativeLetter, table.hash)
+      .where(sql`${table.alternativeLetter} is not null`),
     check(
       'assets_alternative_letter_check',
       sql`${table.alternativeLetter} is null or ${table.alternativeLetter} in ('A', 'B', 'C', 'D', 'E')`,
     ),
+  ],
+);
+
+export const simuladoExclusions = sqliteTable('simulado_exclusions', {
+  questionId: integer('question_id').primaryKey().references(() => questions.id, { onDelete: 'cascade' }),
+  reason: text('reason').notNull(),
+  sourceUrl: text('source_url').notNull(),
+});
+
+export const sharedContexts = sqliteTable(
+  'shared_contexts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id')
+      .notNull()
+      .references(() => exams.id, { onDelete: 'cascade' }),
+    // Chave estavel para o script de dados poder reexecutar sem duplicar.
+    slug: text('slug').notNull(),
+    kind: text('kind').notNull().default('texto'),
+    title: text('title'),
+    statementHtml: text('statement_html').notNull(),
+    statementText: text('statement_text').notNull(),
+    numberStart: integer('number_start').notNull(),
+    numberEnd: integer('number_end').notNull(),
+  },
+  (table) => [
+    uniqueIndex('shared_contexts_exam_slug_unique').on(table.examId, table.slug),
+    index('shared_contexts_exam_numbers_idx').on(table.examId, table.numberStart, table.numberEnd),
+    check(
+      'shared_contexts_kind_check',
+      sql`${table.kind} in ('texto', 'imagem', 'tabela', 'misto')`,
+    ),
+    check('shared_contexts_numbers_check', sql`${table.numberStart} <= ${table.numberEnd}`),
+  ],
+);
+
+export const questionSharedContexts = sqliteTable(
+  'question_shared_contexts',
+  {
+    questionId: integer('question_id')
+      .notNull()
+      .references(() => questions.id, { onDelete: 'cascade' }),
+    contextId: integer('context_id')
+      .notNull()
+      .references(() => sharedContexts.id, { onDelete: 'cascade' }),
+    // holder = questao que ja traz o material no enunciado; dependent = recebe via API.
+    role: text('role').notNull().default('dependent'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.questionId, table.contextId] }),
+    index('question_shared_contexts_context_idx').on(table.contextId),
+    check('question_shared_contexts_role_check', sql`${table.role} in ('holder', 'dependent')`),
   ],
 );
 
@@ -175,3 +233,5 @@ export type Exam = typeof exams.$inferSelect;
 export type Question = typeof questions.$inferSelect;
 export type Alternative = typeof alternatives.$inferSelect;
 export type Asset = typeof assets.$inferSelect;
+export type SharedContext = typeof sharedContexts.$inferSelect;
+export type QuestionSharedContext = typeof questionSharedContexts.$inferSelect;

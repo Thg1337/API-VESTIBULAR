@@ -28,6 +28,7 @@
     "storage:report": "tsx scripts/storage-report.ts",
     "import:inep": "tsx src/inep/import.ts",
     "reports:rebuild": "tsx tools/rebuild-report.ts",
+    "fuvest:2021-context": "tsx scripts/fuvest-2021-shared-context.ts",
     "fuvest:import": "tsx src/fuvest/import.ts",
     "ufrn:import": "tsx src/ufrn/import.ts",
     "fgv:import": "tsx src/fgv/import.ts"

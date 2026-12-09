@@ -32,6 +32,15 @@ const questionRows = db
   .all() as Array<{ id: number; statement_html: string }>;
 for (const row of questionRows) addHtmlRefs(row.id, row.statement_html);
 
+const contextRows = db
+  .prepare("select id, statement_html from shared_contexts where statement_html like '%/assets/%'")
+  .all() as Array<{ id: number; statement_html: string }>;
+for (const row of contextRows) {
+  for (const match of row.statement_html.matchAll(/\/assets\/[A-Za-z0-9._/-]+/g)) {
+    addRef(match[0], `sharedContext:${row.id}`);
+  }
+}
+
 const alternativeRows = db
   .prepare("select question_id, text from alternatives where text like '%/assets/%'")
   .all() as Array<{ question_id: number; text: string }>;

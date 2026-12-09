@@ -114,7 +114,7 @@ function fixtureDatabase(): Database.Database {
       examId: 2,
       number: 8,
       area: 'humanas',
-      statement: 'A fotossíntese também aparece no enunciado do ENEM.',
+      statement: 'A fotossíntese e as energias renováveis aparecem no enunciado do ENEM.',
       answer: 'A',
     },
   ];
@@ -172,6 +172,8 @@ describe('busca textual', () => {
   it('sanitiza a consulta FTS5', () => {
     expect(toFtsQuery('COVID-19')).toBe('"covid" AND "19"');
     expect(toFtsQuery('fotossíntese')).toBe('"fotossintese"');
+    expect(toFtsQuery('\uF7BFpor')).toBe('"\uF7BFpor"');
+    expect(toFtsQuery('µm')).toBe('"μm"');
     expect(toFtsQuery('  ')).toBeNull();
     expect(toFtsQuery('!!!')).toBeNull();
   });
@@ -219,6 +221,35 @@ describe('busca textual', () => {
     const { status, body } = await getJson('/v1/search?q=%21%21%21');
     expect(status).toBe(200);
     expect(total(body)).toBe(0);
+  });
+
+  it('exige token inteiro: energia não casa com energias', async () => {
+    const exata = await getJson('/v1/search?q=energia');
+    expect(total(exata.body)).toBe(1);
+    expect((exata.body.data as Array<{ id: number }>)[0]?.id).toBe(1);
+
+    const plural = await getJson('/v1/search?q=energias');
+    expect(total(plural.body)).toBe(1);
+    expect((plural.body.data as Array<{ id: number }>)[0]?.id).toBe(8);
+  });
+
+  it('aplica filtros explícitos em AND com o texto, inclusive simulado=false', async () => {
+    const porInstituicao = await getJson('/v1/search?q=fotossintese&institution=inep');
+    expect(total(porInstituicao.body)).toBe(1);
+    expect((porInstituicao.body.data as Array<{ id: number }>)[0]?.id).toBe(8);
+
+    const porExamId = await getJson('/v1/search?q=fotossintese&examId=2');
+    expect(total(porExamId.body)).toBe(1);
+    expect((porExamId.body.data as Array<{ id: number }>)[0]?.id).toBe(8);
+
+    const naoVerificada = await getJson('/v1/search?q=gabarito&answerVerified=false');
+    expect(total(naoVerificada.body)).toBe(1);
+    expect((naoVerificada.body.data as Array<{ id: number }>)[0]?.id).toBe(7);
+
+    const semSimulado = await getJson('/v1/search?q=anulada&simulado=false');
+    expect(total(semSimulado.body)).toBe(1);
+    expect((semSimulado.body.data as Array<{ id: number }>)[0]?.id).toBe(6);
+    expect(total((await getJson('/v1/search?q=anulada&simulado=true')).body)).toBe(0);
   });
 });
 
@@ -300,7 +331,24 @@ describe('filtro para simulados', () => {
     };
     const searchParameters = doc.paths['/v1/search']?.get?.parameters ?? [];
     expect(searchParameters.map((parameter) => parameter.name)).toEqual(
-      expect.arrayContaining(['q', 'institution', 'year', 'area', 'simulado']),
+      expect.arrayContaining([
+        'q',
+        'examId',
+        'institution',
+        'year',
+        'area',
+        'source',
+        'day',
+        'subject',
+        'topic',
+        'language',
+        'questionType',
+        'answer',
+        'status',
+        'hasImage',
+        'answerVerified',
+        'simulado',
+      ]),
     );
     expect(searchParameters.find((parameter) => parameter.name === 'simulado')?.schema?.type).toBe(
       'boolean',

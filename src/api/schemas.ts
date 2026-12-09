@@ -32,6 +32,17 @@ export const AssetSchema = z
   })
   .openapi('Asset');
 
+export const SharedContextSchema = z
+  .object({
+    id: z.number().int(),
+    kind: z.enum(['texto', 'imagem', 'tabela', 'misto']),
+    title: z.string().nullable(),
+    statementHtml: z.string(),
+    statementText: z.string(),
+    questionNumbers: z.array(z.number().int()),
+  })
+  .openapi('SharedContext');
+
 export const QuestionSchema = z
   .object({
     id: z.number().int(),
@@ -56,6 +67,12 @@ export const QuestionSchema = z
           'true quando a questão é múltipla escolha, não está anulada, tem gabarito verificado ' +
           'e todas as alternativas são utilizáveis (texto ou imagem vinculada à letra).',
       }),
+    sharedContext: SharedContextSchema.nullable().openapi({
+      description:
+        'Material (texto, imagem ou tabela) compartilhado com outras questões da mesma prova. ' +
+        'Preenchido nas questões dependentes; a questão que já traz o material no enunciado ' +
+        'continua com statementHtml/statementText intactos e este campo null.',
+    }),
     alternatives: z.array(AlternativeSchema),
     assets: z.array(AssetSchema),
   })
@@ -115,7 +132,7 @@ export const ExamIdParamsSchema = z.object({
 
 export const ExamListQuerySchema = PaginationQuerySchema.extend({
   institution: z.string().max(50).optional().openapi({
-    description: 'Slug da instituição (ex.: fuvest, fgv, ufrn, inep).',
+    description: 'Slug da instituição (ex.: fuvest, fgv, ufrn).',
     example: 'fuvest',
   }),
   source: z.string().max(50).optional().openapi({
@@ -209,8 +226,14 @@ export const RandomQuerySchema = z.object({
 
 export const SearchQuerySchema = PaginationQuerySchema.extend({
   q: z.string().min(1).max(200).openapi({
-    description: 'Texto livre. Acentos, caixa e hífens são normalizados antes do FTS5.',
+    description:
+      'Texto livre. Acentos, caixa e hífens são normalizados antes do FTS5. ' +
+      'Cada termo precisa existir como token inteiro no enunciado; filtros explícitos não entram no texto.',
     example: 'COVID-19',
+  }),
+  examId: z.coerce.number().int().min(1).optional().openapi({
+    description: 'Id exato da prova.',
+    example: 181,
   }),
   institution: z.string().max(50).optional().openapi({
     description: 'Slug da instituição.',
@@ -229,5 +252,13 @@ export const SearchQuerySchema = PaginationQuerySchema.extend({
   }),
   source: z.string().max(50).optional().openapi({ example: 'fuvest' }),
   day: z.coerce.number().int().min(1).optional(),
+  subject: z.string().max(200).optional(),
+  topic: z.string().max(200).optional(),
+  language: z.string().max(50).optional(),
+  questionType: z.enum(QUESTION_TYPES).optional(),
+  answer: z.enum(['A', 'B', 'C', 'D', 'E']).optional(),
+  status: z.enum(['ok', 'anulada']).optional(),
+  hasImage: z.stringbool().optional().openapi({ type: 'boolean' }),
+  answerVerified: z.stringbool().optional().openapi({ type: 'boolean' }),
   simulado: z.stringbool().optional().openapi({ type: 'boolean' }),
 });

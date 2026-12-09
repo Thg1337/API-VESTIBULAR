@@ -1,6 +1,84 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-08 (local; última publicação em `45e031a`)
+Atualizado em: 2026-12-09 (publicação desta rodada em andamento)
+
+## Atualização 2026-12-09 — lacunas ENEM, reparo Fuvest e publicação
+
+- **Lacunas ENEM fechadas:** 23 questões inseridas e 1 corrigida, todas com texto e alternativas oficiais. Entraram 2009 q101 (anulada, reutiliza o asset da q100), 2011 q180 e q91–q95 (espanhol/inglês), 2013 q64, 2015 q95 (espanhol) e q145, 2016 q47 e q93 (espanhol), 2018 q62, 2019 q5 (inglês), q98, q100 e q128, 2020 q5 (inglês), 2021 q105 e q175, 2023 q34, q132 e q174. A 2020 q5 espanhol foi corrigida para `area=linguagens` e `external_id=2020:5:espanhol`. IDs de 9637 a 9659; a 2023 q132 **não** é anulada (gabarito oficial E).
+- **Assets das lacunas:** 20 vínculos (19 arquivos novos e o reuso da 2009 q100), com recortes oficiais dos PDFs do INEP. A 2021 q105 tem 8 assets (figura principal, dois ícones inline e alternativas A–E); a 2023 q132 tem 5 alternativas visuais. `alt_text` e `has_image` foram preenchidos/ajustados: 1.819 `alt_text`, 16 flags ligadas, 1 desligada e 1.116 atributos `alt` de `<img>` em 976 questões.
+- **Fuvest 1993–1996:** 14 questões reimportadas com enunciado, alternativas e gabarito oficiais — 1993 q12/q30, 1994 q1/q2/q3/q55/q72, 1995 q10/q20/q21/q26/q62 e 1996 q8/B.08 e q10/B.10. A revisão final corrigiu uma frase omitida no contexto compartilhado de 1994 q2/q3 e um ajuste de caixa em 1995 q10. Gabaritos alterados: 1994 q2 D→A, q3 C→E, q55 E→D; 1995 q20 B→A; 1996 q8 B→E, q10 E→C; 1993 q12/q30 NULL→A/B.
+- **Imagens:** o pipeline processou 981 questões e 1.812 imagens (1.790 enviadas, 22 reaproveitadas). As 13 falhas de BMP foram recuperadas com `recover-bmp-images.ts` (3 enunciados e 10 alternativas). Cinco WebP obsoletos, sem referência, foram removidos. `audit:assets` fechou **2.881 referências / 2.881 arquivos, 0 faltando e 0 órfãos** (2.893 linhas de `assets`, 12 URLs compartilhadas).
+- **Estado final:** **93 provas, 7.400 questões, 36.688 alternativas, 2.893 vínculos de assets, 2.881 WebP e 7.236 questões em `simulado=true`**. Por fonte: enem.dev 2.764 questões/1.846 assets; Fuvest 3.049/606; FGV 720/78; INEP 555/258; UFRN 312/105. Fuvest: **3 anuladas, 2.932 verificadas e 114 não anuladas sem gabarito** (105 de 1977 e 9 de 1985). Restam **82 alternativas vazias em 38 questões**, sem texto nem asset, dependentes de reextração dos PDFs antigos.
+- **Busca e export:** reexportado com `PUBLIC_ASSET_BASE_URL=./assets`; catálogo com 7.400 entradas, 7.236 simulados, 36.688 alternativas e 2.893 assets. Índice v3 com **49.799 termos e 49.799 postings**; JSON total **19.223.556 bytes / 4.568.051 bytes gzip**; todas as **4.750** referências de asset no export são relativas a `./assets`. A paridade REST×estático fechou **310 verificações, 0 falhas**, percorrendo as 93 provas e todos os campos.
+- **Validação:** `typecheck`, `lint`, **135 testes em 14 arquivos**, `audit:assets`, `export:static` e `PRAGMA integrity_check=ok`; `foreign_key_check=0`.
+- **Backups desta rodada:** `data/tmp/enem_before_before_gap_apply_20261209T011115Z.db` (antes das lacunas 2009–2013), `..._before_gap_assets_20261209T011608Z.db` (antes dos assets), `..._before_html_alt_20261209T011745Z.db` (antes dos `alt`) e `..._before_fuvest_review_20261209T012051Z.db` (antes da revisão final Fuvest). Todos com `integrity_check=ok`.
+- **Publicação:** este estado foi commitado e enviado para `main` nesta rodada; o Deploy static publica o mesmo catálogo no GitHub Pages. Detalhes em [`reports/fechamento_lacunas_2026-12-09.md`](../reports/fechamento_lacunas_2026-12-09.md).
+
+## Atualização 2026-12-08 — ingestão, simulado e export validado
+
+- **Ingestão:** checkpoint, resposta, status, verificação e alternativas são transacionais. Os testes cobrem troca A → B, rollback, retomada e provas distintas por fonte. Os 2.024 gabaritos históricos conferiram com os manifestos. [Fontes oficiais por lote](../reports/fontes_enem_historico_2026-12-08.md).
+- **Acervo:** 32 dos 34 candidatos foram reparados com os cadernos oficiais. A distinção de capitalização do ID 5770 foi preservada e o ID 5981 ficou fora do simulado por divergência com a numeração oficial. Contextos das questões 6112, 6115 e 6116 foram conferidos. As questões 9217 e 9405 receberam artigos compartilhados, 3857 e 3405 receberam figuras, e 645 recebeu cinco imagens vinculadas por letra.
+- **Export e API:** o catálogo usa caminhos com hash, o export troca a saída após validá-la e copia apenas os assets referenciados pelo catálogo público. O CI valida o export, e o job de deploy concentra a permissão de publicação. A busca encontra `H₂CO₃` e `H2CO3` no ID 6089. A API revalida ETags via CORS, negocia compressão e usa o endereço da conexão no rate limit.
+- **Estado validado:** 93 provas, **7.377 questões**, **36.573 alternativas**, **1.052 vínculos de assets**, **1.059 WebP** e **7.212 questões elegíveis**. Passaram `typecheck`, `lint`, **135 testes**, `audit:assets` e `export:static` com `PUBLIC_ASSET_BASE_URL=./assets`. A cópia anterior está em `data/tmp/enem-auditoria-antes-2026-12-08.db`. A conferência final preservou IDs, numeração, idioma e gabaritos.
+- **Pendências:** reimportar o ID 5981 e conferir 710 URLs legadas de alternativas em 142 questões do ENEM antes de convertê-las em assets oficiais. [Relatório por etapa, IDs, fontes e medições](../reports/auditoria_correcao_2026-12-08.md).
+
+## Atualização 2026-12-08 — fechamento ENEM 2020–2022, revisão Fuvest 1993/1995 e busca
+
+- **ENEM 2020–2022:** os 12 itens do manifesto foram aplicados ao banco principal com backup e `PRAGMA integrity_check=ok`. O id 343 (2022 q157, anulada) foi marcado `answer_verified=1` com a evidência oficial “157 Anulado” do INEP. A frente ficou com **0 questões não anuladas sem gabarito verificado**.
+- **Fuvest antiga:** **3 respostas oficiais com conteúdo conferido** foram mantidas: 1993 q8 = **E** (id 5802), 1993 q44 = **D** (id 5804) e 1995 q58 = **A** (id 5975). Restam **116** pendências: **105 de 1977**, **9 de 1985** e **2 de 1993** (q12 id 4288 e q30 id 5803, com conteúdo OCR misnumerado/incompleto).
+- **Revisão de 1993:** a primeira rodada aplicou 5 respostas, mas a revisão mostrou que o registro q12 é o conteúdo da **q56 oficial** (não da q12, que é Física) e o q30 é o conteúdo da **q26 oficial** (não da q30, que é genética). As respostas A/B foram **revertidas**; os registros voltaram a `answer=NULL`, `answer_verified=0` e nenhuma alternativa correta. q8 e q44 tiveram enunciado e alternativas transcritos das páginas oficiais; 1995 q58 também era uma quimera de OCR e foi reparada. Detalhes em `data/tmp/agents/fuvest_gabaritos_antigos/report.md` e `data/tmp/agents/fuvest_q58_review/report.md`.
+- **Estado global:** 93 provas, **7.377 questões**, **36.573 alternativas**, **1.029 assets**, **1.036 WebP** e **7.213 questões em simulado** (enem.dev 2.735; FGV 717; Fuvest 2.899; INEP 550; UFRN 312). Fuvest: 3.049 questões, 3 anuladas, **2.930 verificadas** e **116 pendentes**. Permanecem 0 divergências `answer` × `is_correct` e 0 anuladas com resposta/alternativa correta.
+- **Export estático regenerado:** 93 provas, 7.377 questões, 36.573 alternativas, 1.029 assets e 7.213 simulados; `search-index.json` **3.122.693 bytes** / **1.293.934 bytes gzip**; JSON total **18.578.896 bytes** / **4.452.988 bytes gzip**. O cliente estático devolve a q8/q44/q58 reparadas e o índice foi reordenado antes da paginação.
+- **Paridade REST×estática:** **28/28 casos de ordem/tokenização e 37/37 casos de sequência completa com IDs idênticos** e **0 divergências de conjunto/ordem**, incluindo consulta vazia (7.377), `a` (6.181), `energia` (241), filtros de área/prova/ano/idioma, paginação e os casos de tokenização `por`, `u`, `cx`, `µ/μ`, `µm/μm`, `μg`, `φ/ϕ`, `ς/σ` e uso privado (`compare-order.ts --dist dist-static`). O vocabulário do índice estático ficou **idêntico ao FTS5**: **49.635 termos e 454.000 postings**, 0 termos só de um lado e 0 contagens divergentes. A comparação campo a campo do export fechou **7.377 questões, 36.573 alternativas, 1.029 assets e 1.036 referências WebP, com 0 problemas**.
+- **Validação:** `typecheck`, `lint`, **123 testes em 13 arquivos**, `audit:assets` (**1.036 referências / 1.036 arquivos, 0 faltando, 0 órfãos**) e `export:static` passaram; `PRAGMA integrity_check=ok`.
+- **Backups desta rodada:** `data/tmp/agents/enem_gabaritos_2020_2022/backup/enem-20261208T195917.984372Z.db` (antes dos 12 itens), `.../enem-20261208T200006.253593Z.db` (antes da q157), `data/tmp/agents/fuvest_gabaritos_antigos/backup/enem-20261208T200920.044192Z.db` (antes das 5 respostas da primeira rodada), `data/tmp/agents/fuvest_q58_review/backup/enem-20261208T201118.291792Z.db` (antes do reparo da q58) e `data/tmp/agents/fuvest_gabaritos_antigos/backup/enem-20261208T203721.008545Z.db` (antes do reparo de 1993 q8/q44 e da reversão de q12/q30); os snapshots de fechamento `data/tmp/enem_before_checkpoint_20261208T204928Z.db` e `data/tmp/enem_after_checkpoint_20261208T204928Z.db` registraram o estado final 3/116 e o checkpoint do WAL (`enem.db-wal` truncado para 0 byte). Todos com `integrity_check=ok`.
+- **Pendências reais:** 116 questões Fuvest (105 de 1977, 9 de 1985 e 2 de 1993 com conteúdo a reimportar); a 2023 q164 e as 3 anuladas Fuvest seguem fora do escopo de gabarito. Nada foi commitado, publicado ou enviado.
+- **Reauditoria final (somente leitura):** 28/28 casos de busca com sequência idêntica e vocabulário FTS5×estático sem divergência; ENEM 2009–2019 com 2.012 questões, 0 respostas não verificadas e 0 divergências; ENEM 2020–2022 12/12; Fuvest 2021 com 6 contextos/11 vínculos e 47/47 questões em paridade; Fuvest antiga 3/3 e 116 pendências; UFRN 5/5 questões e 22/22 assets. `export_parity.py` comparou 7.377 questões campo a campo com **0 problemas**. Relatório: `reports/reauditoria_2026-12-08.md`.
+
+## Atualização 2026-12-08 — contexto Fuvest 2021, UFRN visual, gabaritos ENEM 2009–2019 e busca v3
+
+### 1. Contexto compartilhado da Fuvest 2021
+
+- Migration `drizzle/0007_fuvest_2021_shared_context.sql` cria `shared_contexts` e `question_shared_contexts`; o campo `sharedContext` entrou no contrato REST, no export estático, na questão aleatória e nas listagens. `statementHtml` e `assets` das questões-base foram preservados.
+- O script `pnpm.cmd fuvest:2021-context` (`scripts/fuvest-2021-shared-context.ts`) é idempotente e aplicou **6 contextos e 11 vínculos** (6 questões-base + 5 dependentes):
+  - 56–58: base q58 (id 6104); q56/q57 ausentes no recorte;
+  - 59–60: base q59 (6105), dependente q60 (6106);
+  - 63–65: base q64 (6108), dependente q65; q63 ausente;
+  - 68–69: base q68 (6111), dependente q69;
+  - 72–74: base q72 (6114), dependentes q73 (6115) e q74 (6116);
+  - 78–80: base q78 (6118); q79/q80 ausentes.
+- O grupo 83–84 ficou de fora porque o material não tem marcador textual seguro (tabela/esquema) e a questão não existe no recorte. Reexecução confirmou os mesmos 6/11, sem duplicatas.
+
+### 2. Alternativas visuais UFRN
+
+- **22 recortes oficiais** (20 alternativas A–D + 2 figuras de enunciado) para 8392 (2011 d1 q4) e 8494–8497 (2012 d1 q1/q8/q20/q21), renderizados a 300 dpi e nomeados pelo SHA-256 em `data/assets/<2 hex>/<resto>.webp`.
+- Para 8392/8496/8497 o asset geral antigo foi removido; para 8494/8495 ele foi substituído pelo recorte de enunciado. Resultado: **20 assets de alternativa** e **2 de enunciado**, preservando `has_image` e `answer_verified`.
+- Estado: **1.029 assets** (350 de alternativa e 679 de enunciado) e **1.036 WebP**. As 5 questões passaram a ser elegíveis a simulado porque as alternativas visuais agora têm asset vinculado (`+5` sobre o estado anterior). Manifesto, recortes e `apply.py` idempotente estão em `data/tmp/agents/ufrn_alternativas/`; fonte: PDFs oficiais da UFRN.
+
+### 3. Gabaritos ENEM 2009–2019
+
+- **2.012 questões** com resposta e `answer_verified=0` foram conferidas contra os PDFs oficiais do INEP, sem pendências: **2.005 correspondências diretas, 6 correções e 1 anulação**.
+- Correções confirmadas visualmente: 2009 q120 D→C (id 2681); 2010 q112 A→C (2494) e q139 A→B (2521); 2011 q81 B→D (2279); 2012 q165 E→C (2183); 2018 q15 C→D (930).
+- 2018 q163 (id 1077) é anulada: `answer=NULL`, `status='anulada'`, `answer_verified=1`, nenhuma alternativa correta com `is_correct=1`.
+- 2009 q101 também é anulada oficialmente, mas não existe no banco. O banco de 2009 segue o caderno Azul; o parser por coordenadas corrigiu o desalinhamento causado pela q101. As dúvidas de idioma foram resolvidas pelo texto do enunciado: 2011 q91/q92/q94/q95, 2015 q95 e 2016 q93 já batiam com o gabarito do idioma.
+- Contagens por ano (verificadas): 2009 **179**, 2010 **185**, 2011 **179**, 2012 **184**, 2013 **184**, 2014 **185**, 2015 **183**, 2016 **183**, 2017 **185**, 2018 **184**, 2019 **181**. Restavam **12** não verificadas em 2020–2022 (3/8/1), fora do escopo daquela etapa; foram resolvidas na atualização mais recente.
+- O aplicador `apply_manifest.py` foi testado duas vezes em cópia e reexecutado no banco principal; a segunda execução no principal ficou em `already=2012`, sem alterações. O script agora cria backup pela API do SQLite quando encontra mudanças (a criação foi validada em cópia). Fonte: gabaritos oficiais do INEP em `data/tmp/agents/enem_gabaritos_2009_2019/` (`official_keys_all.json` e PDFs em `gab/`).
+
+### 4. Busca REST/estática v3
+
+- Regra única adotada nos dois lados: normalização **NFD**, sem acentos e sem caixa; tokenização `[\p{L}\p{N}\p{Co}]+` (com as dobras `µ→μ`, `ϕ→φ` e `ς→σ` do `unicode61`); cada termo da consulta precisa existir como **token inteiro** no enunciado, com **AND**; metadados só entram por filtro explícito; filtros são igualdades exatas em AND com o texto; `simulado=false` é o complemento explícito.
+- O índice v3 (`src/search/index-format.ts`) guarda linhas compactas, vocabulário e postings em base64 de deltas LEB128. O cliente lê exports v1, v2 e v3 e aplica a mesma regra de token inteiro. Novos filtros: `examId`, `subject`, `topic`, `language`, `questionType`, `answer`, `status`, `hasImage` e `answerVerified`.
+- Tamanhos: `search-index.json` **7.410.610 → 3.123.096 bytes** (−57,9%); gzip **1.844.434 → 1.294.177 bytes** (−29,8%); primeiro download **7.430.260 → 3.142.795 bytes** (−57,7%); gzip **1.846.409 → 1.296.178 bytes** (−29,8%).
+- Paridade real: **38 casos de busca, 310 verificações, 0 divergências**, comparando conjuntos de IDs e totais. `a` com paginação completa fechou **6.181 IDs** iguais. `energia` deu **241** nos dois lados; `energia + simulado=true` deu **234**; `energia + simulado=false` deu **7**. Antes da correção, o estático devolvia 250×241 no geral e 169×161 com `simulado=true`.
+- A comparação também percorreu as **93 provas**, **7.377 questões**, **36.573 alternativas** e **1.029 assets** campo a campo (incluindo `sharedContext`, alternativas, assets e HTML normalizado), sem divergências. Relatório: `reports/busca_paridade_agent.md`; documentação: `README.md`, `DEPLOY.md` e `docs/INTEGRACAO.md`.
+
+### Validação e estado final
+
+- Estado global: **93 provas, 7.377 questões, 36.573 alternativas, 1.029 assets, 1.036 WebP e 7.201 questões em `simulado=true`**. O salto de 5.185 para 7.201 vem das **2.011 questões ENEM** que passaram a ter gabarito verificado e das **5 questões UFRN** que ganharam alternativas visuais com asset (a anulada de 2018 não entra).
+- `typecheck`, `lint`, **116 testes em 13 arquivos**, `audit:assets` (**1.036 referências / 1.036 arquivos, 0 faltando, 0 órfãos**) e `export:static` com `PUBLIC_ASSET_BASE_URL=./assets` passaram. Export: 93 provas, 7.377 questões, 36.573 alternativas, 1.029 assets, 7.201 simulados; JSON total 18.580.950 bytes / 4.453.702 bytes gzip.
+- Backups relevantes: `data/tmp/enem_before_round4_20261208_154714.db` (início da rodada), `data/tmp/enem_before_apply_20261208_162728.db` (antes da migration e de todas as escritas; ponto de restauração íntegro) e `data/tmp/enem_after_round4_20261208T193821.229536Z.db` (estado final, criado pela API de backup do SQLite). O arquivo `data/tmp/agents/ufrn_alternativas/backup/enem-20261208T192804.292671Z.db` foi gerado com `copy2` e não capturou o WAL; é um snapshot íntegro anterior à migration, não um “pré-ENEM”. Todos os snapshots acima passaram `PRAGMA integrity_check=ok`.
+- Pendências naquele momento: as **12** respostas ENEM de 2020–2022 ainda estavam sem verificação e a Fuvest mantinha **119** questões não anuladas sem gabarito; ambas as frentes foram fechadas na atualização mais recente. A ordem dos resultados da busca foi unificada (ano desc/número/idioma/id na listagem e id asc na busca textual), com 15 casos reais e 0 divergências.
+- Nada foi commitado, enviado ou publicado nesta rodada.
 
 ## Atualização 2026-12-08 — fechamento das 18 questões visuais da Fuvest
 

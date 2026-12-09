@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import Database from 'better-sqlite3';
@@ -74,7 +74,7 @@ function createFixture(filename = ':memory:'): Fixture {
       'natureza',
       '<p>Questão sem figura</p>',
       'Questão sem figura',
-      0,
+      1,
     ).lastInsertRowid,
   );
 
@@ -145,7 +145,7 @@ describe('assets de questões INEP 2024', () => {
     expect(listed?.assets).toEqual([expectedAsset]);
   });
 
-  it('hasImage é falso e assets é vazio quando não há asset', async () => {
+  it('hasImage é falso quando a flag legada existe sem imagem disponível', async () => {
     const question = getQuestion(fixture.db, fixture.withoutAsset);
     expect(question?.hasImage).toBe(false);
     expect(question?.assets).toEqual([]);
@@ -175,25 +175,43 @@ describe('export estático de assets', () => {
       writeFileSync(join(tempRoot, 'scripts', 'static-api-client.js'), 'export {};\n');
 
       const local = createFixture(join(tempRoot, 'data', 'enem.db'));
+      local.db.exec(`
+        insert into institutions (id, slug, name, publish) values (10, 'privada', 'Privada', 0);
+        insert into exams (id, year, source, institution_id) values (10, 2030, 'fgv', 10);
+        insert into questions (id, external_id, source, exam_id, number, area, statement_html, statement_text)
+          values (10, 'privada:1', 'fgv', 10, 1, 'humanas',
+            '<img src="/assets/7a/privada.webp">', 'Texto privado');
+      `);
       local.db.close();
+      mkdirSync(join(tempRoot, 'data', 'assets', '7a'), { recursive: true });
+      for (const name of ['figura-2024.webp', 'privada.webp']) {
+        writeFileSync(join(tempRoot, 'data', 'assets', '7a', name), 'fixture');
+      }
 
       const assetBase = 'https://cdn.example.test/assets';
-      const result = spawnSync(process.execPath, [tsxCli, exportScript], {
+      const exportStatic = () => spawnSync(process.execPath, [tsxCli, exportScript], {
         cwd: tempRoot,
         encoding: 'utf8',
         timeout: 120_000,
         env: {
           ...process.env,
+          DB_PATH: join(tempRoot, 'data', 'enem.db'),
           PUBLIC_ASSET_BASE_URL: assetBase,
-          STATIC_COPY_ASSETS: 'false',
+          STATIC_COPY_ASSETS: 'true',
         },
       });
+      const result = exportStatic();
       if (result.status !== 0) {
         throw new Error(`export-static falhou:\n${result.stdout}\n${result.stderr}`);
       }
 
       const outDir = join(tempRoot, 'dist-static');
-      const exported = JSON.parse(readFileSync(join(outDir, '2024-inep-unico-1.json'), 'utf8')) as {
+      expect(existsSync(join(outDir, 'assets', '7a', 'figura-2024.webp'))).toBe(true);
+      expect(existsSync(join(outDir, 'assets', '7a', 'privada.webp'))).toBe(false);
+      const paths = JSON.parse(readFileSync(join(outDir, 'index.json'), 'utf8')) as {
+        exams: Array<{ json: string }>; searchIndex: string;
+      };
+      const exported = JSON.parse(readFileSync(join(outDir, paths.exams[0]!.json), 'utf8')) as {
         data: ApiQuestion[];
       };
       expect(exported.data).toHaveLength(2);
@@ -219,27 +237,46 @@ describe('export estático de assets', () => {
         totalQuestions: number;
       };
       expect(index.assetBase).toBe(assetBase);
+      expect(paths.exams).toHaveLength(1);
       expect(index.totalAssets).toBe(1);
       expect(index.totalQuestions).toBe(2);
 
-      const search = JSON.parse(readFileSync(join(outDir, 'search-index.json'), 'utf8')) as {
-        questions: Array<{
-          id: number;
-          hasImage: boolean;
-          searchText: string;
-          answerVerified: boolean;
-          questionType: string;
-          simulado: boolean;
-        }>;
+      const search = JSON.parse(readFileSync(join(outDir, paths.searchIndex), 'utf8')) as {
+        formatVersion: number;
+        rowFields: string[];
+        dictionaries: { questionType: Array<string | null> };
+        questions: Array<Array<number | string | null>>;
       };
+      expect(search.formatVersion).toBe(3);
+      const field = (name: string): number => {
+        const index = search.rowFields.indexOf(name);
+        expect(index).toBeGreaterThanOrEqual(0);
+        return index;
+      };
+      const idIndex = field('id');
+      const flagsIndex = field('flags');
+      const previewIndex = field('preview');
+      const questionTypeIndex = field('questionType');
       const withAssetSearch = search.questions.find(
-        (question) => question.id === local.withAsset,
+        (question) => question[idIndex] === local.withAsset,
       );
-      expect(withAssetSearch?.hasImage).toBe(true);
-      expect(withAssetSearch?.searchText).toBe('questao com figura');
-      expect(withAssetSearch?.answerVerified).toBe(true);
-      expect(withAssetSearch?.questionType).toBe('multipla_escolha');
-      expect(withAssetSearch?.simulado).toBe(true);
+      expect(withAssetSearch).toBeDefined();
+      const flags = Number(withAssetSearch?.[flagsIndex] ?? 0);
+      expect((flags & 1) !== 0).toBe(true); // hasImage
+      expect((flags & 2) !== 0).toBe(true); // answerVerified
+      expect((flags & 4) !== 0).toBe(true); // simulado
+      expect(withAssetSearch?.[previewIndex]).toBe('Questão com figura');
+      expect(
+        search.dictionaries.questionType[Number(withAssetSearch?.[questionTypeIndex])],
+      ).toBe('multipla_escolha');
+
+      const catalogBeforeFailure = readFileSync(join(outDir, 'index.json'));
+      rmSync(join(tempRoot, 'data', 'assets', '7a', 'figura-2024.webp'));
+      const failed = exportStatic();
+      expect(failed.status).not.toBe(0);
+      expect(failed.stderr).toContain('Asset público ausente ou vazio');
+      expect(readFileSync(join(outDir, 'index.json'))).toEqual(catalogBeforeFailure);
+      expect(existsSync(join(outDir, 'assets', '7a', 'figura-2024.webp'))).toBe(true);
     } finally {
       rmSync(tempRoot, { recursive: true, force: true });
     }

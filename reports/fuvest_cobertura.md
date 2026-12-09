@@ -2,7 +2,7 @@
 
 Instituicao: `fuvest`; `publish = 1`; `license_status = incerto`.
 
-**Total: 3.012 questoes em 57 exames/dias; 2.890 com gabarito oficial; 3 anuladas.**
+**Total: 3.049 questões em 57 exames/dias; 2.932 com gabarito oficial; 3 anuladas; 114 não anuladas sem gabarito (105 de 1977 e 9 de 1985).**
 
 | ano | dia | questoes | com gabarito | anuladas |
 |---|---|---|---|---|
@@ -24,9 +24,9 @@ Instituicao: `fuvest`; `publish = 1`; `license_status = incerto`.
 | 1990 | 1 | 8 | 8 | 0 |
 | 1991 | 1 | 10 | 10 | 0 |
 | 1992 | 1 | 9 | 9 | 0 |
-| 1993 | 1 | 4 | 0 | 0 |
+| 1993 | 1 | 4 | 4 | 0 |
 | 1994 | 1 | 5 | 5 | 0 |
-| 1995 | 1 | 4 | 3 | 0 |
+| 1995 | 1 | 4 | 4 | 0 |
 | 1995 | 2 | 4 | 4 | 0 |
 | 1996 | 1 | 2 | 2 | 0 |
 | 1998 | 1 | 72 | 72 | 0 |

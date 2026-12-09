@@ -139,18 +139,34 @@ const EXAM_ID_QUESTIONS_DESCRIPTION =
 
 const SEARCH_DESCRIPTION =
   'Busca textual no enunciado via FTS5, sem diferenciar maiúsculas nem acentos. ' +
+  'Dígitos subscritos e comuns são equivalentes: H₂CO₃ e H2CO3 encontram as mesmas questões. ' +
   'A consulta é sanitizada: COVID-19 vira "covid" AND "19" em vez de erro 400. ' +
-  'Aceita filtros de institution, year, area, source, day e simulado.';
+  'Cada termo precisa existir como token inteiro no enunciado (não casa "energia" ' +
+  'dentro de "energias" ou "bioenergia"). Filtros explícitos (examId, institution, ' +
+  'source, year, day, area, subject, topic, language, questionType, answer, status, ' +
+  'hasImage, answerVerified e simulado) são comparações exatas, aplicadas em AND com ' +
+  'o texto; um filtro nunca amplia nem substitui a busca textual.';
 
 const SIMULADO_DESCRIPTION =
   'Questões de múltipla escolha, não anuladas, com gabarito verificado e todas as alternativas ' +
   'utilizáveis (texto ou imagem vinculada à letra). O acervo completo continua disponível sem o filtro.';
 
 const ok = (schema: z.ZodTypeAny) => ({
-  200: { description: 'OK', content: { 'application/json': { schema } } },
+  200: {
+    description: 'OK',
+    headers: { ETag: { schema: { type: 'string' as const } } },
+    content: { 'application/json': { schema } },
+  },
+  304: {
+    description: 'Representação vigente conforme If-None-Match. Resposta sem corpo.',
+    headers: { ETag: { schema: { type: 'string' as const } } },
+  },
 });
 
-export function createApp(db: Database.Database) {
+export function createApp(
+  db: Database.Database,
+  connectionAddress: (context: Context) => string | undefined = () => undefined,
+) {
   const app = new OpenAPIHono({
     defaultHook: (result, c) => {
       if (!result.success) {
@@ -163,12 +179,11 @@ export function createApp(db: Database.Database) {
   app.use('*', async (c, next) => {
     c.header('Access-Control-Allow-Origin', '*');
     c.header('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    c.header('Access-Control-Allow-Headers', 'Content-Type');
+    c.header('Access-Control-Allow-Headers', 'Content-Type, If-None-Match, Cache-Control');
+    c.header('Access-Control-Expose-Headers', 'ETag, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset');
     if (c.req.method === 'OPTIONS') return c.body(null, 204);
 
-    const ip = c.req.header('x-forwarded-for')?.split(',')[0]?.trim()
-      ?? c.req.header('x-real-ip')
-      ?? 'local';
+    const ip = connectionAddress(c) ?? 'local';
     const now = Date.now();
     const bucket = buckets.get(ip);
     if (!bucket || bucket.resetAt <= now) {
@@ -196,8 +211,14 @@ export function createApp(db: Database.Database) {
   app.use('*', async (c, next) => {
     await next();
     const etag = c.res.headers.get('ETag');
-    if (c.res.status === 200 && etag && c.req.header('If-None-Match') === etag) {
-      c.res = new Response(null, { status: 304, headers: c.res.headers });
+    const condition = c.req.header('If-None-Match');
+    const tags = condition?.match(/(?:W\/)?"[^"]*"/g) ?? [];
+    if (['GET', 'HEAD'].includes(c.req.method) && c.res.status === 200 && etag && (
+      condition?.trim() === '*' || tags.some((tag) => tag.replace(/^W\//, '') === etag.replace(/^W\//, ''))
+    )) {
+      const headers = new Headers(c.res.headers);
+      headers.delete('Content-Length');
+      c.res = new Response(null, { status: 304, headers });
     }
   });
 

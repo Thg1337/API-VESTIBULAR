@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import Database from 'better-sqlite3';
@@ -7,16 +8,16 @@ import { loadOrFetchExam } from './cache.js';
 import { parseGabaritoText } from './gabarito.js';
 import {
   ensureExam,
+  hasCurrentQuestionCheckpoint,
   findQuestionId,
-  hasCheckpoint,
   questionKey,
-  storeAlternatives,
   storeQuestion,
 } from './store.js';
+import type { CheckpointSummary } from './store.js';
 import { validateQuestion } from './validate.js';
 import type { Letter, OfficialAnswers, SourceQuestion } from './types.js';
 
-const DB_PATH = resolve(process.cwd(), 'data', 'enem.db');
+const DB_PATH = resolve(process.cwd(), process.env.DB_PATH ?? 'data/enem.db');
 const REPORTS_DIR = resolve(process.cwd(), 'reports');
 const TMP_DIR = resolve(process.cwd(), 'data', 'tmp');
 const BASE = 'https://download.inep.gov.br/enem/provas_e_gabaritos';
@@ -99,7 +100,7 @@ function mergeOfficial(a: OfficialAnswers, b: OfficialAnswers): OfficialAnswers 
   return { byNumber, anuladas, byLanguage, sourceUrl: `${a.sourceUrl} + ${b.sourceUrl}` };
 }
 
-function serializeOfficial(official: OfficialAnswers): string {
+export function serializeOfficial(official: OfficialAnswers): string {
   return JSON.stringify({
     byNumber: [...official.byNumber],
     byLanguage: {
@@ -129,6 +130,35 @@ function deserializeOfficial(value: string): OfficialAnswers {
   };
 }
 
+function officialHash(official: OfficialAnswers): string {
+  return createHash('sha256').update(serializeOfficial(official)).digest('hex');
+}
+
+/**
+ * Resumo gravado no checkpoint de cada questão. Inclui o resultado da
+ * verificação contra o gabarito oficial e a origem desse gabarito: um
+ * checkpoint antigo (verified=false, status divergente ou fonte diferente)
+ * deixa de ser equivalente e a questão é reprocessada.
+ */
+export function checkpointForQuestion(
+  question: SourceQuestion,
+  options: {
+    verified: boolean;
+    status: 'ok' | 'anulada';
+    officialSource?: string | null;
+    gabaritoHash?: string | null;
+  },
+): CheckpointSummary {
+  return {
+    verified: options.verified,
+    status: options.status,
+    answer: options.status === 'anulada' ? null : question.correctAlternative,
+    source: 'enem.dev',
+    officialSource: options.officialSource ?? null,
+    gabaritoHash: options.gabaritoHash ?? null,
+  };
+}
+
 async function loadOfficialAnswers(
   db: Database.Database,
   year: number,
@@ -138,7 +168,10 @@ async function loadOfficialAnswers(
   const cached = db.prepare('select value from ingest_state where key = ?').get(cacheKey) as
     | { value: string }
     | undefined;
-  if (cached) return deserializeOfficial(cached.value);
+  if (cached) {
+    const answers = deserializeOfficial(cached.value);
+    if (answers.sourceUrl.includes(' + ')) return answers;
+  }
 
   const urls = gabaritoUrls(year);
   mkdirSync(TMP_DIR, { recursive: true });
@@ -146,7 +179,8 @@ async function loadOfficialAnswers(
   const bestByDay: OfficialAnswers[] = [];
   for (const day of ['D1', 'D2']) {
     let best: OfficialAnswers | null = null;
-    let bestScore = -1;
+    let bestScore = 0;
+    let ambiguous = false;
     for (const url of urls.filter((value) => value.includes(`_${day}_`))) {
       const path = resolve(TMP_DIR, `${basename(url)}`);
       try {
@@ -156,6 +190,11 @@ async function loadOfficialAnswers(
         if (currentScore > bestScore) {
           best = parsed;
           bestScore = currentScore;
+          ambiguous = false;
+        } else if (best && currentScore === bestScore &&
+          serializeOfficial({ ...parsed, sourceUrl: '' }) !==
+          serializeOfficial({ ...best, sourceUrl: '' })) {
+          ambiguous = true;
         }
       } catch {
         // URL inexistente para este ano: seguir para o próximo caderno.
@@ -164,15 +203,18 @@ async function loadOfficialAnswers(
       }
       await sleep(2000);
     }
-    if (best) bestByDay.push(best);
+    if (best && !ambiguous) bestByDay.push(best);
+    else if (ambiguous) console.warn(`Gabarito ${year} ${day}: cadernos empatados com respostas diferentes`);
   }
 
   if (bestByDay.length === 0) return null;
   const merged = bestByDay.reduce((acc, current) => mergeOfficial(acc, current));
-  db.prepare(
-    'insert into ingest_state (key, value, updated_at) values (?, ?, ?) ' +
-      'on conflict(key) do update set value = excluded.value, updated_at = excluded.updated_at',
-  ).run(cacheKey, serializeOfficial(merged), new Date().toISOString());
+  if (bestByDay.length === 2) {
+    db.prepare(
+      'insert into ingest_state (key, value, updated_at) values (?, ?, ?) ' +
+        'on conflict(key) do update set value = excluded.value, updated_at = excluded.updated_at',
+    ).run(cacheKey, serializeOfficial(merged), new Date().toISOString());
+  }
   console.log(`Gabarito oficial ${year}: ${bestByDay.map((item) => item.sourceUrl.split('/').pop()).join(' + ')}`);
   return merged;
 }
@@ -189,6 +231,7 @@ interface YearReport {
   divergences: number;
   checked: number;
   cached: boolean;
+  officialSource: string | null;
 }
 
 async function ingestYear(
@@ -199,6 +242,7 @@ async function ingestYear(
   const { bundle, cached } = await loadOrFetchExam(year);
   const official = await loadOfficialAnswers(db, year, bundle.questions);
   const examId = ensureExam(db, year);
+  const gabaritoHash = official ? officialHash(official) : null;
 
   const report: YearReport = {
     year,
@@ -212,6 +256,7 @@ async function ingestYear(
     divergences: 0,
     checked: 0,
     cached,
+    officialSource: official?.sourceUrl ?? null,
   };
 
   for (const question of bundle.questions) {
@@ -223,7 +268,18 @@ async function ingestYear(
       }
     }
 
-    const validation = validateQuestion(question);
+    const anulada = Boolean(official?.anuladas.has(question.index));
+    const questionForValidation = anulada
+      ? {
+        ...question,
+        correctAlternative: null,
+        alternatives: question.alternatives.map((alternative) => ({
+          ...alternative,
+          isCorrect: false,
+        })),
+      }
+      : question;
+    const validation = validateQuestion(questionForValidation, { annulled: anulada });
     if (!validation.ok) {
       report.invalid += 1;
       lines.invalidas.push(
@@ -232,7 +288,6 @@ async function ingestYear(
       continue;
     }
 
-    const anulada = Boolean(official?.anuladas.has(question.index));
     const expectedOfficial = official ? officialAnswer(official, question) : null;
     const verified = expectedOfficial !== null && expectedOfficial === question.correctAlternative;
     if (anulada) report.anuladas += 1;
@@ -250,25 +305,33 @@ async function ingestYear(
     }
     if (verified) report.verified += 1;
 
-    // Relatórios são gerados para todas as questões, mesmo nas reexecuções.
-    if (hasCheckpoint(db, `question:${questionKey(question)}`)) {
-      // Reexecuções também completam alternativas ausentes de importações antigas.
-      const questionId = findQuestionId(db, examId, question.index, question.language ?? '');
-      if (questionId !== undefined) storeAlternatives(db, questionId, question.alternatives);
-      report.skipped += 1;
-      continue;
-    }
-
-    storeQuestion(db, examId, question, verified, anulada ? 'anulada' : 'ok');
-    report.inserted += 1;
-  }
-
-  // Sanidade: a área mapeada deve estar no domínio do contrato.
-  const areas = db.prepare('select distinct area from questions').all() as Array<{ area: string }>;
-  for (const row of areas) {
-    if (!['linguagens', 'humanas', 'natureza', 'matematica'].includes(row.area)) {
-      throw new Error(`Área fora do contrato: ${row.area} (mapDiscipline)`);
-    }
+    const status = anulada ? 'anulada' : 'ok';
+    const checkpoint = checkpointForQuestion(question, {
+      verified: verified || anulada,
+      status,
+      officialSource: official?.sourceUrl ?? null,
+      gabaritoHash,
+    });
+    const inserted = db.transaction(() => {
+      const existingId = findQuestionId(db, examId, question.index, question.language ?? '');
+      if (existingId !== undefined) {
+        const existing = db.prepare(
+          'select answer_verified, status from questions where id = ?',
+        ).get(existingId) as { answer_verified: number; status: string };
+        if (
+          hasCurrentQuestionCheckpoint(
+            db, 'question:' + questionKey(question), existingId, checkpoint, question.alternatives.length,
+          ) ||
+          (!checkpoint.verified && (existing.answer_verified === 1 || existing.status === 'anulada'))
+        ) {
+          return false;
+        }
+      }
+      storeQuestion(db, examId, question, checkpoint.verified, status, 'enem.dev', checkpoint, true);
+      return existingId === undefined;
+    }).immediate();
+    if (inserted) report.inserted += 1;
+    else report.skipped += 1;
   }
 
   return report;
@@ -316,12 +379,12 @@ function writeReports(
   writeFileSync(resolve(REPORTS_DIR, 'ingestao.md'), [
     '# Relatório de ingestão ENEM',
     '',
-    '| ano | esperado (detalhe da prova) | obtido | inseridos | já existiam | inválidos | anuladas (oficial) | com gabarito oficial | verificados | divergências | cache |',
-    '|---|---|---|---|---|---|---|---|---|---|---|',
+    '| ano | esperado (detalhe da prova) | obtido | inseridos | já existiam | inválidos | anuladas (oficial) | com gabarito oficial | verificados | divergências | cache | fonte oficial |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|',
     ...reports.map((report) =>
       `| ${report.year} | ${report.expected} | ${report.fetched} | ${report.inserted} | ${report.skipped} | ` +
       `${report.invalid} | ${report.anuladas} | ${report.checked} | ${report.verified} | ${report.divergences} | ` +
-      `${report.cached ? 'reaproveitado' : 'novo'} |`,
+      `${report.cached ? 'reaproveitado' : 'novo'} | ${report.officialSource ?? 'pendente'} |`,
     ),
     '',
     'Nota: o número "esperado" vem de `GET /exams/{year}` (Fonte A). A fonte não informa dia; `day` fica NULL.',

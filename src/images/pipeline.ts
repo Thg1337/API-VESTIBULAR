@@ -79,15 +79,23 @@ export async function runImagePipeline(
   limit = 0,
 ): Promise<ImagePipelineReport> {
   const rows = db
-    .prepare('select id, statement_html from questions where has_image = 1 and statement_html like ?')
+    .prepare('select id, statement_html from questions where statement_html like ?')
     .all('%<img%') as Array<{ id: number; statement_html: string }>;
 
-  const findAsset = db.prepare('select url from assets where hash = ?');
+  const findAsset = db.prepare('select url from assets where hash = ? order by id limit 1');
   const insertAsset = db.prepare(`
-    insert or ignore into assets (question_id, url, hash, alt_text, width, height, bytes, original_bytes)
-    values (?, ?, ?, ?, ?, ?, ?, ?)
+    insert into assets (question_id, url, hash, alt_text, width, height, bytes, original_bytes, alternative_letter)
+    values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    on conflict do nothing
   `);
-  const updateHtml = db.prepare('update questions set statement_html = ? where id = ?');
+  const findStemLink = db.prepare(
+    'select 1 from assets where question_id = ? and alternative_letter is null and url = ?',
+  );
+  const updateHtml = db.prepare(`
+    update questions set statement_html = ?, has_image = 1 where id = ? and statement_html = ?
+  `);
+  const updateAlternative = db.prepare('update alternatives set text = ? where id = ? and text = ?');
+  const markImage = db.prepare('update questions set has_image = 1 where id = ? and has_image <> 1');
 
   const report: ImagePipelineReport = {
     dryRun: !confirm,
@@ -106,11 +114,12 @@ export async function runImagePipeline(
 
     if (limit > 0 && report.images >= limit) break;
     for (const url of urls) {
+      if (!/^https?:\/\//i.test(url) || findStemLink.get(row.id, url)) continue;
       if (limit > 0 && report.images >= limit) break;
       try {
         let image = cache.get(url);
         if (!image) {
-          image = await processImage(await downloadImage(url), url, altForUrl(html, url));
+          image = await processImage(await downloadImage(url), url, null);
           cache.set(url, image);
         }
         report.images += 1;
@@ -127,11 +136,17 @@ export async function runImagePipeline(
           newUrl = await storage.put(assetKey(image.hash), image.webp);
           report.uploaded += 1;
         }
-        insertAsset.run(
-          row.id, newUrl, image.hash, image.altText, image.width, image.height,
-          image.bytes, image.originalBytes,
-        );
-        html = rewriteImageTag(html, url, newUrl, image.altText ?? undefined);
+        const processed = image;
+        const newHtml = rewriteImageTag(html, url, newUrl);
+        const updated = db.transaction(() => {
+          if (updateHtml.run(newHtml, row.id, html).changes === 0) return false;
+          insertAsset.run(
+            row.id, newUrl, processed.hash, altForUrl(html, url), processed.width, processed.height,
+            processed.bytes, processed.originalBytes, null,
+          );
+          return true;
+        }).immediate();
+        if (updated) html = newHtml;
       } catch (error) {
         // Falha: mantém a URL original no HTML e segue em frente.
         report.failures.push({
@@ -141,14 +156,15 @@ export async function runImagePipeline(
         });
       }
     }
-
-    if (confirm && html !== row.statement_html) updateHtml.run(html, row.id);
   }
 
   // Alternativas cujo "texto" é a URL real de uma imagem (Fonte A: text=null + file).
   const alternativeRows = db
-    .prepare("select id, question_id, text from alternatives where text like 'https://enem.dev/%'")
-    .all() as Array<{ id: number; question_id: number; text: string }>;
+    .prepare(`select a.id, a.question_id, a.letter, a.text from alternatives a
+      where a.text like 'https://enem.dev/%'
+      and not exists (select 1 from assets s where s.question_id = a.question_id
+        and s.alternative_letter = a.letter and s.url = a.text)`)
+    .all() as Array<{ id: number; question_id: number; letter: string; text: string }>;
   for (const alternative of alternativeRows) {
     if (limit > 0 && report.images >= limit) break;
     try {
@@ -170,17 +186,23 @@ export async function runImagePipeline(
         newUrl = await storage.put(assetKey(image.hash), image.webp);
         report.uploaded += 1;
       }
-      insertAsset.run(
-        alternative.question_id,
-        newUrl,
-        image.hash,
-        null,
-        image.width,
-        image.height,
-        image.bytes,
-        image.originalBytes,
-      );
-      db.prepare('update alternatives set text = ? where id = ?').run(newUrl, alternative.id);
+      const processed = image;
+      db.transaction(() => {
+        const updated = updateAlternative.run(newUrl, alternative.id, alternative.text);
+        if (updated.changes === 0) return;
+        insertAsset.run(
+          alternative.question_id,
+          newUrl,
+          processed.hash,
+          null,
+          processed.width,
+          processed.height,
+          processed.bytes,
+          processed.originalBytes,
+          alternative.letter,
+        );
+        markImage.run(alternative.question_id);
+      }).immediate();
     } catch (error) {
       report.failures.push({
         questionId: alternative.question_id,

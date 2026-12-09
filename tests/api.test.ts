@@ -222,6 +222,25 @@ describe('endpoints v1 (banco SQLite em memória)', () => {
 
     const second = await app.request('/v1/exams', { headers: { 'If-None-Match': etag ?? '' } });
     expect(second.status).toBe(304);
+    expect(second.headers.get('ETag')).toBe(etag);
+    expect(second.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(await second.text()).toBe('');
+    const preflight = await app.request('/v1/exams', {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://example.test',
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'if-none-match, cache-control',
+      },
+    });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('Access-Control-Allow-Headers')?.toLowerCase())
+      .toContain('cache-control');
+    for (const condition of ['*', `W/${etag}`, `"another", ${etag}`]) {
+      const response = await app.request('/v1/exams', { headers: { 'If-None-Match': condition } });
+      expect(response.status).toBe(304);
+    }
+    expect(first.headers.get('Access-Control-Expose-Headers')).toContain('ETag');
   });
 
   it('devolve language null quando o banco guarda string vazia', async () => {

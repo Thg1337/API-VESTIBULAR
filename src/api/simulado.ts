@@ -49,12 +49,10 @@ const JS_WHITESPACE_CODEPOINTS = [
   0xfeff,
 ] as const;
 
-const SQL_TRIM_CHARACTERS = JS_WHITESPACE_CODEPOINTS.map((codePoint) => `char(${codePoint})`).join(
-  ' || ',
-);
+const SQL_TRIM_CHARACTERS = String.fromCodePoint(...JS_WHITESPACE_CODEPOINTS);
 
 function sqlTrim(expression: string): string {
-  return `trim(${expression}, ${SQL_TRIM_CHARACTERS})`;
+  return `trim(${expression}, '${SQL_TRIM_CHARACTERS}')`;
 }
 
 /**
@@ -91,6 +89,7 @@ export function simuladoCondition(alias: string): SimuladoCondition {
   return {
     sql:
       `(${alias}.question_type = 'multipla_escolha' ` +
+      `and not exists (select 1 from simulado_exclusions sx where sx.question_id = ${alias}.id) ` +
       `and ${alias}.status <> 'anulada' ` +
       `and ${alias}.answer_verified = 1 ` +
       `and ${alias}.answer is not null ` +

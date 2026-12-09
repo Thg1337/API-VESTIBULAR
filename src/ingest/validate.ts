@@ -7,6 +7,9 @@ const SOURCE_AREAS: Record<string, string> = {
   'ciencias-humanas': 'humanas',
   'ciencias-natureza': 'natureza',
   matematica: 'matematica',
+  // A Fuvest usa 'indefinida' para questões cuja área não pode ser classificada.
+  // É um valor legítimo do domínio (CHECK em questions), não área desconhecida.
+  indefinida: 'indefinida',
 };
 
 export interface ValidationResult {

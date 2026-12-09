@@ -6,11 +6,16 @@ A public, read-only REST API for questions from **ENEM, Fuvest, UFRN and FGV**: 
 
 Static dataset: **https://thg1337.github.io/API-VESTIBULAR/**
 
+Read `index.json` to locate the search index (`searchIndex`), question map
+(`questionMap`), and exam files (`exams[].json`). Each path includes a content
+hash. Use the paths from a single catalog response for a consistent revision.
+The ES module client is available at `api-client.js`.
+
 ## Current status
 
-- SQLite database (`data/enem.db`) with **93 exams / 7,340 questions / 869 image assets**, FTS5, WAL and `foreign_keys = ON`; **5,153 questions** pass the `simulado=true` filter.
+- SQLite database (`data/enem.db`) with **93 exams / 7,400 questions / 2,893 image assets**, FTS5, WAL and `foreign_keys = ON`; **7,236 questions** pass the `simulado=true` filter.
 - ENEM: 2009–2023 via enem.dev and 2024–2026 via official INEP PDFs (18 exams / 3,285 questions).
-- Fuvest: **3,012 questions in 57 exams/days**, 3 annulled and 2,890 with a verified answer key.
+- Fuvest: **3,049 questions in 57 exams/days**, 3 annulled, 2,932 with a verified answer key and 114 non-annulled questions without a key.
 - UFRN (COMPERVE): **312 questions in 6 exams/days** (2011–2013), all with answer key, 88 with images.
 - FGV (Vestibular Unificado): **720 questions in 12 editions**, 717 with answer key, 3 annulled, 78 with images.
 - Hono API with OpenAPI 3.1, `/docs`, Zod validation, pagination, standard errors, CORS, ETag/Cache-Control and per-IP rate limit.
@@ -34,7 +39,7 @@ Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cm
 
 ## Endpoints
 
-`/v1/institutions`, `/v1/exams?institution=&source=&year=&area=`, `/v1/exams/:year?examId=`, `/v1/exams/id/:id`, `/v1/exams/:year/questions?examId=&simulado=`, `/v1/exams/id/:id/questions?source=&day=&institution=&simulado=` (the path id is authoritative; incompatible selection filters return **400**), `/v1/questions/:id`, `/v1/questions/random`, `/v1/subjects`, `/v1/search?q=&institution=&year=&area=&simulado=`, `/v1/health`, `/openapi.json`, `/docs`.
+`/v1/institutions`, `/v1/exams?institution=&source=&year=&area=`, `/v1/exams/:year?examId=`, `/v1/exams/id/:id`, `/v1/exams/:year/questions?examId=&simulado=`, `/v1/exams/id/:id/questions?source=&day=&institution=&simulado=` (the path id is authoritative; incompatible selection filters return **400**), `/v1/questions/:id`, `/v1/questions/random`, `/v1/subjects`, `/v1/search?q=&examId=&institution=&source=&year=&day=&area=&subject=&topic=&language=&questionType=&answer=&status=&hasImage=&answerVerified=&simulado=`, `/v1/health`, `/openapi.json`, `/docs`.
 
 ### Exam selection by year
 
@@ -51,10 +56,18 @@ Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cm
    edition.
 
 To select by id alone, use `GET /v1/exams/id/:id` and
-`GET /v1/exams/id/:id/questions`. The search is accent/case-insensitive,
-accepts `institution`, `year`, `area`, `source`, `day` and `simulado`, and
-`simulado=true` returns only multiple-choice questions with a verified answer
-key and usable alternatives.
+`GET /v1/exams/id/:id/questions`. The search is accent/case-insensitive and
+requires every query term to exist as a **whole token** in the statement.
+Punctuation and hyphens split terms, so `COVID-19` requires both `covid` and
+`19`. Both REST and Pages fold subscript digits, so `H₂CO₃` and `H2CO3`
+produce the same results. Explicit filters are exact comparisons applied in AND with
+the text and are never searched as text. `simulado=true` returns only
+multiple-choice questions with a verified answer key and usable alternatives;
+`simulado=false` is the explicit complement.
+
+Pagination uses an integer `limit` between 1 and 100 (default 20) and a
+nonnegative integer `offset` (default 0). On Pages, `search('')` lists the
+catalog. For browsing on REST, use the exam questions endpoint.
 
 The tie-breaker is `id`, not day. In 2011, for example, `?institution=ufrn`
 without `day` returns day 2 (id 117); use `&day=1` for day 1 (id 121). Years

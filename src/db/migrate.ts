@@ -4,7 +4,9 @@ import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 
-const dbPath = resolve(process.cwd(), 'data', 'enem.db');
+const dbPath = process.env.DB_PATH
+  ? resolve(process.cwd(), process.env.DB_PATH)
+  : resolve(process.cwd(), 'data', 'enem.db');
 mkdirSync(dirname(dbPath), { recursive: true });
 
 const sqlite = new Database(dbPath);

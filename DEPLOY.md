@@ -29,17 +29,19 @@ O workflow `.github/workflows/pages.yml` roda `pnpm export:static` a cada push n
 pnpm.cmd export:static
 ```
 
-O comando recria `dist-static/` e gera:
+O comando valida a saída em um diretório temporário e só então substitui `dist-static/`. O export inclui:
 
 - `index.json` (e `.json.gz`) com as 93 provas, contagem de questões e nome de cada arquivo;
-- `search-index.json` (e `.json.gz`) com uma entrada leve por questão para busca;
-- `question-map.json` para localizar a prova de uma questão pelo id;
+- o índice de busca v3, referenciado pelo campo `searchIndex`;
+- o mapa de IDs para provas, referenciado pelo campo `questionMap`;
 - um `.json` e um `.json.gz` por prova, com questões, alternativas e assets;
 - `api-client.js`, cliente ES module opcional com cache, busca e resolução de imagens;
-- `assets/` com as 421 imagens WebP locais (419 registradas em `assets` + 2 compartilhadas inline no HTML);
+- `assets/` com os WebP referenciados pelo catálogo público, inclusive imagens inline;
 - `.nojekyll` para publicação direta no GitHub Pages.
 
-Por padrão as URLs de imagem ficam em `/assets/...`, o que funciona quando o site é publicado na raiz do domínio. Para publicar em subcaminho ou usar um CDN, defina `PUBLIC_ASSET_BASE_URL` (por exemplo, `https://cdn.exemplo.com/assets`) antes do export. Use `STATIC_COPY_ASSETS=false` para não copiar as imagens quando elas já estiverem em um storage externo.
+O mapa, o índice e os arquivos de prova têm nomes que incluem o hash SHA-256 do conteúdo. Leia seus caminhos a partir do mesmo `index.json`.
+
+Por padrão as URLs de imagem ficam em `/assets/...`, o que funciona quando o site é publicado na raiz do domínio. O workflow do Pages usa `PUBLIC_ASSET_BASE_URL=./assets`. Para usar um CDN, defina `PUBLIC_ASSET_BASE_URL` com o endereço do CDN. Use `STATIC_COPY_ASSETS=false` quando as imagens já estiverem no armazenamento externo.
 
 Publicar o conteúdo de `dist-static/` em qualquer hospedagem estática gratuita (Cloudflare Pages, Netlify, GitHub Pages). Para conferir localmente:
 
@@ -58,4 +60,4 @@ curl.exe https://<seu-dominio>/docs
 
 ## CI
 
-`.github/workflows/ci.yml` roda `typecheck`, `lint`, `test` e `audit:assets` em cada push/PR usando as versões verificadas de `pnpm/action-setup`, `actions/checkout` e `actions/setup-node`.
+`.github/workflows/ci.yml` roda `typecheck`, `lint`, `test`, `audit:assets` e o export validado em cada push ou pull request. O workflow do Pages repete as validações no mesmo commit que gera o artefato. Somente o job de deploy tem permissões de publicação.

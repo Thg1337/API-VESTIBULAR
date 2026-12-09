@@ -194,6 +194,20 @@ describe('elegibilidade de simulados', () => {
     expect(filtered.data.every((question) => question.simulado)).toBe(true);
   });
 
+  it('preserva no catálogo uma questão retirada por revisão editorial', () => {
+    const id = questionByKey('texto-normal').id;
+    db.transaction(() => {
+      db.prepare('insert into simulado_exclusions (question_id, reason, source_url) values (?, ?, ?)')
+        .run(id, 'Alternativa incompleta', 'https://example.test/prova.pdf');
+      expect(questionByKey('texto-normal').simulado).toBe(false);
+      expect(listQuestions(db, { simulado: true }, 200, 0).data.some((q) => q.id === id))
+        .toBe(false);
+      expect(listQuestions(db, { simulado: false }, 200, 0).data.map((q) => q.id))
+        .toContain(id);
+      db.prepare('delete from simulado_exclusions where question_id = ?').run(id);
+    })();
+  });
+
   it('aplica o mesmo critério na busca e na questão aleatória', () => {
     const filtered = listQuestions(db, { examId: 1, simulado: true }, 200, 0).data;
     const search = searchQuestions(db, 'elegibilidade', { examId: 1, simulado: true }, 200, 0);

@@ -198,7 +198,7 @@
       <footer>
         <span id="meta"></span> ·
         <a href="./index.json">index.json</a> ·
-        <a href="./search-index.json">search-index.json</a> ·
+        <a id="search-index">search-index.json</a> ·
         <a href="./api-client.js">api-client.js</a> ·
         <a href="./index.json.gz">index.json.gz</a>
       </footer>
@@ -288,6 +288,7 @@
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const data = await response.json();
           exams = data.exams;
+          document.querySelector('#search-index').href = data.searchIndex;
           summary.textContent = `${number.format(data.totalExams)} provas · ${number.format(
             data.totalQuestions,
           )} questões · ${new Set(exams.map((exam) => exam.source)).size} fontes`;

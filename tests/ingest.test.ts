@@ -1,4 +1,7 @@
-import { resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
@@ -14,6 +17,8 @@ import {
   ensureExam,
   findQuestionId,
   hasCheckpoint,
+  hasCurrentQuestionCheckpoint,
+  markCheckpoint,
   storeAlternatives,
   storeQuestion,
 } from '../src/ingest/store.js';
@@ -42,8 +47,8 @@ function syntheticQuestion(overrides: Partial<SourceQuestion> = {}): SourceQuest
   };
 }
 
-function freshDatabase(): Database.Database {
-  const sqlite = new Database(':memory:');
+function freshDatabase(path = ':memory:'): Database.Database {
+  const sqlite = new Database(path);
   sqlite.pragma('foreign_keys = ON');
   migrate(drizzle(sqlite), { migrationsFolder: resolve(process.cwd(), 'drizzle') });
   return sqlite;
@@ -52,6 +57,16 @@ function freshDatabase(): Database.Database {
 describe('validação de questão (fixtures sintéticas)', () => {
   it('aceita uma questão bem formada', () => {
     expect(validateQuestion(syntheticQuestion())).toEqual({ ok: true, reasons: [] });
+  });
+
+  it('aceita a área indefinida no lote da Fuvest', () => {
+    const sqlite = freshDatabase();
+    const examId = ensureExam(sqlite, 2099, 'fuvest');
+    const question = syntheticQuestion({ discipline: 'indefinida' });
+    expect(validateQuestion(question).ok).toBe(true);
+    storeQuestion(sqlite, examId, question, false, 'ok', 'fuvest');
+    expect(sqlite.prepare('select area from questions').pluck().get()).toBe('indefinida');
+    sqlite.close();
   });
 
   it('aceita alternativa-imagem (texto nulo com URL em file) e rejeita alternativa totalmente vazia', () => {
@@ -189,6 +204,119 @@ describe('parser de gabarito oficial (fixture sintética)', () => {
 });
 
 describe('idempotência de gravação', () => {
+  it('segmenta provas sem dia pela fonte e preserva seus IDs', () => {
+    const sqlite = freshDatabase();
+    const first = ensureExam(sqlite, 2099);
+    const second = ensureExam(sqlite, 2099, 'inep', 'https://example.test/inep');
+    expect(second).not.toBe(first);
+    expect(ensureExam(sqlite, 2099)).toBe(first);
+    expect(ensureExam(sqlite, 2099, 'inep')).toBe(second);
+    storeQuestion(sqlite, first, syntheticQuestion({ correctAlternative: 'A' }), true);
+    storeQuestion(sqlite, second, syntheticQuestion(), true, 'ok', 'inep');
+    expect(findQuestionId(sqlite, first, 1, '')).not.toBe(findQuestionId(sqlite, second, 1, ''));
+    expect(() => storeQuestion(sqlite, first, syntheticQuestion(), true, 'ok', 'inep'))
+      .toThrow('incompatível');
+    sqlite.close();
+  });
+
+  it('retoma um checkpoint antigo e atualiza A para B apenas se todas as escritas passarem', () => {
+    const sqlite = freshDatabase();
+    const examId = ensureExam(sqlite, 2099);
+    const key = 'question:2099:1:';
+    const checkpoint = { answer: 'B', status: 'ok', verified: true, source: 'enem.dev' } as const;
+    storeQuestion(sqlite, examId, syntheticQuestion({ correctAlternative: 'A' }), false);
+    markCheckpoint(sqlite, key);
+    expect(hasCheckpoint(sqlite, key, checkpoint)).toBe(false);
+    const state = () => ({
+      question: sqlite.prepare('select id, answer, status, answer_verified from questions').get(),
+      correct: sqlite.prepare('select letter from alternatives where is_correct = 1').pluck().get(),
+    });
+    const before = state();
+    sqlite.exec(`create trigger reject_checkpoint before update on ingest_state
+      begin select raise(abort, 'checkpoint bloqueado'); end`);
+    expect(() => storeQuestion(sqlite, examId, syntheticQuestion(), true, 'ok', 'enem.dev', checkpoint, true))
+      .toThrow('checkpoint bloqueado');
+    expect(state()).toEqual(before);
+    expect(hasCheckpoint(sqlite, key, 'ok')).toBe(true);
+    sqlite.exec('drop trigger reject_checkpoint');
+    storeQuestion(sqlite, examId, syntheticQuestion(), true, 'ok', 'enem.dev', checkpoint, true);
+    expect(state()).toEqual({
+      question: { id: findQuestionId(sqlite, examId, 1, ''), answer: 'B', status: 'ok', answer_verified: 1 },
+      correct: 'B',
+    });
+    expect(hasCheckpoint(sqlite, key, checkpoint)).toBe(true);
+    sqlite.close();
+  });
+
+  it('revalida alternativas se o checkpoint coincidir mas as marcações ou letras divergirem', () => {
+    const sqlite = freshDatabase();
+    const examId = ensureExam(sqlite, 2099);
+    const key = 'question:2099:1:';
+    const checkpoint = { answer: 'B', status: 'ok', verified: true, source: 'enem.dev' } as const;
+    storeQuestion(sqlite, examId, syntheticQuestion(), true, 'ok', 'enem.dev', checkpoint);
+    const questionId = findQuestionId(sqlite, examId, 1, '')!;
+    expect(hasCurrentQuestionCheckpoint(sqlite, key, questionId, checkpoint, 5)).toBe(true);
+
+    sqlite.exec("update alternatives set is_correct = letter = 'A'; delete from alternatives where letter = 'E'");
+    sqlite.exec("update alternatives set text = 'Texto revisado' where letter = 'C'");
+    expect(hasCurrentQuestionCheckpoint(sqlite, key, questionId, checkpoint, 5)).toBe(false);
+
+    storeQuestion(sqlite, examId, syntheticQuestion(), true, 'ok', 'enem.dev', checkpoint, true);
+    expect(hasCurrentQuestionCheckpoint(sqlite, key, questionId, checkpoint, 5)).toBe(true);
+    expect(sqlite.prepare("select text from alternatives where letter = 'C'").pluck().get())
+      .toBe('Texto revisado');
+    sqlite.close();
+  });
+
+  it('retoma pelo comando de ingestão quando o cache traz um gabarito oficial para um checkpoint antigo', () => {
+    const scratch = resolve('data/tmp');
+    mkdirSync(scratch, { recursive: true });
+    const work = mkdtempSync(join(scratch, 'ingest-test-'));
+    const dbPath = join(work, 'data', 'enem.db');
+    const question = syntheticQuestion();
+    const key = 'question:2099:1:';
+    const sourceUrl = 'https://example.test/gabarito-dia-1.pdf + https://example.test/gabarito-dia-2.pdf';
+    mkdirSync(join(work, 'data', 'cache'), { recursive: true });
+    writeFileSync(join(work, 'data', 'cache', '2099.json.gz'), gzipSync(JSON.stringify({
+      year: 2099,
+      exam: { year: 2099 },
+      questions: [question],
+    })));
+    const sqlite = freshDatabase(dbPath);
+    try {
+      const enem = ensureExam(sqlite, 2099);
+      const fuvest = ensureExam(sqlite, 2099, 'fuvest');
+      storeQuestion(sqlite, enem, syntheticQuestion({ correctAlternative: 'A' }), false);
+      storeQuestion(sqlite, fuvest, syntheticQuestion({ discipline: 'indefinida' }), true, 'ok', 'fuvest');
+      markCheckpoint(sqlite, key);
+      markCheckpoint(sqlite, 'gabarito:2099', JSON.stringify({
+        byNumber: [[1, 'B']],
+        anuladas: [],
+        byLanguage: { ingles: [], espanhol: [] },
+        sourceUrl,
+      }));
+
+      const result = spawnSync(process.execPath, [
+        resolve('node_modules/tsx/dist/cli.mjs'),
+        resolve('src/ingest/ingest.ts'),
+      ], {
+        cwd: work,
+        env: { ...process.env, DB_PATH: dbPath, INGEST_YEARS: '2099' },
+        encoding: 'utf8',
+        timeout: 8_000,
+      });
+      expect(result.status, result.stderr || result.error?.message).toBe(0);
+      expect(sqlite.prepare('select answer, answer_verified from questions where exam_id = ?').get(enem))
+        .toEqual({ answer: 'B', answer_verified: 1 });
+      expect(sqlite.prepare('select area from questions where exam_id = ?').pluck().get(fuvest))
+        .toBe('indefinida');
+      const saved = sqlite.prepare('select value from ingest_state where key = ?').pluck().get(key);
+      expect(JSON.parse(String(saved))).toMatchObject({ answer: 'B', verified: true, officialSource: sourceUrl });
+    } finally {
+      sqlite.close();
+      rmSync(work, { recursive: true, force: true });
+    }
+  }, 10_000);
   it('reprocessar a mesma questão não duplica registros', () => {
     const sqlite = freshDatabase();
     const examId = ensureExam(sqlite, 2099);

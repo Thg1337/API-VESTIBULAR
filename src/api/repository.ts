@@ -1,9 +1,11 @@
+import { searchTokens } from '../search/index-format.js';
 import type Database from 'better-sqlite3';
 import type { z } from '@hono/zod-openapi';
 import type {
   AlternativeSchema,
   ExamSchema,
   QuestionSchema,
+  SharedContextSchema,
   SubjectSchema,
 } from './schemas.js';
 import { isUsableAlternativeText, simuladoCondition } from './simulado.js';
@@ -12,6 +14,7 @@ type Exam = z.infer<typeof ExamSchema>;
 type Question = z.infer<typeof QuestionSchema>;
 type Alternative = z.infer<typeof AlternativeSchema>;
 type Subject = z.infer<typeof SubjectSchema>;
+type SharedContext = z.infer<typeof SharedContextSchema>;
 
 interface ExamRow {
   id: number;
@@ -35,6 +38,7 @@ interface QuestionRow {
   answer: string | null;
   status: string;
   has_image: number;
+  simulado_excluded: number;
   answer_verified: number;
   question_type: string;
 }
@@ -52,6 +56,16 @@ interface AssetRow {
   width: number;
   height: number;
   bytes: number;
+}
+
+interface SharedContextRow {
+  id: number;
+  kind: string;
+  title: string | null;
+  statement_html: string;
+  statement_text: string;
+  number_start: number;
+  number_end: number;
 }
 
 export interface Paged<T> {
@@ -75,6 +89,7 @@ function questionIsReadyForSimulado(
   assets: Array<{ alternativeLetter: string | null }>,
 ): boolean {
   if (row.question_type !== 'multipla_escolha') return false;
+  if (row.simulado_excluded === 1) return false;
   if (row.status === 'anulada') return false;
   if (row.answer_verified !== 1 || row.answer === null) return false;
   if (alternatives.length < 2) return false;
@@ -84,6 +99,32 @@ function questionIsReadyForSimulado(
       isUsableAlternativeText(alternative.text) ||
       assets.some((asset) => asset.alternativeLetter === alternative.letter),
   );
+}
+
+function mapSharedContext(db: Database.Database, questionId: number): SharedContext | null {
+  const row = db
+    .prepare(
+      'select sc.id, sc.kind, sc.title, sc.statement_html, sc.statement_text, ' +
+        'sc.number_start, sc.number_end from question_shared_contexts qsc ' +
+        'join shared_contexts sc on sc.id = qsc.context_id ' +
+        "where qsc.question_id = ? and qsc.role = 'dependent' order by sc.id limit 1",
+    )
+    .get(questionId) as SharedContextRow | undefined;
+  if (!row) return null;
+
+  const questionNumbers: number[] = [];
+  for (let number = row.number_start; number <= row.number_end; number += 1) {
+    questionNumbers.push(number);
+  }
+
+  return {
+    id: row.id,
+    kind: row.kind as SharedContext['kind'],
+    title: row.title,
+    statementHtml: row.statement_html,
+    statementText: row.statement_text,
+    questionNumbers,
+  };
 }
 
 function mapQuestion(db: Database.Database, row: QuestionRow): Question {
@@ -128,6 +169,7 @@ function mapQuestion(db: Database.Database, row: QuestionRow): Question {
     answerVerified: row.answer_verified === 1,
     questionType: row.question_type as Question['questionType'],
     simulado: questionIsReadyForSimulado(row, mappedAlternatives, mappedAssets),
+    sharedContext: mapSharedContext(db, row.id),
     alternatives: mappedAlternatives,
     assets: mappedAssets,
   };
@@ -292,8 +334,20 @@ export interface QuestionFilters {
   day?: number | undefined;
   phase?: string | undefined;
   questionType?: string | undefined;
+  answer?: Question['answer'] | undefined;
+  status?: Question['status'] | undefined;
+  hasImage?: boolean | undefined;
+  answerVerified?: boolean | undefined;
   simulado?: boolean | undefined;
 }
+
+const HAS_IMAGE = `(q.statement_html like '%<img%'
+  or exists (select 1 from assets ai where ai.question_id = q.id)
+  or exists (select 1 from alternatives ai where ai.question_id = q.id
+    and (ai.text like 'https://enem.dev/%' or ai.text like '/assets/%.webp'
+      or ai.text like './assets/%.webp'))
+  or exists (select 1 from question_shared_contexts qi join shared_contexts si on si.id = qi.context_id
+    where qi.question_id = q.id and qi.role = 'dependent' and si.statement_html like '%<img%'))`;
 
 function filterClauses(
   filters: QuestionFilters,
@@ -345,9 +399,28 @@ function filterClauses(
     clauses.push(`${alias}.question_type = ?`);
     params.push(filters.questionType);
   }
-  if (filters.simulado === true) {
+  if (filters.answer !== undefined) {
+    clauses.push(`${alias}.answer = ?`);
+    params.push(filters.answer);
+  }
+  if (filters.status !== undefined) {
+    clauses.push(`${alias}.status = ?`);
+    params.push(filters.status);
+  }
+  if (filters.hasImage !== undefined) {
+    clauses.push(`${HAS_IMAGE} = ?`);
+    params.push(filters.hasImage ? 1 : 0);
+  }
+  if (filters.answerVerified !== undefined) {
+    clauses.push(`${alias}.answer_verified = ?`);
+    params.push(filters.answerVerified ? 1 : 0);
+  }
+  if (filters.simulado !== undefined) {
     const condition = simuladoCondition(alias);
-    clauses.push(condition.sql);
+    // `simulado=false` é um filtro explícito: mantém apenas as questões que
+    // não satisfazem a condição. O coalesce evita que NULL (gabarito ausente)
+    // escape do complemento por lógica de três valores do SQLite.
+    clauses.push(filters.simulado ? condition.sql : `not coalesce(${condition.sql}, 0)`);
     params.push(...condition.params);
   }
   clauses.push(PUBLIC_ONLY);
@@ -365,8 +438,8 @@ function questionJoins(): string {
 
 const QUESTION_COLUMNS =
   'q.id, q.external_id, q.exam_id, q.number, q.area, q.subject, q.topic, q.language, ' +
-  'q.statement_html, q.statement_text, q.answer, q.status, q.has_image, q.answer_verified, ' +
-  'q.question_type';
+  `q.statement_html, q.statement_text, q.answer, q.status, ${HAS_IMAGE} as has_image, q.answer_verified, ` +
+  'q.question_type, exists (select 1 from simulado_exclusions sx where sx.question_id = q.id) as simulado_excluded';
 
 export function listQuestions(
   db: Database.Database,
@@ -383,7 +456,10 @@ export function listQuestions(
   const rows = db
     .prepare(
       `select ${QUESTION_COLUMNS} from questions q ${questionJoins()} ${sql} ` +
-        `order by e.year desc, q.number, q.language_key limit ? offset ?`,
+        // q.id fecha empates de ano/numero/idioma entre provas diferentes. Sem
+        // ele o SQLite pode devolver os empates em ordem arbitraria, o que
+        // impedia o acervo estatico de reproduzir a sequencia da REST.
+        `order by e.year desc, q.number, q.language_key, q.id limit ? offset ?`,
     )
     .all(...params, limit, offset) as QuestionRow[];
   return paged(rows.map((row) => mapQuestion(db, row)), total, limit, offset);
@@ -432,14 +508,16 @@ export function listSubjects(db: Database.Database): Subject[] {
  * exemplo, e interpretado pelo FTS5 como uma expressao (coluna `COVID` menos
  * `19`) e responde 400. Aqui separamos letras/numeros, removemos acentos e
  * exigimos todos os termos com AND. Assim `COVID-19` vira `"covid" AND "19"`.
+ *
+ * Usamos NFD, e nao NFKD, para acompanhar o tokenizador unicode61 do FTS5:
+ * NFKD transformaria `𝑎` em `a` e `²` em `2`, criando consultas que o indice
+ * (que preserva esses caracteres como tokens proprios) nao encontra.
+ *
+ * `\p{Co}` mantem caracteres de uso privado no token, como o unicode61 faz.
+ * As dobras de micro/phi/sigma final ficam a cargo do proprio FTS5 na consulta.
  */
 export function toFtsQuery(query: string): string | null {
-  const tokens =
-    query
-      .normalize('NFKD')
-      .replace(/\p{M}+/gu, '')
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? [];
+  const tokens = [...new Set(searchTokens(query))];
   if (tokens.length === 0) return null;
   return tokens.map((token) => `"${token.replace(/"/g, '""')}"`).join(' AND ');
 }
