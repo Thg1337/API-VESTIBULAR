@@ -33,7 +33,7 @@ pnpm.cmd import:inep
 
 ## Invariantes de dados
 
-- Estado de referência (2026-12-09, lote local publicado nesta rodada): **93
+- Estado de referência (2026-12-09, publicado em `9743126`): **93
   provas, 7.400 questões, 36.688 alternativas, 2.893 vínculos de assets e 2.881
   WebP**. O export estático tem **7.236 questões no filtro `simulado`**. A Fuvest
   tem **3.049 questões**, 3 anuladas, **2.932 com gabarito verificado** e **114
@@ -75,8 +75,8 @@ pnpm.cmd import:inep
   `2cb9f73`; falta push no repositório separado.
 - Estado local desta rodada: **93 provas, 7.400 questões, 36.688 alternativas,
   2.893 assets e 2.881 WebP**, todos os assets referenciados e presentes;
-  `simulado` com **7.236 questões**. O Pages publicado nesta rodada contém este
-  estado (commit registrado em `docs/PROGRESS.md`).
+  `simulado` com **7.236 questões**. O Pages publicado contém este estado no
+  commit `9743126` (CI e Deploy static passaram).
 - Pendências Fuvest: **114 questões não anuladas sem gabarito** (105 de 1977 e
   9 de 1985; não há chave oficial localizada) e **82 alternativas vazias em 38
   questões**, sem texto nem asset (majoritariamente OCR degradado de 1977–1992).

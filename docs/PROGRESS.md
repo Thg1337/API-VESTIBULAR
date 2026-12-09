@@ -1,6 +1,6 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-09 (publicação desta rodada em andamento)
+Atualizado em: 2026-12-09 (lote publicado em `9743126`)
 
 ## Atualização 2026-12-09 — lacunas ENEM, reparo Fuvest e publicação
 
@@ -12,7 +12,7 @@ Atualizado em: 2026-12-09 (publicação desta rodada em andamento)
 - **Busca e export:** reexportado com `PUBLIC_ASSET_BASE_URL=./assets`; catálogo com 7.400 entradas, 7.236 simulados, 36.688 alternativas e 2.893 assets. Índice v3 com **49.799 termos e 49.799 postings**; JSON total **19.223.556 bytes / 4.568.051 bytes gzip**; todas as **4.750** referências de asset no export são relativas a `./assets`. A paridade REST×estático fechou **310 verificações, 0 falhas**, percorrendo as 93 provas e todos os campos.
 - **Validação:** `typecheck`, `lint`, **135 testes em 14 arquivos**, `audit:assets`, `export:static` e `PRAGMA integrity_check=ok`; `foreign_key_check=0`.
 - **Backups desta rodada:** `data/tmp/enem_before_before_gap_apply_20261209T011115Z.db` (antes das lacunas 2009–2013), `..._before_gap_assets_20261209T011608Z.db` (antes dos assets), `..._before_html_alt_20261209T011745Z.db` (antes dos `alt`) e `..._before_fuvest_review_20261209T012051Z.db` (antes da revisão final Fuvest). Todos com `integrity_check=ok`.
-- **Publicação:** este estado foi commitado e enviado para `main` nesta rodada; o Deploy static publica o mesmo catálogo no GitHub Pages. Detalhes em [`reports/fechamento_lacunas_2026-12-09.md`](../reports/fechamento_lacunas_2026-12-09.md).
+- **Publicação:** este estado foi commitado em `9743126` e enviado para `main`; CI e Deploy static passaram. O Pages serve o mesmo catálogo (93/7.400/36.688/2.893/7.236, `assetBase=./assets`, índice v3), conferido por `index.json`, assets WebP com CORS, busca e smoke test do cliente estático. Detalhes em [`reports/fechamento_lacunas_2026-12-09.md`](../reports/fechamento_lacunas_2026-12-09.md).
 
 ## Atualização 2026-12-08 — ingestão, simulado e export validado
 
