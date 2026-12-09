@@ -1,6 +1,6 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-09 (lote Fuvest 1999–2004 aplicado localmente; publicação pendente)
+Atualizado em: 2026-12-09 (lote Fuvest 1999–2004 publicado em `c97dd2c`)
 
 ## Atualização 2026-12-09 — fechamento das 52 lacunas Fuvest 1999–2004
 
@@ -12,7 +12,7 @@ Atualizado em: 2026-12-09 (lote Fuvest 1999–2004 aplicado localmente; publica�
 - **Estado final:** **93 provas, 7.451 questões, 36.943 alternativas, 2.943 vínculos de assets, 2.931 WebP e 7.287 questões em `simulado=true`**. Por fonte: enem.dev 2.764/1.846; Fuvest 3.100/656; FGV 720/78; INEP 555/258; UFRN 312/105. Fuvest: **3 anuladas, 2.983 verificadas e 114 não anuladas sem gabarito** (105 de 1977 e 9 de 1985); as **82 alternativas vazias em 38 questões** não mudaram (41 em 1977–1992 e 41 em 2006–2026).
 - **Validação:** `typecheck`, `lint`, **135 testes em 14 arquivos**, `audit:assets` (**2.931 referências / 2.931 arquivos, 0 faltando, 0 órfãos**) e `export:static` com `PUBLIC_ASSET_BASE_URL=./assets`; `PRAGMA integrity_check=ok` e `foreign_key_check=0`. Export: 93 provas, 7.451 questões, 36.943 alternativas, 2.943 assets e 7.287 simulados; índice v3 com **49.866 termos e 49.866 postings**; JSON total **19.317.390 bytes / 4.590.793 bytes gzip**; **4.830 referências `./assets`**, nenhuma URL absoluta.
 - **Documentação:** relatório detalhado em [`reports/fuvest_1999_2004_recuperacao_2026-12-09.md`](../reports/fuvest_1999_2004_recuperacao_2026-12-09.md); a auditoria que abriu as lacunas segue em [`reports/fuvest_lacunas_1999_2004_2026-12-09.md`](../reports/fuvest_lacunas_1999_2004_2026-12-09.md).
-- **Publicação:** o lote **não foi commitado, enviado ou publicado**. O Pages continua no estado de `9743126` (7.400 questões); nada será publicado sem autorização explícita.
+- **Publicação:** o lote foi commitado em `c97dd2c` e enviado para `main`; CI e Deploy static passaram. O Pages serve o estado **93/7.451/36.943/2.943/7.287** com `assetBase=./assets`; os 50 WebP novos respondem HTTP 200 como `image/webp` e o `index.json` público confirma a Fuvest com 3.100 questões.
 
 ## Atualização 2026-12-09 — lacunas ENEM, reparo Fuvest e publicação
 

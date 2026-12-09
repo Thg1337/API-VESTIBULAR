@@ -134,3 +134,12 @@ SHA-256, `alt_text` descritivo e URL `/assets/xx/<hash>.webp`:
   gzip**; **4.830 referências `./assets`** e nenhuma URL absoluta de asset.
 - `typecheck`, `lint`, **135 testes em 14 arquivos**, `audit:assets` e
   `export:static` passaram.
+
+## 7. Publicação
+
+O estado foi commitado em **`c97dd2c`** e enviado para `main`. Os workflows
+**CI** e **Deploy static** passaram, e o GitHub Pages já serve
+`93 provas / 7.451 questões / 36.943 alternativas / 2.943 assets / 7.287
+simulados`, com `assetBase=./assets`. O `index.json` público confirma a Fuvest
+com 3.100 questões; a q7 de 1999 d2, a nota da q55 de 2000 d1 e os 50 WebP novos
+foram conferidos no site publicado (HTTP 200, `image/webp`).

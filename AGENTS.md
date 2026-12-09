@@ -33,14 +33,13 @@ pnpm.cmd import:inep
 
 ## Invariantes de dados
 
-- Estado local de referência (2026-12-09; lote Fuvest 1999–2004 ainda não
-  publicado): **93 provas, 7.451 questões, 36.943 alternativas, 2.943 vínculos
-  de assets e 2.931 WebP**. O export estático tem **7.287 questões no filtro
-  `simulado`**. A Fuvest tem **3.100 questões**, 3 anuladas, **2.983 com
-  gabarito verificado** e **114 não anuladas sem gabarito** (105 de 1977 e 9 de
-  1985, sem chave oficial completa). As 1993 q12/q30 foram reimportadas com os
-  enunciados oficiais e gabaritos A/B. O último estado publicado é `9743126`
-  (7.400 questões).
+- Estado de referência (2026-12-09, publicado em `c97dd2c`): **93 provas,
+  7.451 questões, 36.943 alternativas, 2.943 vínculos de assets e 2.931 WebP**.
+  O export estático tem **7.287 questões no filtro `simulado`**. A Fuvest tem
+  **3.100 questões**, 3 anuladas, **2.983 com gabarito verificado** e **114 não
+  anuladas sem gabarito** (105 de 1977 e 9 de 1985, sem chave oficial completa).
+  As 1993 q12/q30 foram reimportadas com os enunciados oficiais e gabaritos A/B.
+  O estado anterior publicado foi `9743126` (7.400 questões).
 - Preservar IDs, numeração, idioma, enunciados, alternativas e gabaritos oficiais.
   Nunca inventar texto, gabarito ou figura; dúvida vira pendência registrada.
 - `assets.alternative_letter` é `NULL` para figura de enunciado e `A`–`E` para
@@ -74,10 +73,10 @@ pnpm.cmd import:inep
   (`assets` → `files`/`altFiles`, allowlist e CSP de `https://thg1337.github.io`,
   resolução de `./assets/...`), com 95 testes e build passando. Commit local
   `2cb9f73`; falta push no repositório separado.
-- Estado local desta rodada: **93 provas, 7.451 questões, 36.943 alternativas,
-  2.943 assets e 2.931 WebP**, todos os assets referenciados e presentes;
-  `simulado` com **7.287 questões**. O Pages publicado continua no estado
-  anterior de `9743126` (7.400 questões); este lote ainda não foi publicado.
+- Estado publicado nesta rodada: **93 provas, 7.451 questões, 36.943
+  alternativas, 2.943 assets e 2.931 WebP**, todos os assets referenciados e
+  presentes; `simulado` com **7.287 questões**. O Pages contém este estado no
+  commit `c97dd2c` (CI e Deploy static passaram).
 - Pendências Fuvest: **114 questões não anuladas sem gabarito** (105 de 1977 e
   9 de 1985; não há chave oficial localizada) e **82 alternativas vazias em 38
   questões**, sem texto nem asset (41 em 1977–1992 e 41 em 2006–2026; OCR
