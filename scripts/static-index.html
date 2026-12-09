@@ -7,13 +7,13 @@
     <meta name="theme-color" content="#0b0e14" />
     <meta
       name="description"
-      content="Acervo aberto de provas de ENEM, Fuvest, FGV e UFRN em JSON, com gabaritos, imagens e procedência documentada."
+      content="Acervo aberto de provas de ENEM, Fuvest, FGV, UFRN e Unicamp em JSON, com gabaritos, imagens e procedência documentada."
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="API Vestibular — o vestibular brasileiro em JSON" />
     <meta
       property="og:description"
-      content="Provas de ENEM, Fuvest, FGV e UFRN em JSON, com enunciados, alternativas, gabaritos, imagens e procedência documentada."
+      content="Provas de ENEM, Fuvest, FGV, UFRN e Unicamp em JSON, com enunciados, alternativas, gabaritos, imagens e procedência documentada."
     />
     <meta property="og:url" content="https://thg1337.github.io/API-VESTIBULAR/" />
     <title>API Vestibular — o vestibular brasileiro em JSON</title>
@@ -1191,7 +1191,7 @@
             brasileiro, <span class="json">em JSON</span>
           </h1>
           <p class="lede">
-            Provas de ENEM, Fuvest, FGV e UFRN com enunciados, alternativas, gabaritos, imagens e a
+            Provas de ENEM, Fuvest, FGV, UFRN e Unicamp com enunciados, alternativas, gabaritos, imagens e a
             procedência de cada registro
           </p>
           <div class="actions">
@@ -1465,9 +1465,10 @@
         fuvest: { board: 'Fuvest', origin: null },
         fgv: { board: 'FGV', origin: null },
         ufrn: { board: 'UFRN', origin: null },
+        unicamp: { board: 'Unicamp', origin: null },
       };
-      const boardOrder = ['ENEM', 'Fuvest', 'FGV', 'UFRN'];
-      const sourceOrder = ['enem.dev', 'inep', 'fuvest', 'fgv', 'ufrn'];
+      const boardOrder = ['ENEM', 'Fuvest', 'FGV', 'UFRN', 'Unicamp'];
+      const sourceOrder = ['enem.dev', 'inep', 'fuvest', 'fgv', 'ufrn', 'unicamp'];
       const number = new Intl.NumberFormat('pt-BR');
       const rows = document.querySelector('#rows');
       const count = document.querySelector('#count');
@@ -1734,6 +1735,7 @@
             ['Fuvest', 1],
             ['FGV', 2],
             ['UFRN', 3],
+            ['Unicamp', 4],
           ]);
           exams = [...data.exams].sort((a, b) => {
             return (

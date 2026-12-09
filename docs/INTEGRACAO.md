@@ -8,7 +8,7 @@ O acervo publicado no GitHub Pages é somente leitura e serve JSONs estáticos. 
 
 | Arquivo | Conteúdo |
 |---|---|
-| `index.json` | Catálogo das 93 provas, totais, fontes e nomes dos arquivos de cada prova. |
+| `index.json` | Catálogo das 100 provas, totais, fontes e nomes dos arquivos de cada prova. |
 | Campo `searchIndex` do catálogo | Índice v3 com metadados, prévia, vocabulário e ocorrências no enunciado inteiro. |
 | Campo `questionMap` do catálogo | Mapa que associa cada questão à sua prova. |
 | Campo `exams[].json` do catálogo | Prova completa com enunciados, alternativas, gabarito e assets. |
@@ -48,7 +48,7 @@ Principais métodos:
 
 O cliente usa `import.meta.url` como base padrão, então funciona tanto no Pages quanto em uma cópia local. A opção `baseUrl` aceita a URL de diretório com ou sem barra final. IDs de prova e questão podem ser números ou strings numéricas.
 
-Em anos com várias provas (por exemplo, 2026 tem ENEM, Fuvest e FGV), informe `source` e/ou `day`; sem filtro, `findExam` retorna a primeira prova correspondente do catálogo.
+Em anos com várias provas (por exemplo, 2026 tem ENEM, Fuvest, FGV e Unicamp), informe `source` e/ou `day`; sem filtro, `findExam` retorna a primeira prova correspondente do catálogo.
 
 ### Busca
 
@@ -108,11 +108,11 @@ print(exam["json"], len(payload["data"]))
 {
   "formatVersion": 1,
   "generatedAt": "2026-12-09T01:22:48.960Z",
-  "totalExams": 93,
-  "totalQuestions": 7400,
-  "totalAlternatives": 36688,
-  "totalAssets": 2893,
-  "totalSimuladoQuestions": 7236,
+  "totalExams": 100,
+  "totalQuestions": 7959,
+  "totalAlternatives": 38979,
+  "totalAssets": 3231,
+  "totalSimuladoQuestions": 7824,
   "assetBase": "./assets",
   "searchIndex": "search-index.<hash>.json",
   "searchIndexFormatVersion": 3,

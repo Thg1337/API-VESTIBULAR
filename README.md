@@ -2,7 +2,7 @@
 
 # API Vestibular
 
-**Acervo aberto de provas de ENEM, Fuvest, UFRN e FGV — API REST somente leitura, export estático e dados reproduzíveis.**
+**Acervo aberto de provas de ENEM, Fuvest, UFRN, FGV e Unicamp — API REST somente leitura, export estático e dados reproduzíveis.**
 
 [![CI](https://github.com/Thg1337/API-VESTIBULAR/actions/workflows/ci.yml/badge.svg)](https://github.com/Thg1337/API-VESTIBULAR/actions/workflows/ci.yml)
 [![Deploy static](https://github.com/Thg1337/API-VESTIBULAR/actions/workflows/pages.yml/badge.svg)](https://github.com/Thg1337/API-VESTIBULAR/actions/workflows/pages.yml)
@@ -20,9 +20,9 @@ Uma API pública, somente leitura e sem chave para consultar questões de
 vestibulares brasileiros. O repositório inclui o banco SQLite populado, o código
 de ingestão, a API Hono/OpenAPI e o export estático publicado no GitHub Pages.
 
-- **93 provas** e **7.455 questões** de ENEM, Fuvest, UFRN e FGV.
-- **36.963 alternativas**, **2.965 vínculos de assets** e **2.953 imagens WebP**.
-- **7.322 questões** utilizáveis no filtro `simulado=true`.
+- **100 provas** e **7.959 questões** de ENEM, Fuvest, UFRN, FGV e Unicamp.
+- **38.979 alternativas**, **3.231 vínculos de assets** e **3.219 imagens WebP**.
+- **7.824 questões** utilizáveis no filtro `simulado=true`.
 - Busca tolerante a acentos, caixa e subscritos, com filtros por banca, ano, área,
   idioma e tipo de questão.
 - Dados reproduzíveis por scripts abertos; nenhum texto ou gabarito é inventado.
@@ -31,12 +31,12 @@ de ingestão, a API Hono/OpenAPI e o export estático publicado no GitHub Pages.
 
 | Indicador | Total |
 |---|---:|
-| Provas | 93 |
-| Questões | 7.455 |
-| Alternativas | 36.963 |
-| Assets de imagem | 2.965 |
-| WebP versionados | 2.953 |
-| Questões no filtro `simulado` | 7.322 |
+| Provas | 100 |
+| Questões | 7.959 |
+| Alternativas | 38.979 |
+| Assets de imagem | 3.231 |
+| WebP versionados | 3.219 |
+| Questões no filtro `simulado` | 7.824 |
 
 | Banca | Cobertura | Questões | Com gabarito |
 |---|---|---:|---:|
@@ -44,12 +44,7 @@ de ingestão, a API Hono/OpenAPI e o export estático publicado no GitHub Pages.
 | Fuvest | 1977–2026 (57 exames/dia) | 3.104 | 2.987 |
 | UFRN | 2011–2013 (6 exames/dia) | 312 | 312 |
 | FGV | 2021.1–2027.1 (12 edições) | 720 | 717 |
-
-O banco local também contém **504 questões da Unicamp (1ª fase 2021–2027)**, mas a
-instituição está com `publish = 0` e `license_status = 'incerto'`; essas questões
-**não entram na API pública nem no export** enquanto a publicação não for
-autorizada. Detalhes em
-[`docs/FONTES_nao_publicadas.md`](docs/FONTES_nao_publicadas.md).
+| Unicamp | 2021–2027 (7 provas) | 504 | 502 |
 
 ## Comece agora
 
@@ -172,6 +167,7 @@ pnpm.cmd export:static
 | Fuvest | 1977–2026 | PDFs oficiais | `license_status = 'incerto'`, publicação autorizada |
 | UFRN/COMPERVE | 2011–2013 | PDFs oficiais | `license_status = 'incerto'`, publicação autorizada |
 | FGV | 2021.1–2027.1 | PDFs oficiais | `license_status = 'incerto'`, publicação autorizada |
+| Unicamp/Comvest | 2021–2027 | Espelho Brasil Escola | `license_status = 'incerto'`, publicação autorizada |
 
 Detalhes, URLs e limitações: [`DATA_SOURCES.md`](DATA_SOURCES.md) e
 [`docs/LICENCAS.md`](docs/LICENCAS.md). O reuso das imagens é um ponto a

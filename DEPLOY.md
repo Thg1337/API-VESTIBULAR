@@ -41,7 +41,7 @@ pnpm.cmd export:static
 O comando valida a saída em um diretório temporário e só então substitui
 `dist-static/`. O pacote inclui:
 
-- `index.json` (e `.json.gz`) com as 93 provas, contagens e nomes dos arquivos;
+- `index.json` (e `.json.gz`) com as 100 provas, contagens e nomes dos arquivos;
 - o índice de busca v3, referenciado por `searchIndex`;
 - o mapa de IDs para provas, referenciado por `questionMap`;
 - um `.json` e um `.json.gz` por prova;

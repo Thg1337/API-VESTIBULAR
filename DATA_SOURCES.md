@@ -1,6 +1,6 @@
 # Fontes de dados
 
-O acervo público cobre **ENEM, Fuvest, UFRN e FGV**. Cada questão mantém a
+O acervo público cobre **ENEM, Fuvest, UFRN, FGV e Unicamp**. Cada questão mantém a
 procedência, o ano, a edição/dia, o idioma e o status de verificação do gabarito.
 Nenhum texto, alternativa ou resposta é inventado: dúvidas ficam registradas em
 relatórios e permanecem como pendência.
@@ -14,17 +14,14 @@ relatórios e permanecem como pendência.
 | Fuvest | 1977–2026 | 57 | 3.104 | PDFs oficiais | `license_status = 'incerto'`, publicação autorizada |
 | UFRN/COMPERVE | 2011–2013 | 6 | 312 | PDFs oficiais | `license_status = 'incerto'`, publicação autorizada |
 | FGV | 2021.1–2027.1 | 12 | 720 | PDFs oficiais | `license_status = 'incerto'`, publicação autorizada |
-| Unicamp/Comvest | 2021–2027 | 7 | 504 | Espelho Brasil Escola | `license_status = 'incerto'`, `publish = 0` (não publicada) |
+| Unicamp/Comvest | 2021–2027 | 7 | 504 | Espelho Brasil Escola | `license_status = 'incerto'`, publicação autorizada |
 
-**Acervo público:** **93 provas**, **7.455 questões**, **7.323 com gabarito**,
-**36.963 alternativas**, **2.965 assets** e **2.953 WebP**. O filtro
-`simulado=true` retorna **7.322 questões**.
-
-**Banco completo (inclui a Unicamp não publicada):** **100 provas**,
-**7.959 questões**, **7.825 com gabarito**, **38.979 alternativas**,
-**3.231 assets** e **3.219 WebP**. A Unicamp responde por 504 questões, 2.016
-alternativas e 266 assets (178 questões com imagem); nada dela entra na API
-pública ou no export enquanto `publish = 0`.
+**Acervo público (2026-12-09):** **100 provas**, **7.959 questões**, **7.825 com
+gabarito**, **38.979 alternativas**, **3.231 assets** e **3.219 WebP**. O filtro
+`simulado=true` retorna **7.824 questões**. A Unicamp responde por 504 questões,
+2.016 alternativas, 266 assets (178 questões com imagem) e 25 contextos
+compartilhados; a publicação foi autorizada pelo responsável em 2026-12-09, com
+`license_status = 'incerto'`.
 
 ## ENEM — 2009 a 2023 (enem.dev)
 
@@ -89,12 +86,28 @@ inteiro e normaliza acentos, caixa e dígitos subscritos.
 - Detalhes: [`docs/FONTES_fgv.md`](docs/FONTES_fgv.md) e
   [`reports/fgv_cobertura.md`](reports/fgv_cobertura.md).
 
+## Unicamp/Comvest — 2021 a 2027
+
+- Portal oficial: `https://www.comvest.unicamp.br/` (`robots.txt` com
+  `Disallow: /`).
+- A 1ª fase foi obtida do espelho Brasil Escola; os pacotes de 2021–2027 estão em
+  `data/tmp/unicamp/` (ignorado).
+- Cobertura: **504 questões em 7 provas**, **2.016 alternativas**, **502 com
+  gabarito oficial**, **2 anuladas** (2022 q42 e 2025 q53), **178 questões com
+  imagem** e **266 assets** (52 alternativas visuais + 214 figuras/tabelas).
+  Há ainda **25 contextos compartilhados**.
+- Publicação autorizada pelo responsável em 2026-12-09: `publish = 1`,
+  `license_status = 'incerto'` e `review_status = 'revisar'`.
+- A 2ª fase (discursiva) não foi importada: o schema não guarda resposta esperada
+  e os cadernos do dia 2 variam por área com a mesma numeração.
+- Análise de licença: [`docs/LICENCAS.md`](docs/LICENCAS.md).
+
 ## Bancas não publicadas
 
-Unicamp, UERJ, Unesp, UFRGS, UFMG, UFPR e Albert Einstein foram avaliadas, mas
-não têm dados no acervo. Os portais oficiais bloqueiam crawling, respondem
-403/timeout ou não têm `robots.txt` legível. Fontes terceiras sem licença aberta
-não foram incorporadas. Resumo e critérios de retomada:
+UERJ, Unesp, UFRGS, UFMG, UFPR e Albert Einstein foram avaliadas, mas não têm
+dados no acervo. Os portais oficiais bloqueiam crawling, respondem 403/timeout ou
+não têm `robots.txt` legível. Fontes terceiras sem licença aberta não foram
+incorporadas. Resumo e critérios de retomada:
 [`docs/FONTES_nao_publicadas.md`](docs/FONTES_nao_publicadas.md).
 
 ## Imagens
@@ -122,7 +135,7 @@ mapping oficial explícito está em
 | Código deste repositório | MIT ([`LICENSE`](LICENSE)) |
 | Código da enem.dev | GPL-2.0; não reutilizado |
 | Dados do ENEM | Conforme a declaração pública da enem.dev; imagens a confirmar |
-| Fuvest, UFRN e FGV | `license_status = 'incerto'`; publicação autorizada pelo responsável |
+| Fuvest, UFRN, FGV e Unicamp | `license_status = 'incerto'`; publicação autorizada pelo responsável |
 
 A análise completa, com URLs, `robots.txt` e decisões, está em
 [`docs/LICENCAS.md`](docs/LICENCAS.md).
@@ -131,8 +144,10 @@ A análise completa, com URLs, `robots.txt` e decisões, está em
 
 - `pnpm.cmd ingest` — ENEM 2009–2023 via enem.dev.
 - `pnpm.cmd import:inep` — ENEM 2024–2026 via PDFs oficiais.
-- `pnpm.cmd fuvest:import`, `pnpm.cmd fgv:import` e `pnpm.cmd ufrn:import` —
-  importadores das bancas.
+- `pnpm.cmd fuvest:import`, `pnpm.cmd fgv:import`, `pnpm.cmd ufrn:import` e
+  `pnpm.cmd unicamp:import` — importadores das bancas. A Unicamp exige os
+  payloads de `data/tmp/unicamp/` (ignorado) e a publicação é registrada por
+  `python tools/pdf-ingest/publish_unicamp.py --confirm`.
 - `pnpm.cmd reports:rebuild` — relatórios consolidados.
 - `pnpm.cmd audit:assets` e `pnpm.cmd export:static` — validação antes de
   publicar.

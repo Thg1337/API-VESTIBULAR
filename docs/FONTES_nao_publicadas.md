@@ -2,11 +2,12 @@
 
 Este documento resume as bancas avaliadas que **não** fazem parte do acervo
 público. A regra do projeto é usar apenas fontes oficiais, respeitar `robots.txt`
-e não publicar dados cuja licença de redistribuição seja incerta.
+e não publicar dados cuja licença de redistribuição seja incerta. A Unicamp foi
+publicada em 2026-12-09 por decisão explícita do responsável; detalhes em
+[`../DATA_SOURCES.md`](../DATA_SOURCES.md) e [`LICENCAS.md`](LICENCAS.md).
 
 | Banca | Portal oficial | `robots.txt` | Situação | Dados publicados |
 |---|---|---|---|---|
-| Unicamp/Comvest | `https://www.comvest.unicamp.br/` | `Disallow: /` | Incorporada localmente via espelho, `publish = 0` | Nenhum |
 | UERJ/DEPSEA | `https://www.vestibular.uerj.br/` | `Disallow: /` | Bloqueada no portal que hospeda as provas | Nenhum |
 | Unesp/Vunesp | `https://www.vunesp.com.br/` | 403/timeout | Inacessível para leitura automatizada | Nenhum |
 | UFRGS | `https://www.ufrgs.br/` | erro de transporte | Não avaliada | Nenhum |
@@ -16,9 +17,6 @@ e não publicar dados cuja licença de redistribuição seja incerta.
 
 ## Por que não publicamos
 
-- **Unicamp:** o portal da Comvest desautoriza crawling em todo o site. Nenhum PDF
-  foi baixado do domínio oficial; a 1ª fase 2021–2027 veio do espelho Brasil
-  Escola e foi incorporada localmente com `publish = 0`. Nada é publicado.
 - **UERJ:** o domínio institucional permite crawling, mas o portal que publica as
   provas (`www.vestibular.uerj.br`) desautoriza tudo. Nenhum PDF foi baixado.
 - **Unesp:** o portal retorna 403 ou timeout; sem `robots.txt` e sem termos

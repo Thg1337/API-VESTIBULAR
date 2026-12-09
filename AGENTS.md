@@ -1,6 +1,6 @@
 # API-VESTIBULAR — guia para agentes
 
-Acervo open-source de provas (ENEM 2009–2026, Fuvest, UFRN e FGV) com API
+Acervo open-source de provas (ENEM 2009–2026, Fuvest, UFRN, FGV e Unicamp) com API
 Hono/OpenAPI, banco SQLite/Drizzle e export estático no GitHub Pages.
 
 ## Mapa do repositório
@@ -33,17 +33,17 @@ Para uma verificação completa: `pnpm.cmd check` (typecheck + lint + test).
 
 ## Invariantes de dados
 
-- Banco completo (2026-12-09): **100 provas, 7.959 questões, 38.979 alternativas,
-  3.231 vínculos de assets e 3.219 WebP**. O acervo público (`publish = 1`) tem
-  **93 provas, 7.455 questões, 36.963 alternativas, 2.965 assets e 2.953 WebP**;
-  o filtro `simulado=true` retorna **7.322 questões**.
+- Banco completo e acervo público (2026-12-09): **100 provas, 7.959 questões,
+  38.979 alternativas, 3.231 vínculos de assets e 3.219 WebP**; o filtro
+  `simulado=true` retorna **7.824 questões**.
 - Fuvest: **3.104 questões**, 3 anuladas, **2.987 com gabarito verificado** e
   **114 não anuladas sem gabarito** (105 de 1977 e 9 de 1985).
 - Unicamp: **504 questões** (1ª fase 2021–2027), **2.016 alternativas**,
   **266 assets** (52 de alternativa + 214 de enunciado), **178 questões com
-  imagem** e **25 contextos compartilhados**. Fica com `publish = 0`,
-  `license_status = 'incerto'`, `external_id = unicamp:<ano>:<número>` e **não
-  entra na API pública nem no export**. Anuladas: 2022 q42 e 2025 q53.
+  imagem** e **25 contextos compartilhados**. Publicada em 2026-12-09 por
+  autorização explícita do responsável, com `publish = 1`,
+  `license_status = 'incerto'`, `review_status = 'revisar'` e
+  `external_id = unicamp:<ano>:<número>`. Anuladas: 2022 q42 e 2025 q53.
 - Preservar IDs, numeração, idioma, enunciados, alternativas e gabaritos oficiais.
   Nunca inventar texto, gabarito ou figura; dúvida vira pendência registrada.
 - `assets.alternative_letter` é `NULL` para figura de enunciado e `A`–`E` para
@@ -79,11 +79,11 @@ Para uma verificação completa: `pnpm.cmd check` (typecheck + lint + test).
   (`m = −1`), embora o determinante seja `1 − m` (indeterminado para `m = 1`).
   Preservar texto e gabarito oficiais; a divergência está registrada e a questão
   permanece `review_status = 'revisar'`.
-- **Unicamp:** 1ª fase incorporada localmente com `publish = 0`; a **2ª fase
-  (discursiva)** não foi importada porque o schema não guarda resposta esperada e
-  os cadernos do dia 2 variam por área com a mesma numeração. As figuras
-  vetoriais e tabelas pendentes foram incorporadas como assets em 2026-12-09. A
-  publicação continua bloqueada pela licença incerta.
+- **Unicamp:** 1ª fase publicada em 2026-12-09 por autorização explícita do
+  responsável (`publish = 1`, `license_status = 'incerto'`). As figuras vetoriais
+  e tabelas pendentes foram incorporadas como assets. A **2ª fase (discursiva)**
+  não foi importada porque o schema não guarda resposta esperada e os cadernos do
+  dia 2 variam por área com a mesma numeração.
 - **UERJ e Unesp:** sem dados publicados. Os portais oficiais bloqueiam crawling
   ou estão inacessíveis; fontes terceiras sem licença não foram incorporadas. Veja
   `docs/FONTES_nao_publicadas.md`.

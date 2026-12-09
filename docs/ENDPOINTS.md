@@ -27,8 +27,8 @@ em `/docs`. Todas as rotas são somente leitura e não exigem chave.
 
 | Parâmetro | Valores | Observação |
 |---|---|---|
-| `institution` | `fuvest`, `fgv`, `ufrn` | O ENEM/INEP não tem instituição; use `source=inep`. |
-| `source` | `enem.dev`, `inep`, `fuvest`, `fgv`, `ufrn` | Fonte do registro. |
+| `institution` | `fuvest`, `fgv`, `ufrn`, `unicamp` | O ENEM/INEP não tem instituição; use `source=inep`. |
+| `source` | `enem.dev`, `inep`, `fuvest`, `fgv`, `ufrn`, `unicamp` | Fonte do registro. |
 | `year` | inteiro | Ano da prova. |
 | `day` | inteiro ou ausente | Dia/edição; o ENEM usa `day = null`. Apenas em rotas que selecionam uma prova. |
 | `area` | `linguagens`, `humanas`, `natureza`, `matematica` | Área do conhecimento. |
@@ -92,7 +92,7 @@ sobrescritos: eles só são aceitos quando descrevem a mesma prova.
 - `day` precisa ser igual ao `day` da prova; provas com `day = null`
   (ENEM/INEP) não aceitam `day`.
 - `institution` precisa ser igual ao slug da instituição da prova (`fuvest`,
-  `fgv` ou `ufrn`). O ENEM/INEP não tem instituição cadastrada
+  `fgv`, `ufrn` ou `unicamp`). O ENEM/INEP não tem instituição cadastrada
   (`institution_id` é `NULL`), então selecione essas provas por `source=inep`;
   `institution=inep` é inválido.
 
@@ -138,6 +138,9 @@ curl.exe "http://localhost:3000/v1/exams/2026?institution=fgv&source=fgv&day=2"
 # UFRN 2011, dia 1
 curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn&source=ufrn&day=1"
 
+# Unicamp 2024, 1ª fase
+curl.exe "http://localhost:3000/v1/exams/2024?institution=unicamp&source=unicamp&day=1"
+
 # questões de uma prova pelo ID exato
 curl.exe "http://localhost:3000/v1/exams/id/181/questions?limit=5"
 
@@ -156,8 +159,8 @@ curl.exe "http://localhost:3000/v1/exams/id/181/questions?simulado=true&limit=5"
 
 ## Observações
 
-- `source` aceita `enem.dev`, `inep`, `fuvest`, `fgv` e `ufrn`.
-- `institution` usa o slug (`fgv`, `ufrn`, `fuvest`); o ENEM/INEP não tem
-  instituição.
+- `source` aceita `enem.dev`, `inep`, `fuvest`, `fgv`, `ufrn` e `unicamp`.
+- `institution` usa o slug (`fgv`, `ufrn`, `fuvest`, `unicamp`); o ENEM/INEP não
+  tem instituição.
 - `day` é o dia/edição; o ENEM usa `day = null`.
 - `subject` e `topic` permanecem `NULL`; veja [`CLASSIFICACOES.md`](CLASSIFICACOES.md).

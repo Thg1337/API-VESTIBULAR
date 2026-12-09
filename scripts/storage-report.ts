@@ -88,7 +88,7 @@ const report = [
   '- O cache bruto é temporário e pode ser apagado com `pnpm clean:cache`.',
   '- PDFs de gabarito são baixados um por vez e apagados imediatamente após a extração.',
   '- Imagens são processadas em memória; apenas o WebP final fica no destino configurado.',
-  '- 2009–2023 vêm da enem.dev; 2024–2026 vêm de PDFs oficiais do INEP; Fuvest, FGV e UFRN vêm de PDFs oficiais das respectivas bancas.',
+  '- 2009–2023 vêm da enem.dev; 2024–2026 vêm de PDFs oficiais do INEP; Fuvest, FGV e UFRN vêm de PDFs oficiais das respectivas bancas; a Unicamp veio do espelho Brasil Escola.',
   '',
 ].join('\n');
 

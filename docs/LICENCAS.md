@@ -8,9 +8,9 @@
 > foi publicada em 2026-12-06 pela mesma autorização explícita, com
 > `license_status = 'incerto'`. A FGV foi publicada em 2026-12-06 por autorização
 > explícita do responsável, com `license_status = 'incerto'` e revisão pendente
-> (`review_status = 'revisar'`). A Unicamp foi incorporada localmente em
-> 2026-12-09 por decisão explícita do responsável, com `publish = 0` e
-> `license_status = 'incerto'`; nada foi publicado.
+> (`review_status = 'revisar'`). A Unicamp foi publicada em 2026-12-09 por
+> decisão explícita do responsável, com `publish = 1`, `license_status =
+> 'incerto'` e revisão pendente; as provas vieram de espelho.
 
 ## Fuvest (Fundação Universitária para o Vestibular / USP)
 
@@ -81,9 +81,16 @@ A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_fgv
 
 **BLOQUEADA no portal oficial** (o `robots.txt` da Comvest desautoriza todo o site)
 e **INCERTO** quanto ao reuso. Nenhum PDF foi baixado de `comvest.unicamp.br`.
-A 1ª fase foi incorporada localmente com `publish = 0` e `license_status =
-'incerto'`; **nenhum dado da Unicamp é publicado** na API ou no export. Critérios
-para retomar em [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md).
+A 1ª fase foi obtida do espelho Brasil Escola e **publicada em 2026-12-09 por
+autorização explícita do responsável**, que assumiu a responsabilidade pelo uso:
+`publish = 1`, `license_status = 'incerto'` e `review_status = 'revisar'`.
+
+Estado em 2026-12-09: **504 questões em 7 provas** (2021–2027), **2.016
+alternativas**, **502 com gabarito oficial**, **2 anuladas** (2022 q42 e 2025
+q53), **178 questões com imagem**, **266 assets** e **25 contextos
+compartilhados**. A publicação foi registrada pelo script auditável
+`tools/pdf-ingest/publish_unicamp.py --confirm`, que grava a decisão em
+`license_notes`. A 2ª fase (discursiva) não foi importada.
 
 ## Unesp (Vunesp)
 

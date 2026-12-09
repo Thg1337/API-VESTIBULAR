@@ -16,13 +16,14 @@
 
 ## Overview
 
-A public, read-only API for questions from **ENEM, Fuvest, UFRN and FGV**. No API
-key is required. The repository ships the populated SQLite database, the ingestion
-code, the Hono/OpenAPI server and the static export published on GitHub Pages.
+A public, read-only API for questions from **ENEM, Fuvest, UFRN, FGV and Unicamp**.
+No API key is required. The repository ships the populated SQLite database, the
+ingestion code, the Hono/OpenAPI server and the static export published on GitHub
+Pages.
 
-- **93 exams**, **7,455 questions**, **36,963 alternatives** and **2,965 image
-  links** (2,953 WebP files).
-- **7,322 questions** pass the `simulado=true` filter.
+- **100 exams**, **7,959 questions**, **38,979 alternatives** and **3,231 image
+  links** (3,219 WebP files).
+- **7,824 questions** pass the `simulado=true` filter.
 - Accent-, case- and subscript-insensitive search with filters for board, year,
   area, language and question type.
 - Reproducible data; no statement or answer key is invented.
@@ -35,6 +36,7 @@ code, the Hono/OpenAPI server and the static export published on GitHub Pages.
 | Fuvest | 1977–2026 (57 exam/days) | 3,104 | 2,987 |
 | UFRN | 2011–2013 (6 exam/days) | 312 | 312 |
 | FGV | 2021.1–2027.1 (12 editions) | 720 | 717 |
+| Unicamp | 2021–2027 (7 exams) | 504 | 502 |
 
 ## Quick start
 
@@ -123,6 +125,7 @@ pnpm.cmd export:static
 | Fuvest | 1977–2026 | Official PDFs | `license_status = 'incerto'`, publication authorized |
 | UFRN/COMPERVE | 2011–2013 | Official PDFs | `license_status = 'incerto'`, publication authorized |
 | FGV | 2021.1–2027.1 | Official PDFs | `license_status = 'incerto'`, publication authorized |
+| Unicamp/Comvest | 2021–2027 | Brasil Escola mirror | `license_status = 'incerto'`, publication authorized |
 
 See [`DATA_SOURCES.md`](DATA_SOURCES.md) and [`docs/LICENCAS.md`](docs/LICENCAS.md)
 for URLs, limitations and the image-reuse caveat. The image pipeline is dry-run by

@@ -435,8 +435,9 @@ export function createApp(
       title: 'API Vestibular',
       version: '1.1.0',
       description:
-        'API somente leitura de questões de ENEM, Fuvest, FGV e UFRN. Dados: enem.dev, INEP, ' +
-        'Fuvest, FGV e UFRN. A busca é tolerante a acentos e aceita filtros de banca, ano e área.',
+        'API somente leitura de questões de ENEM, Fuvest, FGV, UFRN e Unicamp. Dados: ' +
+        'enem.dev, INEP, Fuvest, FGV, UFRN e Unicamp. A busca é tolerante a acentos e aceita ' +
+        'filtros de banca, ano e área.',
     },
     servers: [{ url: '/', description: 'Servidor local' }],
   });
