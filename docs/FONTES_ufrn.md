@@ -30,11 +30,11 @@ Página de provas: `https://www.comperve.ufrn.br/conteudo/provas/provas<ano>.php
 | ano | dia | questões | com gabarito | com imagem |
 |---|---|---|---|---|
 | 2011 | 1 | 60 | 60 | 17 |
-| 2011 | 2 | 44 | 44 | 7 |
+| 2011 | 2 | 44 | 44 | 8 |
 | 2012 | 1 | 60 | 60 | 18 |
-| 2012 | 2 | 44 | 44 | 10 |
-| 2013 | 1 | 60 | 60 | 19 |
-| 2013 | 2 | 44 | 44 | 13 |
+| 2012 | 2 | 44 | 44 | 11 |
+| 2013 | 1 | 60 | 60 | 20 |
+| 2013 | 2 | 44 | 44 | 14 |
 
 **Total: 312 questões em 6 exames/dias, todas com gabarito oficial, cobertura integral (60/60 e 44/44).**
 
@@ -45,7 +45,7 @@ As 8 questões que antes ficavam de fora foram recuperadas:
 - 2012 dia 1: 1, 8, 20 e 21 (diagramas e fórmulas).
 - 2013 dia 1: 46 (frações e figura da escada).
 
-Equações e frações legíveis foram transcritas do PDF. Alternativas puramente visuais usam placeholders `[imagem A]`–`[imagem D]` e a questão inteira é servida como asset WebP. Questões com figura, mapa, charge ou tabela também recebem a imagem completa da questão. **84 questões têm imagem.**
+Equações e frações legíveis foram transcritas do PDF. Alternativas puramente visuais usam placeholders `[imagem A]`–`[imagem D]` e a questão inteira é servida como asset WebP. Questões com figura, mapa, charge ou tabela também recebem a imagem completa da questão. **88 questões têm imagem.**
 
 Nenhum dado foi inventado. As áreas vêm dos cabeçalhos de seção do próprio PDF; quando ausentes, usa-se o intervalo do caderno como fallback. A revisão das 312 questões foi aprovada explicitamente pelo responsável em 2026-12-06.
 

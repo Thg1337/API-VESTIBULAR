@@ -14,7 +14,7 @@ The ES module client is available at `api-client.js`.
 ## Current status
 
 - SQLite database (`data/enem.db`) with **93 exams / 7,400 questions / 2,893 image assets**, FTS5, WAL and `foreign_keys = ON`; **7,236 questions** pass the `simulado=true` filter.
-- ENEM: 2009–2023 via enem.dev and 2024–2026 via official INEP PDFs (18 exams / 3,285 questions).
+- ENEM: 2009–2023 via enem.dev and 2024–2026 via official INEP PDFs (18 exams / 3,319 questions).
 - Fuvest: **3,049 questions in 57 exams/days**, 3 annulled, 2,932 with a verified answer key and 114 non-annulled questions without a key.
 - UFRN (COMPERVE): **312 questions in 6 exams/days** (2011–2013), all with answer key, 88 with images.
 - FGV (Vestibular Unificado): **720 questions in 12 editions**, 717 with answer key, 3 annulled, 78 with images.

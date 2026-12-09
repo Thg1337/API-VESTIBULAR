@@ -19,7 +19,7 @@
 | 2026.2 | 2 | T01 | 60 | 58 | 2 | 8 |
 | 2026.1 | 1 | T01 | 60 | 60 | 0 | 6 |
 | 2025.2 | 2 | Tipo 1 | 60 | 60 | 0 | 5 |
-| 2025.1 | 1 | A101 - Tipo 1 | 60 | 60 | 0 | 3 |
+| 2025.1 | 1 | A101 - Tipo 1 | 60 | 60 | 0 | 4 |
 | 2024.2 | 2 | A | 60 | 60 | 0 | 4 |
 | 2024.1 | 1 | A | 60 | 60 | 0 | 11 |
 | 2023.2 | 2 | A | 60 | 60 | 0 | 3 |
@@ -28,7 +28,7 @@
 | 2022.2 | 2 | unificado — Bloco 2 + Bloco 4 | 60 | 60 | 0 | 9 |
 | 2021.1 | 1 | unificado — Blocos 1 e 3 | 60 | 60 | 0 | 7 |
 
-**Total: 720 questões em 12 edições; 717 com gabarito; 3 anuladas; 77 com imagem.**
+**Total: 720 questões em 12 edições; 717 com gabarito; 3 anuladas; 78 com imagem.**
 
 As edições com questão anulada são 2027.1 (q10) e 2026.2 (q19 e q53). Todas as edições têm cobertura integral de 1 a 60, sem lacunas de numeração.
 

@@ -1,5 +1,7 @@
 # Nota da auditoria de questões — 2026-12-07 (snapshot 16:55)
 
+> **Atualização 2026-12-09 (estado final):** o banco está em **93 provas, 7.400 questões, 36.688 alternativas, 2.893 assets e 2.881 WebP**; o export tem **7.236 questões no filtro `simulado`**. A Fuvest fechou **3.049 questões, 3 anuladas, 2.932 com gabarito verificado e 114 não anuladas sem gabarito** (105 de 1977 e 9 de 1985). O bloco de 2026-12-08 abaixo permanece como histórico.
+>
 > **Atualização 2026-12-08 (fechamento):** o banco está em **93 provas, 7.340 questões, 36.388 alternativas, 869 assets e 876 WebP**; o export tem **5.153 questões no filtro `simulado`**. A Fuvest fechou **3.012 questões, 3 anuladas, 2.890 com gabarito verificado e 119 não anuladas sem gabarito** (1977, 1985, 1993 e 1995), com **0** alternativas corretas vazias sem imagem, **0** divergências `answer` × `is_correct` e **0** questões com `number=0`. As 98 questões novas (ids 9502–9599), a 2002 d2 em 80/80, a q72 de 2001 e a remoção dos fragmentos `q0` estão detalhadas em `reports/fuvest_conferencia_2026-12-07.md`. O restante desta nota é o snapshot histórico de 2026-12-07.
 
 Snapshot do banco compartilhado: **93 provas, 7.244 questões, 35.908 alternativas, 797 assets**.

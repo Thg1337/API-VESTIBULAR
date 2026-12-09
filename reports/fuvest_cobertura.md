@@ -4,6 +4,8 @@ Instituicao: `fuvest`; `publish = 1`; `license_status = incerto`.
 
 **Total: 3.049 questões em 57 exames/dias; 2.932 com gabarito oficial; 3 anuladas; 114 não anuladas sem gabarito (105 de 1977 e 9 de 1985).**
 
+O catálogo `reports/fuvest_questoes_ausentes.csv` cobre apenas o escopo 1998–2004, hoje com 0 ausentes; ele não é um inventário global da Fuvest.
+
 | ano | dia | questoes | com gabarito | anuladas |
 |---|---|---|---|---|
 | 1977 | 1 | 39 | 0 | 0 |
@@ -29,18 +31,18 @@ Instituicao: `fuvest`; `publish = 1`; `license_status = incerto`.
 | 1995 | 1 | 4 | 4 | 0 |
 | 1995 | 2 | 4 | 4 | 0 |
 | 1996 | 1 | 2 | 2 | 0 |
-| 1998 | 1 | 72 | 72 | 0 |
-| 1998 | 2 | 75 | 75 | 0 |
+| 1998 | 1 | 80 | 80 | 0 |
+| 1998 | 2 | 80 | 80 | 0 |
 | 1999 | 1 | 73 | 73 | 0 |
 | 1999 | 2 | 63 | 63 | 0 |
 | 2000 | 1 | 73 | 73 | 0 |
 | 2000 | 2 | 62 | 62 | 0 |
-| 2001 | 1 | 77 | 77 | 0 |
-| 2001 | 2 | 71 | 71 | 0 |
-| 2002 | 1 | 75 | 75 | 0 |
+| 2001 | 1 | 80 | 80 | 0 |
+| 2001 | 2 | 80 | 80 | 0 |
+| 2002 | 1 | 80 | 80 | 0 |
 | 2002 | 2 | 80 | 80 | 0 |
-| 2003 | 1 | 96 | 96 | 0 |
-| 2004 | 1 | 95 | 95 | 0 |
+| 2003 | 1 | 99 | 99 | 0 |
+| 2004 | 1 | 99 | 99 | 0 |
 | 2005 | 1 | 80 | 80 | 0 |
 | 2006 | 1 | 79 | 79 | 0 |
 | 2007 | 1 | 72 | 72 | 0 |

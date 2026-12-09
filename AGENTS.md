@@ -79,7 +79,8 @@ pnpm.cmd import:inep
   commit `9743126` (CI e Deploy static passaram).
 - Pendências Fuvest: **114 questões não anuladas sem gabarito** (105 de 1977 e
   9 de 1985; não há chave oficial localizada) e **82 alternativas vazias em 38
-  questões**, sem texto nem asset (majoritariamente OCR degradado de 1977–1992).
+  questões**, sem texto nem asset (41 em 1977–1992 e 41 em 2006–2026; OCR
+  degradado/figuras não transcritas).
   É preciso reextrair os PDFs oficiais antes de completar; nada foi inferido.
 - As 5 questões anuladas oficiais do INEP (`q124/2024 D2`, `q115/q118/q172/2025
   D2`, `q164/2026 D2`) e as 3 da Fuvest estão no banco com `status='anulada'`;
@@ -87,9 +88,10 @@ pnpm.cmd import:inep
   reutiliza o asset da 2009 q100.
 - Unicamp/UERJ seguem bloqueadas por `robots.txt` (`Disallow: /`); Unesp
   responde 403/timeout. As demais bancas continuam em avaliação, sem download.
-- 60/65 alternativas visuais antigas têm `altText` genérico; o consumidor deve
-  renderizar `alternatives[].text` (q122/2024 é o caso modelo). As 65 imagens de
-  alternativas foram auditadas em 2026-12-07.
+- 25/65 alternativas visuais do lote INEP 2024–2026 têm `altText` apenas
+  genérico ("... alternativa X (figura)"); as 40 restantes têm descrição
+  específica. O consumidor deve renderizar `alternatives[].text` (q122/2024 é o
+  caso modelo). As 65 imagens de alternativas foram auditadas em 2026-12-07.
 - **Não reexecutar `attach_enem_images.py` para 2024 D2:** o script ainda
   reproduz o recorte antigo da q102 e não conhece os ajustes manuais q102→q103,
   q147, q151, q171, q110 e q122. Se precisar repetir, reaplicar `fix_q103.py`,

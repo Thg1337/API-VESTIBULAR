@@ -18,8 +18,8 @@ classificações existentes e foi coberta por testes com dados controlados.
 
 | fonte | questões | período | campo por questão | `subject` | `topic` | evidência |
 |---|---:|---|---|---|---|---|
-| enem.dev | 2.741 | 2009–2023 | `discipline` | não | não | `docs/API_NOTES.md` registra que a API só devolve `discipline`; o cache em `data/cache/*.json.gz` confirma as chaves |
-| INEP | 544 | 2024–2026 | `area` e dia | não | não | PDFs oficiais separados por área/dia; `src/inep/import.ts` só grava `area` |
+| enem.dev | 2.764 | 2009–2023 | `discipline` | não | não | `docs/API_NOTES.md` registra que a API só devolve `discipline`; o cache em `data/cache/*.json.gz` confirma as chaves |
+| INEP | 555 | 2024–2026 | `area` e dia | não | não | PDFs oficiais separados por área/dia; `src/inep/import.ts` só grava `area` |
 | FGV | 720 | 2021–2027 | cabeçalhos de seção | não | não | `tools/pdf-ingest/extract_fgv.py` mapeia apenas `Matemática`, `Língua Portuguesa`, `Inglês` e `Ciências Humanas` para área/idioma |
 | Fuvest | 3.049 | 1977–2026 | nenhum | não | não | `src/fuvest/import.ts` grava `area = 'indefinida'`; relatórios registram que área/assunto não aparecem no PDF |
 | UFRN | 312 | 2011–2013 | cabeçalhos de seção | não | não | `tools/pdf-ingest/extract_ufrn.py` mapeia apenas as quatro áreas; não há disciplina/tópico por questão |
