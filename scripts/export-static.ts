@@ -240,16 +240,24 @@ try {
 
   const catalog = JSON.stringify(index, null, 2);
   writeFileSync(join(outDir, 'index.json'), catalog, 'utf8');
-  writeFileSync(
-    join(outDir, 'index.json.gz'),
-    gzipSync(catalog, { level: 9 }),
-  );
+  writeFileSync(join(outDir, 'index.json.gz'), gzipSync(catalog, { level: 9 }));
   // GitHub Pages nao precisa processar o conteudo com Jekyll.
   writeFileSync(join(outDir, '.nojekyll'), '');
   writeFileSync(
     join(outDir, 'index.html'),
     readFileSync(resolve(root, 'scripts', 'static-index.html'), 'utf8'),
   );
+  const fontFiles = [
+    'ibm-plex-sans-latin.woff2',
+    'ibm-plex-mono-400-latin.woff2',
+    'ibm-plex-mono-500-latin.woff2',
+  ];
+  mkdirSync(join(outDir, 'fonts'), { recursive: true });
+  for (const font of fontFiles) {
+    const source = resolve(root, 'scripts', 'static-fonts', font);
+    if (!existsSync(source)) throw new Error(`Fonte pública ausente: ${font}`);
+    copyFileSync(source, join(outDir, 'fonts', font));
+  }
   writeFileSync(join(outDir, 'robots.txt'), 'User-agent: *\nAllow: /\n');
   writeFileSync(
     join(outDir, 'api-client.js'),
@@ -298,12 +306,19 @@ try {
       data: Array<{ id: number; examId: number; simulado: boolean }>;
       pagination: { total: number };
     };
-    if (payload.exam.id !== entry.id || payload.data.length !== entry.questions ||
-        payload.pagination.total !== entry.questions) {
+    if (
+      payload.exam.id !== entry.id ||
+      payload.data.length !== entry.questions ||
+      payload.pagination.total !== entry.questions
+    ) {
       throw new Error(`Prova divergente do catálogo: ${entry.json}`);
     }
     for (const { id, examId, simulado } of payload.data) {
-      if (examId !== entry.id || publishedQuestions.has(id) || publishedMap.questions[id] !== examId) {
+      if (
+        examId !== entry.id ||
+        publishedQuestions.has(id) ||
+        publishedMap.questions[id] !== examId
+      ) {
         throw new Error(`Questão ${id} com vínculo divergente: ${entry.json}`);
       }
       publishedQuestions.set(id, { examId, simulado });
@@ -344,7 +359,11 @@ try {
     const size = statSync(join(outDir, name)).size;
     if (name.endsWith('.gz')) {
       gzBytes += size;
-      if (!gunzipSync(readFileSync(join(outDir, name))).equals(readFileSync(join(outDir, name.slice(0, -3))))) {
+      if (
+        !gunzipSync(readFileSync(join(outDir, name))).equals(
+          readFileSync(join(outDir, name.slice(0, -3))),
+        )
+      ) {
         throw new Error(`Arquivo compactado divergente: ${name}`);
       }
     } else normalBytes += size;
@@ -370,7 +389,9 @@ try {
     `Índice de busca: formato ${searchIndex.formatVersion}; ` +
       `${searchIndex.vocabulary.length} termos; ${searchIndex.postings.length} postings`,
   );
-  console.log(`Imagens: ${copiedAssets}${copyAssets ? '' : ' (copia desativada)'}; base: ${assetBase}`);
+  console.log(
+    `Imagens: ${copiedAssets}${copyAssets ? '' : ' (copia desativada)'}; base: ${assetBase}`,
+  );
   console.log(`Tamanho JSON: ${normalBytes} bytes; tamanho .gz: ${gzBytes} bytes`);
 } finally {
   rmSync(outDir, { recursive: true, force: true });
