@@ -82,6 +82,11 @@ pnpm.cmd import:inep
   questões**, sem texto nem asset (41 em 1977–1992 e 41 em 2006–2026; OCR
   degradado/figuras não transcritas).
   É preciso reextrair os PDFs oficiais antes de completar; nada foi inferido.
+- Cobertura Fuvest 1999–2004: a auditoria de 2026-12-09 encontrou **52 questões
+  oficiais ausentes** (1999 d1: 7; 1999 d2: 18; 2000 d1: 7; 2000 d2: 18; 2003
+  q100; 2004 q100). Em 1999 d2 o PDF oficial tem 80 questões, não 90; o `q90`
+  (id 4083) é a cauda da T.07 e não é questão oficial. Detalhes e números em
+  `reports/fuvest_lacunas_1999_2004_2026-12-09.md`.
 - As 5 questões anuladas oficiais do INEP (`q124/2024 D2`, `q115/q118/q172/2025
   D2`, `q164/2026 D2`) e as 3 da Fuvest estão no banco com `status='anulada'`;
   q170/2025 e q164/2026 têm figuras vinculadas. A 2009 q101 também é anulada e

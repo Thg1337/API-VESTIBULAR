@@ -4,7 +4,7 @@ Instituicao: `fuvest`; `publish = 1`; `license_status = incerto`.
 
 **Total: 3.049 questões em 57 exames/dias; 2.932 com gabarito oficial; 3 anuladas; 114 não anuladas sem gabarito (105 de 1977 e 9 de 1985).**
 
-O catálogo `reports/fuvest_questoes_ausentes.csv` cobre apenas o escopo 1998–2004, hoje com 0 ausentes; ele não é um inventário global da Fuvest.
+O catálogo `reports/fuvest_questoes_ausentes.csv` cobre apenas o lote de 37 questões recuperadas em 1998–2004 (hoje 0 linhas); ele não é um inventário global. A auditoria de 2026-12-09 identificou **52 questões oficiais ainda ausentes**: 1999 d1 (7), 1999 d2 (18), 2000 d1 (7), 2000 d2 (18), 2003 q100 e 2004 q100. Ver `reports/fuvest_lacunas_1999_2004_2026-12-09.md`.
 
 | ano | dia | questoes | com gabarito | anuladas |
 |---|---|---|---|---|
