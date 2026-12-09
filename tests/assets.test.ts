@@ -173,6 +173,14 @@ describe('export estático de assets', () => {
         '<!doctype html><title>fixture</title>',
       );
       writeFileSync(join(tempRoot, 'scripts', 'static-api-client.js'), 'export {};\n');
+      mkdirSync(join(tempRoot, 'scripts', 'static-fonts'), { recursive: true });
+      for (const font of [
+        'ibm-plex-sans-latin.woff2',
+        'ibm-plex-mono-400-latin.woff2',
+        'ibm-plex-mono-500-latin.woff2',
+      ]) {
+        writeFileSync(join(tempRoot, 'scripts', 'static-fonts', font), 'fixture');
+      }
 
       const local = createFixture(join(tempRoot, 'data', 'enem.db'));
       local.db.exec(`
