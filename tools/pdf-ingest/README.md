@@ -2,10 +2,14 @@
 
 Extração pontual de provas oficiais do INEP com `pdfplumber` (MIT). Nenhum código da enem.dev foi copiado.
 
+Somente os scripts de pipeline documentados aqui são versionados. Ferramentas de
+depuração, coleta local e relatórios por edição ficam fora do Git (veja o
+`.gitignore`).
+
 O ambiente Python fica **fora do repositório** para economizar disco; recrie quando precisar:
 
 ```powershell
-& 'D:\Python314\versions\cpython-3.14.10-windows-x86_64-none\python.exe' -m venv 'tools\pdf-ingest\.venv'
+python -m venv 'tools\pdf-ingest\.venv'
 & 'tools\pdf-ingest\.venv\Scripts\python.exe' -m pip install -r 'tools\pdf-ingest\requirements.txt'
 ```
 
@@ -26,5 +30,5 @@ Cada PDF é baixado um por vez em `data/tmp`, processado e apagado. Nenhuma ques
 - `validate_ufrn.py`: confere alternativas, gabarito e cobertura; `review_ufrn.py` gera a auditoria; `approve_ufrn_reviews.py` aprova as questões revisadas.
 - `report_ufrn.py` e `report_ufrn_exams.py`: geram a cobertura e os relatórios por exame.
 - O importador é `pnpm.cmd ufrn:import`; a publicação foi autorizada em 2026-12-06 e aplicada por `publish_ufrn.py --confirm` (`publish = 1`, `license_status = 'incerto'`).
-- Estado: **312 questões**, cobertura integral 60/60 e 44/44, **84 com imagem**, `review_status = 'ok'`.
+- Estado: **312 questões**, cobertura integral 60/60 e 44/44, **88 com imagem**, `review_status = 'ok'`.
 - Detalhes em `docs/FONTES_ufrn.md`, `reports/ufrn_cobertura.md` e `reports/ufrn_revisao.md`.

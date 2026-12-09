@@ -57,7 +57,7 @@ Nenhum dado foi inventado. As áreas vêm dos cabeçalhos de seção do próprio
 - `tools/pdf-ingest/run_ufrn_all.ps1`: baixa um PDF por vez, extrai, valida, importa, recupera lacunas, anexa imagens e apaga PDF/gabarito/JSON.
 - `tools/pdf-ingest/validate_ufrn.py`: confere 4 alternativas, gabarito, enunciado e cobertura por ano/dia.
 - `tools/pdf-ingest/report_ufrn.py`: gera `reports/ufrn_cobertura.md`, `reports/ufrn_dia1.md` e `reports/ufrn_dia2.md`.
-- `tools/pdf-ingest/report_ufrn_exams.py`: gera os relatórios por exame em `reports/ufrn_<ano>*.md`.
+- `tools/pdf-ingest/report_ufrn_exams.py`: gera os relatórios por exame localmente; eles não são versionados.
 - `tools/pdf-ingest/review_ufrn.py`: auditoria de qualidade em `reports/ufrn_revisao.md`.
 - `tools/pdf-ingest/approve_ufrn_reviews.py`: aprova em massa as questões revisadas (`review_status = 'ok'`).
 - `tools/pdf-ingest/publish_ufrn.py`: liga `institutions.publish = 1` de forma auditável, mantendo `license_status = 'incerto'`.

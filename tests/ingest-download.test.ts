@@ -52,7 +52,7 @@ describe('downloadPdf', () => {
       await downloadPdf(`${server.url}/gabarito.pdf`, destination);
 
       expect(readFileSync(destination)).toEqual(PDF_BYTES);
-      expect(server.userAgents[0]).toContain('enem-open-api');
+      expect(server.userAgents[0]).toContain('api-vestibular');
     } finally {
       await server.close();
       rmSync(directory, { recursive: true, force: true });

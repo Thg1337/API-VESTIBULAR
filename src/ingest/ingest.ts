@@ -22,7 +22,7 @@ const DB_PATH = resolve(process.cwd(), process.env.DB_PATH ?? 'data/enem.db');
 const REPORTS_DIR = resolve(process.cwd(), 'reports');
 const TMP_DIR = resolve(process.cwd(), 'data', 'tmp');
 const BASE = 'https://download.inep.gov.br/enem/provas_e_gabaritos';
-const USER_AGENT = 'enem-open-api/0.1 (open-source; github.com/Thg1337/API-VESTIBULAR)';
+const USER_AGENT = 'api-vestibular/0.1 (open-source; github.com/Thg1337/API-VESTIBULAR)';
 const DOWNLOAD_TIMEOUT_MS = 120_000;
 // Atraso entre cadernos, configurável para reexecuções locais (0 desativa).
 const DOWNLOAD_DELAY_MS = Math.max(0, Number(process.env.INGEST_DOWNLOAD_DELAY_MS ?? '2000') || 0);

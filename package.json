@@ -1,8 +1,28 @@
 {
-  "name": "enem-open-api",
+  "name": "api-vestibular",
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "API REST somente leitura e acervo estático de provas de ENEM, Fuvest, UFRN e FGV.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Thg1337/API-VESTIBULAR.git"
+  },
+  "homepage": "https://thg1337.github.io/API-VESTIBULAR/",
+  "bugs": {
+    "url": "https://github.com/Thg1337/API-VESTIBULAR/issues"
+  },
+  "keywords": [
+    "enem",
+    "fuvest",
+    "fgv",
+    "ufrn",
+    "vestibular",
+    "api",
+    "openapi",
+    "sqlite"
+  ],
   "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=22"
@@ -13,6 +33,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",

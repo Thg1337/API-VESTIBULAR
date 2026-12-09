@@ -67,16 +67,14 @@ A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_fgv
 
 ### Conclusão Unicamp
 
-**PROIBIDO para ingestão automatizada** (o `robots.txt` desautoriza visiting/crawling de todo o site) e **INCERTO** quanto ao reuso das questões. Não baixei nenhum PDF nem criei instituição no banco. Para seguir, preciso de autorização explícita sua com base em termos oficiais ou de arquivos que você mesmo tenha obtido; não vou burlar o `robots.txt` por conta própria.
-
-Levantamento de fontes terceiras em 2026-12-09: **nenhuma fonte licenciada** localizada (GitHub, Hugging Face, Zenodo, Internet Archive, dados.gov.br e dados.unicamp.br). Detalhes em `docs/FONTES_terceiros.md`.
+**BLOQUEADA no portal oficial** (o `robots.txt` da Comvest desautoriza todo o site) e **INCERTO** quanto ao reuso. Nenhum PDF foi baixado de `comvest.unicamp.br` e nenhum dado da Unicamp foi publicado. Critérios para retomar em [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md).
 
 ## Unesp (Vunesp)
 
 - `https://www.vunesp.com.br/` retornou **HTTP 403** na leitura automatizada.
 - `https://www.vunesp.com.br/robots.txt` retornou **HTTP 403**.
 - `https://www2.vunesp.com.br/robots.txt` retornou **timeout**.
-- Registro em `docs/FONTES_unesp.md`.
+- Registro consolidado em [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md).
 
 ### Conclusão Unesp
 
@@ -86,7 +84,7 @@ Levantamento de fontes terceiras em 2026-12-09: **nenhuma fonte licenciada** loc
 
 - `https://www.uerj.br/robots.txt` permite (`Disallow:` vazio), mas a página `https://www.uerj.br/vestibular/` aponta para o portal que realmente publica as provas: `https://www.vestibular.uerj.br/`.
 - `https://www.vestibular.uerj.br/robots.txt`: **`User-agent: *` / `Disallow: /`**.
-- Registro em `docs/FONTES_uerj.md`.
+- Registro consolidado em [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md).
 
 ### Conclusão UERJ
 
@@ -95,11 +93,11 @@ Levantamento de fontes terceiras em 2026-12-09: **nenhuma fonte licenciada** loc
 Levantamento de fontes terceiras em 2026-12-09: existe um espelho não licenciado
 (`jnsadailton/mapeamento-questoes-uerj`, PDFs de 2016–2027, sem `LICENSE`) e nenhuma
 fonte com licença aberta. Sem licença, o espelho não concede redistribuição.
-Detalhes em `docs/FONTES_terceiros.md`.
+Detalhes em [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md).
 
 ## UFRGS, UFMG, UFPR e Albert Einstein (V0)
 
-Tentativas reais documentadas em `docs/FONTES_outras.md`: UFRGS (erro de transporte), UFMG (403 / timeout), UFPR (404 em ambos os domínios) e Einstein (timeout / 403). Não foi possível ler `robots.txt` nem termos de reuso.
+Tentativas reais documentadas em [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md): UFRGS (erro de transporte), UFMG (403 / timeout), UFPR (404 em ambos os domínios) e Einstein (timeout / 403). Não foi possível ler `robots.txt` nem termos de reuso.
 
 ### Conclusão
 

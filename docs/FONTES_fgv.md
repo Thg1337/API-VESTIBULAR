@@ -279,7 +279,7 @@ As edições com questão anulada são 2027.1 (q10) e 2026.2 (q19 e q53). Todas 
 - `tools/pdf-ingest/fgv_*_crops.json`: recortes manuais das edições antigas, quando o PDF não permite localizar a figura por marcador.
 - `tools/pdf-ingest/fgv_editions.json`: manifesto com fontes, hashes, respostas, imagens e observações de cada edição.
 - `tools/pdf-ingest/validate_fgv.py`: confere, por edição, 60 questões, cinco alternativas, gabarito, áreas 15/30/15, idiomas 15/15, imagens, documento fonte e estado de publicação.
-- `tools/pdf-ingest/report_fgv.py`: gera `reports/fgv_<edição>.md` e `reports/fgv_cobertura.md`.
+- `tools/pdf-ingest/report_fgv.py`: gera o consolidado `reports/fgv_cobertura.md`; os relatórios por edição são gerados localmente e não versionados.
 - `tools/pdf-ingest/publish_fgv.py`: liga `institutions.publish = 1` de forma auditável, mantendo `license_status = 'incerto'` e `review_status = 'revisar'`.
 
 ## Riscos conhecidos

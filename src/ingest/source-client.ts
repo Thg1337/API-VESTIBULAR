@@ -1,5 +1,5 @@
 const BASE_URL = 'https://api.enem.dev/v1';
-const USER_AGENT = 'enem-open-api/0.1 (open-source; github.com/Thg1337/API-VESTIBULAR)';
+const USER_AGENT = 'api-vestibular/0.1 (open-source; github.com/Thg1337/API-VESTIBULAR)';
 const DELAY_MS = Number(process.env.ENEM_DELAY_MS ?? '2000');
 
 let lastRequestAt = 0;

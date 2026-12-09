@@ -432,7 +432,7 @@ export function createApp(
   app.doc31('/openapi.json', {
     openapi: '3.1.0',
     info: {
-      title: 'API-VESTIBULAR aberta',
+      title: 'API Vestibular',
       version: '1.1.0',
       description:
         'API somente leitura de questões de ENEM, Fuvest, FGV e UFRN. Dados: enem.dev, INEP, ' +

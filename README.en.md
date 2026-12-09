@@ -1,178 +1,136 @@
-# Open ENEM API
+<div align="center">
 
-A public, read-only REST API for questions from **ENEM, Fuvest, UFRN and FGV**: statement, alternatives, answer key, area, year and images. No API key required. The populated dataset ships with the repository and is reproducible with open scripts.
+# API Vestibular
 
-[Português](README.md) · [Sources and licenses](DATA_SOURCES.md) · [API notes](docs/API_NOTES.md)
+**An open question bank for Brazilian university entrance exams — read-only REST API, static export and reproducible data.**
 
-Static dataset: **https://thg1337.github.io/API-VESTIBULAR/**
+[![CI](https://github.com/Thg1337/API-VESTIBULAR/actions/workflows/ci.yml/badge.svg)](https://github.com/Thg1337/API-VESTIBULAR/actions/workflows/ci.yml)
+[![Deploy static](https://github.com/Thg1337/API-VESTIBULAR/actions/workflows/pages.yml/badge.svg)](https://github.com/Thg1337/API-VESTIBULAR/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)](package.json)
+[![pnpm](https://img.shields.io/badge/pnpm-12.26.0-F69220?logo=pnpm&logoColor=white)](package.json)
 
-Read `index.json` to locate the search index (`searchIndex`), question map
-(`questionMap`), and exam files (`exams[].json`). Each path includes a content
-hash. Use the paths from a single catalog response for a consistent revision.
-The ES module client is available at `api-client.js`.
+[English](README.en.md) · [Português](README.md) · [Static dataset](https://thg1337.github.io/API-VESTIBULAR/) · [Documentation](docs/README.md)
 
-## Current status
+</div>
 
-- SQLite database (`data/enem.db`) with **93 exams / 7,455 questions / 2,965 image assets**, FTS5, WAL and `foreign_keys = ON`; **7,322 questions** pass the `simulado=true` filter.
-- ENEM: 2009–2023 via enem.dev and 2024–2026 via official INEP PDFs (18 exams / 3,319 questions).
-- Fuvest: **3,104 questions in 57 exams/days**, 3 annulled, 2,987 with a verified answer key and 114 non-annulled questions without a key.
-- UFRN (COMPERVE): **312 questions in 6 exams/days** (2011–2013), all with answer key, 88 with images.
-- FGV (Vestibular Unificado): **720 questions in 12 editions**, 717 with answer key, 3 annulled, 78 with images.
-- Hono API with OpenAPI 3.1, `/docs`, Zod validation, pagination, standard errors, CORS, ETag/Cache-Control and per-IP rate limit.
-- Static export (one JSON + `.gz` per exam, index and images) in `dist-static/`.
-- In-memory image pipeline (WebP via sharp), dry-run by default; the final images are versioned in `data/assets`.
+## Overview
 
-## Requirements
+A public, read-only API for questions from **ENEM, Fuvest, UFRN and FGV**. No API
+key is required. The repository ships the populated SQLite database, the ingestion
+code, the Hono/OpenAPI server and the static export published on GitHub Pages.
 
-The original spec asks for Node 20, but the development machine has **Node v24.22.3** (user decision, recorded in `docs/PROGRESS.md`). Use `pnpm@12.26.0`. On PowerShell use `pnpm.cmd`. The project can be cloned into any directory; the populated database and images are included.
+- **93 exams**, **7,455 questions**, **36,963 alternatives** and **2,965 image
+  links** (2,953 WebP files).
+- **7,322 questions** pass the `simulado=true` filter.
+- Accent-, case- and subscript-insensitive search with filters for board, year,
+  area, language and question type.
+- Reproducible data; no statement or answer key is invented.
+
+## Dataset at a glance
+
+| Board | Coverage | Questions | With answer key |
+|---|---|---:|---:|
+| ENEM | 2009–2026 (18 exams) | 3,319 | 3,307 |
+| Fuvest | 1977–2026 (57 exam/days) | 3,104 | 2,987 |
+| UFRN | 2011–2013 (6 exam/days) | 312 | 312 |
+| FGV | 2021.1–2027.1 (12 editions) | 720 | 717 |
 
 ## Quick start
 
-```powershell
-pnpm.cmd install
-pnpm.cmd dev
-```
-
-The repository already includes the populated database. To rebuild it from scratch, run `pnpm.cmd db:migrate`, `pnpm.cmd ingest` (ENEM 2009–2023) and `pnpm.cmd import:inep` (ENEM 2024–2026) before `pnpm.cmd dev`.
-
-Other commands: `pnpm.cmd test`, `pnpm.cmd typecheck`, `pnpm.cmd lint`, `pnpm.cmd backfill:classifications`, `pnpm.cmd images` (dry-run), `pnpm.cmd images:confirm`, `pnpm.cmd export:static`, `pnpm.cmd audit:assets`, `pnpm.cmd clean:cache`, `pnpm.cmd space`.
-
-## Endpoints
-
-`/v1/institutions`, `/v1/exams?institution=&source=&year=&area=`, `/v1/exams/:year?examId=`, `/v1/exams/id/:id`, `/v1/exams/:year/questions?examId=&simulado=`, `/v1/exams/id/:id/questions?source=&day=&institution=&simulado=` (the path id is authoritative; incompatible selection filters return **400**), `/v1/questions/:id`, `/v1/questions/random`, `/v1/subjects`, `/v1/search?q=&examId=&institution=&source=&year=&day=&area=&subject=&topic=&language=&questionType=&answer=&status=&hasImage=&answerVerified=&simulado=`, `/v1/health`, `/openapi.json`, `/docs`.
-
-### Exam selection by year
-
-`GET /v1/exams/:year` and `GET /v1/exams/:year/questions` share the same rule:
-
-1. **No filters:** if the year has an exam with `day = null` (ENEM/INEP), it is
-   returned with **200**. Otherwise, if the year has exactly one published exam,
-   that exam is returned with **200**. Otherwise the response is **404**
-   `not_found`.
-2. **With `examId`, `institution`, `source` and/or `day`:** the response is **200**
-   with the first exam matching every filter, ordered by `id`. `examId` must
-   belong to the year in the path. If none matches, the response is **404**. If
-   more than one matches, the **lowest `id`** wins; use `day` to pin the desired
-   edition.
-
-To select by id alone, use `GET /v1/exams/id/:id` and
-`GET /v1/exams/id/:id/questions`. The search is accent/case-insensitive and
-requires every query term to exist as a **whole token** in the statement.
-Punctuation and hyphens split terms, so `COVID-19` requires both `covid` and
-`19`. Both REST and Pages fold subscript digits, so `H₂CO₃` and `H2CO3`
-produce the same results. Explicit filters are exact comparisons applied in AND with
-the text and are never searched as text. `simulado=true` returns only
-multiple-choice questions with a verified answer key and usable alternatives;
-`simulado=false` is the explicit complement.
-
-Pagination uses an integer `limit` between 1 and 100 (default 20) and a
-nonnegative integer `offset` (default 0). On Pages, `search('')` lists the
-catalog. For browsing on REST, use the exam questions endpoint.
-
-The tie-breaker is `id`, not day. In 2011, for example, `?institution=ufrn`
-without `day` returns day 2 (id 117); use `&day=1` for day 1 (id 121). Years
-without `day = null` and with two or more exams also return **404** without a
-filter; provide `institution`/`source` and, if needed, `day`.
-
-### Exam selection by id
-
-In `GET /v1/exams/id/:id/questions`, the path `id` is the authority for the
-exam. The selection filters `examId`, `source`, `day` and `institution` are
-never silently overwritten: they are accepted only when they describe the same
-exam.
-
-- `examId` must equal the path id.
-- `source` must equal the exam `source`.
-- `day` must equal the exam `day`; exams with `day = null` (ENEM/INEP) do not
-  accept `day`.
-- `institution` must equal the exam institution slug (`fuvest`, `fgv` or
-  `ufrn`). ENEM/INEP has no institution (`institution_id` is `NULL`), so select
-  those exams with `source=inep`; `institution=inep` is invalid.
-
-On a conflict the response is **400** with
-`{ "error": { "code": "conflicting_filters", "message": "..." } }`. Compatible
-filters are accepted, and the question filters (`area`, `subject`, `topic`,
-`language`, `phase`, `questionType`, `simulado`) plus pagination still apply
-inside the exam. The year route (`/v1/exams/:year/questions`) keeps the
-selection rule above.
-
-Examples validated locally:
-
-```powershell
-# 2026 has ENEM/INEP (day = null), Fuvest and FGV; without filters ENEM/INEP wins
-curl.exe http://localhost:3000/v1/exams/2026
-# {"id":20,"year":2026,"day":null,"source":"inep",...}
-
-# The questions route selects the same exam
-curl.exe "http://localhost:3000/v1/exams/2026/questions?limit=1"
-# first question: examId = 20, externalId = inep:2026:1:espanhol
-
-# FGV 2026.2: institution + source + day identify the edition
-curl.exe "http://localhost:3000/v1/exams/2026?institution=fgv&source=fgv&day=2"
-# {"id":181,"year":2026,"day":2,"source":"fgv",...}
-
-# 2011 also has ENEM (day = null), even with Fuvest and UFRN in the same year
-curl.exe http://localhost:3000/v1/exams/2011
-# {"id":15,"year":2011,"day":null,"source":"enem.dev",...}
-
-# UFRN 2011, day 1
-curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn&source=ufrn&day=1"
-# {"id":121,"year":2011,"day":1,"source":"ufrn",...}
-
-# Filter matching more than one edition: lowest id wins (day 2, id 117)
-curl.exe "http://localhost:3000/v1/exams/2011?institution=ufrn"
-# {"id":117,"year":2011,"day":2,"source":"ufrn",...}
-
-# Select by exact id, without relying on the year in the URL
-curl.exe "http://localhost:3000/v1/exams/id/181/questions?limit=1"
-
-# Selection filters must be compatible with the exam in the path
-curl.exe "http://localhost:3000/v1/exams/id/181/questions?source=fgv&day=2&institution=fgv&limit=1"
-# 200: source, day and institution describe the same exam (FGV 2026.2)
-
-curl.exe "http://localhost:3000/v1/exams/id/181/questions?source=inep"
-# 400 {"error":{"code":"conflicting_filters","message":"..."}}
-
-# ENEM/INEP has no institution: select it with source=inep
-curl.exe "http://localhost:3000/v1/exams/id/20/questions?source=inep&limit=1"
-# 200
-
-curl.exe "http://localhost:3000/v1/exams/id/20/questions?institution=inep"
-# 400 conflicting_filters
-```
-
-`source` accepts `enem.dev`, `inep`, `fuvest`, `fgv` and `ufrn`; `institution`
-uses the slug (`fgv`, `ufrn`, `fuvest`). ENEM/INEP has `institution_id = NULL`,
-so use `source=inep` — `institution=inep` does not exist. `day` is the
-day/edition; ENEM uses `day = null`. On the year route, a filter matching no
-exam returns **404**. On the id route, selection filters that conflict with the
-exam in the path return **400** `conflicting_filters`. Invalid parameters
-return **400**.
-
-Pagination: `limit` defaults to 20, max 100; responses use `{ data, pagination }`. Errors: `{ "error": { "code", "message" } }`.
-
-### Subject and topic
-
-The sources used do not publish `subject`/`topic` per question, so these fields
-remain `NULL` and `GET /v1/subjects` returns `200 []`. The source-by-source
-analysis, the explicit-mapping backfill and the limitations are in
-[`docs/CLASSIFICACOES.md`](docs/CLASSIFICACOES.md). To simulate a mapping:
-`pnpm.cmd backfill:classifications -- --dry-run`.
-
-## Quick integration (static dataset)
-
-The GitHub Pages site ships an ES module client and a lightweight search index:
+### Static dataset (no server)
 
 ```js
 import { createClient } from 'https://thg1337.github.io/API-VESTIBULAR/api-client.js';
 
 const api = createClient();
+
 const exam = await api.findExam({ year: 2026, source: 'fgv', day: 2 });
 const questions = await api.getQuestions(exam.id);
+const results = await api.search('photosynthesis', { area: 'natureza', limit: 10 });
 ```
 
-The site sends `Access-Control-Allow-Origin: *`. See [`docs/INTEGRACAO.md`](docs/INTEGRACAO.md) for the full guide.
+Read `index.json` to locate the search index (`searchIndex`), the question map
+(`questionMap`) and the exam files (`exams[].json`). Every path includes a content
+hash. JSON files also have a `.gz` version. Full guide:
+[`docs/INTEGRACAO.md`](docs/INTEGRACAO.md).
 
-## Legal
+### Local REST API
 
-Code is MIT. ENEM data follows enem.dev's public-domain statement; official INEP answer keys are used only for verification. Fuvest, UFRN and FGV are published with `license_status = 'incerto'` by explicit decision of the responsible party, who assumed responsibility for use. Image reuse terms are unclear. See `DATA_SOURCES.md` and `docs/LICENCAS.md`.
+```powershell
+pnpm.cmd install
+pnpm.cmd db:migrate   # optional: the populated database is versioned
+pnpm.cmd start        # http://localhost:3000
+```
+
+- API: <http://localhost:3000/v1/health>
+- Swagger UI: <http://localhost:3000/docs>
+- OpenAPI 3.1: <http://localhost:3000/openapi.json>
+
+## Endpoints
+
+`/v1/health`, `/v1/institutions`, `/v1/exams`, `/v1/exams/{year}`,
+`/v1/exams/id/{id}`, `/v1/exams/{year}/questions`,
+`/v1/exams/id/{id}/questions`, `/v1/questions/{id}`, `/v1/questions/random`,
+`/v1/subjects`, `/v1/search`, `/openapi.json`, `/docs`.
+
+Selection rules, filters, pagination and examples:
+[`docs/ENDPOINTS.md`](docs/ENDPOINTS.md).
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [`docs/INTEGRACAO.md`](docs/INTEGRACAO.md) | Static client, search index and image URLs. |
+| [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) | Full REST API reference. |
+| [`docs/API_NOTES.md`](docs/API_NOTES.md) | enem.dev API format and official INEP PDFs. |
+| [`docs/CLASSIFICACOES.md`](docs/CLASSIFICACOES.md) | `subject`/`topic` status and explicit mapping. |
+| [`DATA_SOURCES.md`](DATA_SOURCES.md) | Sources, coverage and license status. |
+| [`docs/LICENCAS.md`](docs/LICENCAS.md) | Per-board licensing analysis. |
+| [`DEPLOY.md`](DEPLOY.md) | API and static deployment. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute and what not to commit. |
+
+## Development
+
+Requirements: **Node.js 22+** (CI uses Node 24) and **pnpm 12.26.0**. On
+PowerShell, use `pnpm.cmd`.
+
+```powershell
+pnpm.cmd install
+pnpm.cmd check          # typecheck + lint + test
+pnpm.cmd audit:assets
+pnpm.cmd export:static
+```
+
+| Command | Purpose |
+|---|---|
+| `pnpm.cmd dev` | API with reload at `http://localhost:3000`. |
+| `pnpm.cmd start` | API without reload. |
+| `pnpm.cmd check` | Typecheck, lint and tests. |
+| `pnpm.cmd db:migrate` | Apply migrations. |
+| `pnpm.cmd ingest` | ENEM 2009–2023 via enem.dev. |
+| `pnpm.cmd import:inep` | ENEM 2024–2026 via official INEP PDFs. |
+| `pnpm.cmd audit:assets` | Check asset references and WebP files. |
+| `pnpm.cmd export:static` | Build `dist-static/`. |
+| `pnpm.cmd reports:rebuild` | Rebuild consolidated reports. |
+
+## Data and licensing
+
+| Source | Period | Origin | License |
+|---|---|---|---|
+| enem.dev | 2009–2023 | Public API | Data declared public; GPL-2.0 code not reused |
+| INEP | 2024–2026 | Official PDFs | Answer keys used for verification |
+| Fuvest | 1977–2026 | Official PDFs | `license_status = 'incerto'`, publication authorized |
+| UFRN/COMPERVE | 2011–2013 | Official PDFs | `license_status = 'incerto'`, publication authorized |
+| FGV | 2021.1–2027.1 | Official PDFs | `license_status = 'incerto'`, publication authorized |
+
+See [`DATA_SOURCES.md`](DATA_SOURCES.md) and [`docs/LICENCAS.md`](docs/LICENCAS.md)
+for URLs, limitations and the image-reuse caveat. The image pipeline is dry-run by
+default.
+
+## License
+
+Code is **MIT** ([`LICENSE`](LICENSE)). Data licensing varies by board and is
+documented in [`DATA_SOURCES.md`](DATA_SOURCES.md) and
+[`docs/LICENCAS.md`](docs/LICENCAS.md). When reusing the dataset, check the
+original source terms and keep attribution.

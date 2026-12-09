@@ -4,18 +4,69 @@ data/*.db-wal
 data/cache/*
 !data/cache/.gitkeep
 data/tmp/
-tools/pdf-ingest/.venv/
-tools/pdf-ingest/tessdata/
-# Ferramentas locais de coleta/crawl não publicadas
-tools/pdf-ingest/fetch_*.mjs
-tools/pdf-ingest/unicamp_*
-dist/
-dist-static/
-dist-static-final/
+
+# Ambiente local
+.opencode/
 .env
 .env.*
 !.env.example
 *.log
+coverage/
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
 
+# Python
 __pycache__/
 *.pyc
+tools/pdf-ingest/.venv/
+tools/pdf-ingest/tessdata/
+
+# Ferramentas locais de coleta/crawl não publicadas
+tools/pdf-ingest/fetch_*.mjs
+tools/pdf-ingest/unicamp_*
+tools/pdf-ingest/extract_unicamp_*.py
+
+# Scripts de depuração/extração usados apenas localmente
+tools/pdf-ingest/check_*.py
+tools/pdf-ingest/cleanup_*.py
+tools/pdf-ingest/debug_*.py
+tools/pdf-ingest/diagnose_*.py
+tools/pdf-ingest/find_*.py
+tools/pdf-ingest/first_id.py
+tools/pdf-ingest/inspect_*.py
+tools/pdf-ingest/list_extracted.py
+tools/pdf-ingest/page_stats.py
+tools/pdf-ingest/probe_*.py
+tools/pdf-ingest/test_pairs.py
+
+# Memória de trabalho local
+docs/PROGRESS.md
+docs/PESQUISA_EXTRACAO.md
+
+# Documentos de avaliação local de bancas não publicadas
+docs/FONTES_outras.md
+docs/FONTES_terceiros.md
+docs/FONTES_uerj.md
+docs/FONTES_unesp.md
+docs/FONTES_unicamp.md
+
+# Relatórios gerados localmente
+STORAGE_REPORT.md
+reports/fuvest_19[0-9][0-9].md
+reports/fuvest_19[0-9][0-9]_dia[0-9].md
+reports/fuvest_20[0-9][0-9].md
+reports/fuvest_20[0-9][0-9]_dia[0-9].md
+reports/fgv_[0-9][0-9][0-9][0-9]_[0-9].md
+reports/ufrn_[0-9][0-9][0-9][0-9].md
+reports/ufrn_[0-9][0-9][0-9][0-9]_dia[0-9].md
+reports/fuvest_todos_anos.md
+reports/fuvest_pendentes.md
+reports/imagens_falhas.md
+reports/ingestao.md
+reports/unicamp_*.md
+
+# Build e export
+dist/
+dist-static/
+dist-static-final/

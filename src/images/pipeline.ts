@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { extractImageUrls, rewriteImageTag } from '../ingest/normalize.js';
 import type { Storage } from './storage.js';
 
-const USER_AGENT = 'enem-open-api-images/0.1 (open-source; github.com/Thg1337/API-VESTIBULAR)';
+const USER_AGENT = 'api-vestibular-images/0.1 (open-source; github.com/Thg1337/API-VESTIBULAR)';
 
 export interface ProcessedImage {
   originalUrl: string;
