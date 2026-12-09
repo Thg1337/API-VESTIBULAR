@@ -14,10 +14,17 @@ relatórios e permanecem como pendência.
 | Fuvest | 1977–2026 | 57 | 3.104 | PDFs oficiais | `license_status = 'incerto'`, publicação autorizada |
 | UFRN/COMPERVE | 2011–2013 | 6 | 312 | PDFs oficiais | `license_status = 'incerto'`, publicação autorizada |
 | FGV | 2021.1–2027.1 | 12 | 720 | PDFs oficiais | `license_status = 'incerto'`, publicação autorizada |
+| Unicamp/Comvest | 2021–2027 | 7 | 504 | Espelho Brasil Escola | `license_status = 'incerto'`, `publish = 0` (não publicada) |
 
-Totais do banco: **93 provas**, **7.455 questões**, **7.323 com gabarito**,
+**Acervo público:** **93 provas**, **7.455 questões**, **7.323 com gabarito**,
 **36.963 alternativas**, **2.965 assets** e **2.953 WebP**. O filtro
 `simulado=true` retorna **7.322 questões**.
+
+**Banco completo (inclui a Unicamp não publicada):** **100 provas**,
+**7.959 questões**, **7.825 com gabarito**, **38.979 alternativas**,
+**3.231 assets** e **3.219 WebP**. A Unicamp responde por 504 questões, 2.016
+alternativas e 266 assets (178 questões com imagem); nada dela entra na API
+pública ou no export enquanto `publish = 0`.
 
 ## ENEM — 2009 a 2023 (enem.dev)
 

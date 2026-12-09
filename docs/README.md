@@ -22,7 +22,7 @@ detalhes.
 | [`FONTES_fuvest.md`](FONTES_fuvest.md) | PDFs oficiais, cobertura e particularidades da Fuvest. |
 | [`FONTES_fgv.md`](FONTES_fgv.md) | Edições, layouts, OCR e recortes da FGV. |
 | [`FONTES_ufrn.md`](FONTES_ufrn.md) | Provas, gabaritos e recuperação de lacunas da UFRN. |
-| [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md) | Unicamp, UERJ, Unesp e demais bancas avaliadas, sem dados publicados. |
+| [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md) | Unicamp (1ª fase local, `publish = 0`), UERJ, Unesp e demais bancas avaliadas, sem dados publicados. |
 
 ## Operação
 

@@ -33,15 +33,21 @@ Para uma verificação completa: `pnpm.cmd check` (typecheck + lint + test).
 
 ## Invariantes de dados
 
-- Estado atual do banco: **93 provas, 7.455 questões, 36.963 alternativas, 2.965
-  vínculos de assets e 2.953 WebP**. O filtro `simulado=true` retorna **7.322
-  questões**.
+- Banco completo (2026-12-09): **100 provas, 7.959 questões, 38.979 alternativas,
+  3.231 vínculos de assets e 3.219 WebP**. O acervo público (`publish = 1`) tem
+  **93 provas, 7.455 questões, 36.963 alternativas, 2.965 assets e 2.953 WebP**;
+  o filtro `simulado=true` retorna **7.322 questões**.
 - Fuvest: **3.104 questões**, 3 anuladas, **2.987 com gabarito verificado** e
   **114 não anuladas sem gabarito** (105 de 1977 e 9 de 1985).
+- Unicamp: **504 questões** (1ª fase 2021–2027), **2.016 alternativas**,
+  **266 assets** (52 de alternativa + 214 de enunciado), **178 questões com
+  imagem** e **25 contextos compartilhados**. Fica com `publish = 0`,
+  `license_status = 'incerto'`, `external_id = unicamp:<ano>:<número>` e **não
+  entra na API pública nem no export**. Anuladas: 2022 q42 e 2025 q53.
 - Preservar IDs, numeração, idioma, enunciados, alternativas e gabaritos oficiais.
   Nunca inventar texto, gabarito ou figura; dúvida vira pendência registrada.
 - `assets.alternative_letter` é `NULL` para figura de enunciado e `A`–`E` para
-  figura de alternativa. No estado atual são 1.845 assets de enunciado e 1.120 de
+  figura de alternativa. No estado atual são 2.059 assets de enunciado e 1.172 de
   alternativa.
 - O WebP `data/assets/26/106507b5...` é imagem inline do
   `2023-enem-dev-unico-1.json`, está registrado em `assets` e referenciado pelo
@@ -73,9 +79,14 @@ Para uma verificação completa: `pnpm.cmd check` (typecheck + lint + test).
   (`m = −1`), embora o determinante seja `1 − m` (indeterminado para `m = 1`).
   Preservar texto e gabarito oficiais; a divergência está registrada e a questão
   permanece `review_status = 'revisar'`.
-- **Unicamp, UERJ e Unesp:** sem dados publicados. Os portais oficiais bloqueiam
-  crawling ou estão inacessíveis; fontes terceiras sem licença não foram
-  incorporadas. Veja `docs/FONTES_nao_publicadas.md`.
+- **Unicamp:** 1ª fase incorporada localmente com `publish = 0`; a **2ª fase
+  (discursiva)** não foi importada porque o schema não guarda resposta esperada e
+  os cadernos do dia 2 variam por área com a mesma numeração. As figuras
+  vetoriais e tabelas pendentes foram incorporadas como assets em 2026-12-09. A
+  publicação continua bloqueada pela licença incerta.
+- **UERJ e Unesp:** sem dados publicados. Os portais oficiais bloqueiam crawling
+  ou estão inacessíveis; fontes terceiras sem licença não foram incorporadas. Veja
+  `docs/FONTES_nao_publicadas.md`.
 - **25/65 alternativas visuais do lote INEP 2024–2026** têm `altText` genérico
   ("... alternativa X (figura)"); as 40 restantes têm descrição específica. O
   consumidor deve renderizar `alternatives[].text`.

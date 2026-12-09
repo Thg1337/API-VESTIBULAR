@@ -45,6 +45,12 @@ de ingestão, a API Hono/OpenAPI e o export estático publicado no GitHub Pages.
 | UFRN | 2011–2013 (6 exames/dia) | 312 | 312 |
 | FGV | 2021.1–2027.1 (12 edições) | 720 | 717 |
 
+O banco local também contém **504 questões da Unicamp (1ª fase 2021–2027)**, mas a
+instituição está com `publish = 0` e `license_status = 'incerto'`; essas questões
+**não entram na API pública nem no export** enquanto a publicação não for
+autorizada. Detalhes em
+[`docs/FONTES_nao_publicadas.md`](docs/FONTES_nao_publicadas.md).
+
 ## Comece agora
 
 ### Acervo estático (sem servidor)

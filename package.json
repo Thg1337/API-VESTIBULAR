@@ -52,7 +52,12 @@
     "fuvest:2021-context": "tsx scripts/fuvest-2021-shared-context.ts",
     "fuvest:import": "tsx src/fuvest/import.ts",
     "ufrn:import": "tsx src/ufrn/import.ts",
-    "fgv:import": "tsx src/fgv/import.ts"
+    "fgv:import": "tsx src/fgv/import.ts",
+    "unicamp:fetch": "node data/tmp/unicamp/tools/fetch_unicamp.mjs",
+    "unicamp:unpack": "tools/pdf-ingest/.venv/Scripts/python.exe data/tmp/unicamp/tools/unicamp_unpack.py",
+    "unicamp:extract": "tools/pdf-ingest/.venv/Scripts/python.exe data/tmp/unicamp/tools/extract_unicamp_1fase.py --all",
+    "unicamp:build": "tools/pdf-ingest/.venv/Scripts/python.exe data/tmp/unicamp/tools/build_year.py",
+    "unicamp:import": "tsx src/unicamp/import.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1185.0",

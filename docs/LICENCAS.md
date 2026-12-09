@@ -1,7 +1,16 @@
 # Licenças e termos das bancas de vestibular
 
 > Este arquivo é obrigatório **antes** de baixar qualquer PDF de vestibular (regra do adendo).
-> Nenhum PDF de banca permanece em disco. A Fuvest foi publicada em 2026-12-06 por decisão explícita do responsável pelo projeto, que assumiu a responsabilidade; a licença continua registrada como **incerta**. A UFRN também foi publicada em 2026-12-06 pela mesma autorização explícita, com `license_status = 'incerto'`. A FGV foi publicada em 2026-12-06 por autorização explícita do responsável, com `license_status = 'incerto'` e revisão pendente (`review_status = 'revisar'`). Unicamp não teve nenhum PDF baixado por causa do `robots.txt`.
+> Nenhum PDF de banca é versionado; os PDFs da Unicamp usados nesta rodada ficam
+> apenas em `data/tmp/unicamp/extracted/` (ignorado). A Fuvest foi publicada em
+> 2026-12-06 por decisão explícita do responsável pelo projeto, que assumiu a
+> responsabilidade; a licença continua registrada como **incerta**. A UFRN também
+> foi publicada em 2026-12-06 pela mesma autorização explícita, com
+> `license_status = 'incerto'`. A FGV foi publicada em 2026-12-06 por autorização
+> explícita do responsável, com `license_status = 'incerto'` e revisão pendente
+> (`review_status = 'revisar'`). A Unicamp foi incorporada localmente em
+> 2026-12-09 por decisão explícita do responsável, com `publish = 0` e
+> `license_status = 'incerto'`; nada foi publicado.
 
 ## Fuvest (Fundação Universitária para o Vestibular / USP)
 
@@ -64,10 +73,17 @@ A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_fgv
 - Acervo de anos anteriores: `https://www.comvest.unicamp.br/vestibulares-anteriores/` (índice 2026→1987, com páginas por ano).
 - `robots.txt` lido em `https://www.comvest.unicamp.br/robots.txt`: **`User-agent: *` / `Disallow: /`**.
 - Política de Privacidade da Unicamp lida em `https://privacidade.dados.unicamp.br/politica-de-privacidade/`: trata de dados pessoais ("princípios e diretrizes gerais, aplicáveis à proteção dos dados e à privacidade das informações tratadas pela Unicamp"). **Não encontrei termos sobre reprodução/redistribuição de provas.**
+- O espelho Brasil Escola foi usado porque o portal oficial bloqueia crawling; o
+  `robots.txt` do espelho permite o acesso. Os pacotes de 2021–2027 foram baixados
+  apenas para `data/tmp/unicamp/` e não são versionados.
 
 ### Conclusão Unicamp
 
-**BLOQUEADA no portal oficial** (o `robots.txt` da Comvest desautoriza todo o site) e **INCERTO** quanto ao reuso. Nenhum PDF foi baixado de `comvest.unicamp.br` e nenhum dado da Unicamp foi publicado. Critérios para retomar em [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md).
+**BLOQUEADA no portal oficial** (o `robots.txt` da Comvest desautoriza todo o site)
+e **INCERTO** quanto ao reuso. Nenhum PDF foi baixado de `comvest.unicamp.br`.
+A 1ª fase foi incorporada localmente com `publish = 0` e `license_status =
+'incerto'`; **nenhum dado da Unicamp é publicado** na API ou no export. Critérios
+para retomar em [`FONTES_nao_publicadas.md`](FONTES_nao_publicadas.md).
 
 ## Unesp (Vunesp)
 
