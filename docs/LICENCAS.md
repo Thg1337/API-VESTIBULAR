@@ -69,6 +69,8 @@ A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_fgv
 
 **PROIBIDO para ingestão automatizada** (o `robots.txt` desautoriza visiting/crawling de todo o site) e **INCERTO** quanto ao reuso das questões. Não baixei nenhum PDF nem criei instituição no banco. Para seguir, preciso de autorização explícita sua com base em termos oficiais ou de arquivos que você mesmo tenha obtido; não vou burlar o `robots.txt` por conta própria.
 
+Levantamento de fontes terceiras em 2026-12-09: **nenhuma fonte licenciada** localizada (GitHub, Hugging Face, Zenodo, Internet Archive, dados.gov.br e dados.unicamp.br). Detalhes em `docs/FONTES_terceiros.md`.
+
 ## Unesp (Vunesp)
 
 - `https://www.vunesp.com.br/` retornou **HTTP 403** na leitura automatizada.
@@ -89,6 +91,11 @@ A publicação foi aplicada pelo script auditável `tools/pdf-ingest/publish_fgv
 ### Conclusão UERJ
 
 **BLOQUEADA para ingestão automatizada** no domínio que hospeda provas/gabaritos. Reuso **INCERTO** (sem termos de autorização lidos). Nenhum PDF foi baixado e nenhuma instituição foi criada.
+
+Levantamento de fontes terceiras em 2026-12-09: existe um espelho não licenciado
+(`jnsadailton/mapeamento-questoes-uerj`, PDFs de 2016–2027, sem `LICENSE`) e nenhuma
+fonte com licença aberta. Sem licença, o espelho não concede redistribuição.
+Detalhes em `docs/FONTES_terceiros.md`.
 
 ## UFRGS, UFMG, UFPR e Albert Einstein (V0)
 

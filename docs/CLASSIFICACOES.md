@@ -2,13 +2,13 @@
 
 ## Situação atual (2026-12-09)
 
-O banco versionado tem **93 provas, 7.451 questões e 36.943 alternativas**. A
+O banco versionado tem **93 provas, 7.455 questões e 36.963 alternativas**. A
 cobertura real de classificação por questão é:
 
 | campo | questões preenchidas | total | observação |
 |---|---:|---:|---|
-| `subject` | 0 | 7.451 | nenhuma fonte usada publica disciplina por questão |
-| `topic` | 0 | 7.451 | nenhuma fonte usada publica tópico por questão |
+| `subject` | 0 | 7.455 | nenhuma fonte usada publica disciplina por questão |
+| `topic` | 0 | 7.455 | nenhuma fonte usada publica tópico por questão |
 | `GET /v1/subjects` | — | — | retorna `200 []` porque não há `subject` não nulo |
 
 Isso não é um bug da rota: é o estado real do acervo. A rota agrega apenas
@@ -21,7 +21,7 @@ classificações existentes e foi coberta por testes com dados controlados.
 | enem.dev | 2.764 | 2009–2023 | `discipline` | não | não | `docs/API_NOTES.md` registra que a API só devolve `discipline`; o cache em `data/cache/*.json.gz` confirma as chaves |
 | INEP | 555 | 2024–2026 | `area` e dia | não | não | PDFs oficiais separados por área/dia; `src/inep/import.ts` só grava `area` |
 | FGV | 720 | 2021–2027 | cabeçalhos de seção | não | não | `tools/pdf-ingest/extract_fgv.py` mapeia apenas `Matemática`, `Língua Portuguesa`, `Inglês` e `Ciências Humanas` para área/idioma |
-| Fuvest | 3.100 | 1977–2026 | nenhum | não | não | `src/fuvest/import.ts` grava `area = 'indefinida'`; relatórios registram que área/assunto não aparecem no PDF |
+| Fuvest | 3.104 | 1977–2026 | nenhum | não | não | `src/fuvest/import.ts` grava `area = 'indefinida'`; relatórios registram que área/assunto não aparecem no PDF |
 | UFRN | 312 | 2011–2013 | cabeçalhos de seção | não | não | `tools/pdf-ingest/extract_ufrn.py` mapeia apenas as quatro áreas; não há disciplina/tópico por questão |
 
 ### Por que não preencher
@@ -116,5 +116,5 @@ antes/depois por fonte, além de `sem prova`, `sem questão`, `ambíguas` e
   `subject` vazio) e filtros `subject`/`topic` na rota de questões.
 
 Os testes controlados comprovam o comportamento da API e do mecanismo. O
-acervo real continua com cobertura **0/7.451** em ambos os campos porque a
+acervo real continua com cobertura **0/7.455** em ambos os campos porque a
 fonte não fornece o dado; uma rota vazia é o resultado correto nesse cenário.

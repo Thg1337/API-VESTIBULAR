@@ -33,18 +33,19 @@ pnpm.cmd import:inep
 
 ## Invariantes de dados
 
-- Estado de referência (2026-12-09, publicado em `c97dd2c`): **93 provas,
-  7.451 questões, 36.943 alternativas, 2.943 vínculos de assets e 2.931 WebP**.
-  O export estático tem **7.287 questões no filtro `simulado`**. A Fuvest tem
-  **3.100 questões**, 3 anuladas, **2.983 com gabarito verificado** e **114 não
-  anuladas sem gabarito** (105 de 1977 e 9 de 1985, sem chave oficial completa).
-  As 1993 q12/q30 foram reimportadas com os enunciados oficiais e gabaritos A/B.
-  O estado anterior publicado foi `9743126` (7.400 questões).
+- Estado de referência local (2026-12-09): **93 provas, 7.455 questões, 36.963
+  alternativas, 2.965 vínculos de assets e 2.953 WebP**. O export estático tem
+  **7.322 questões no filtro `simulado`**. A Fuvest tem **3.104 questões**, 3
+  anuladas, **2.987 com gabarito verificado** e **114 não anuladas sem gabarito**
+  (105 de 1977 e 9 de 1985, sem chave oficial completa). As 1993 q12/q30 foram
+  reimportadas com os enunciados oficiais e gabaritos A/B. O estado publicado no
+  Pages é `c97dd2c` (93/7.451/36.943/2.943/2.931, 7.287 simulados); o lote local
+  de 7.455 questões aguarda autorização de publicação.
 - Preservar IDs, numeração, idioma, enunciados, alternativas e gabaritos oficiais.
   Nunca inventar texto, gabarito ou figura; dúvida vira pendência registrada.
 - `assets.alternative_letter` é `NULL` para figura de enunciado e `A`–`E` para
   figura de alternativa (CHECK no banco, migration `0006`). No estado atual são
-  1.833 assets de enunciado e 1.110 de alternativa.
+  1.845 assets de enunciado e 1.120 de alternativa.
 - O WebP `data/assets/26/106507b5...` é imagem inline do
   `2023-enem-dev-unico-1.json`, está registrado em `assets` e referenciado pelo
   HTML; não apagar nem tratar como órfão. O antigo placeholder
@@ -73,15 +74,23 @@ pnpm.cmd import:inep
   (`assets` → `files`/`altFiles`, allowlist e CSP de `https://thg1337.github.io`,
   resolução de `./assets/...`), com 95 testes e build passando. Commit local
   `2cb9f73`; falta push no repositório separado.
-- Estado publicado nesta rodada: **93 provas, 7.451 questões, 36.943
-  alternativas, 2.943 assets e 2.931 WebP**, todos os assets referenciados e
-  presentes; `simulado` com **7.287 questões**. O Pages contém este estado no
-  commit `c97dd2c` (CI e Deploy static passaram).
+- Estado publicado no Pages: **93 provas, 7.451 questões, 36.943 alternativas,
+  2.943 assets e 2.931 WebP**, todos os assets referenciados e presentes;
+  `simulado` com **7.287 questões**. O Pages contém este estado no commit
+  `c97dd2c` (CI e Deploy static passaram). O estado local tem **7.455 questões,
+  36.963 alternativas, 2.965 assets, 2.953 WebP e 7.322 simulados**, ainda não
+  publicado.
 - Pendências Fuvest: **114 questões não anuladas sem gabarito** (105 de 1977 e
-  9 de 1985; não há chave oficial localizada) e **82 alternativas vazias em 38
-  questões**, sem texto nem asset (41 em 1977–1992 e 41 em 2006–2026; OCR
-  degradado/figuras não transcritas).
-  É preciso reextrair os PDFs oficiais antes de completar; nada foi inferido.
+  9 de 1985; não há chave oficial localizada). As **82 alternativas vazias em 38
+  questões** foram fechadas em 2026-12-09 com texto/recortes oficiais; a condição
+  "texto vazio sem asset" agora tem **0 ocorrências**. Foram inseridas as questões
+  oficiais 1980 q34/q38, 1987 q79 e 1991 q38, e reconstruídos os registros
+  contaminados 1980 q3, 1987 q83 e 1991 q22. Detalhes em
+  `reports/fuvest_alternativas_vazias_2026-12-09.md`.
+- **1980 q33:** o PDF oficial traz `x + mz = 0` e a chave oficial marca **D**
+  (`m = −1`), embora o determinante seja `1 − m` (indeterminado para `m = 1`).
+  Preservar texto e gabarito oficiais; a divergência está registrada no relatório
+  do lote e a questão permanece `review_status = 'revisar'`.
 - As **52 lacunas Fuvest 1999–2004** foram fechadas em 2026-12-09: **51
   inserções** (ids 9660–9710) e o reparo da q90 de 1999 d2 para q7 (id 4083).
   Em 1999 d2 o PDF oficial tem 80 questões, não 90; não existe mais q90. Detalhes
@@ -91,7 +100,9 @@ pnpm.cmd import:inep
   q170/2025 e q164/2026 têm figuras vinculadas. A 2009 q101 também é anulada e
   reutiliza o asset da 2009 q100.
 - Unicamp/UERJ seguem bloqueadas por `robots.txt` (`Disallow: /`); Unesp
-  responde 403/timeout. As demais bancas continuam em avaliação, sem download.
+  responde 403/timeout. O levantamento de fontes terceiras de 2026-12-09 não achou
+  acervo licenciado (`docs/FONTES_terceiros.md`); só um espelho sem `LICENSE`.
+  As demais bancas continuam em avaliação, sem download.
 - 25/65 alternativas visuais do lote INEP 2024–2026 têm `altText` apenas
   genérico ("... alternativa X (figura)"); as 40 restantes têm descrição
   específica. O consumidor deve renderizar `alternatives[].text` (q122/2024 é o

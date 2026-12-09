@@ -2,7 +2,7 @@
 
 Relatorio gerado a partir de `data/enem.db`. Nenhum gabarito foi inventado: as pendencias abaixo exigem conferencia no caderno/gabarito oficial.
 
-**Snapshot de 2026-12-07, mantido como historico.** A tabela por ano abaixo nao inclui os lotes posteriores (1993-1996, 1998-2004 e as 52 lacunas de 1999-2004). O estado atual esta em `reports/fuvest_cobertura.md`: **3.100 questoes, 3 anuladas, 2.983 com gabarito verificado e 114 nao anuladas sem gabarito** (105 de 1977 e 9 de 1985).
+**Snapshot de 2026-12-07, mantido como historico.** A tabela por ano abaixo nao inclui os lotes posteriores (1993-1996, 1998-2004 e as 52 lacunas de 1999-2004). O estado atual esta em `reports/fuvest_cobertura.md`: **3.104 questoes, 3 anuladas, 2.987 com gabarito verificado e 114 nao anuladas sem gabarito** (105 de 1977 e 9 de 1985). As **82 alternativas vazias em 38 questoes** foram fechadas em 2026-12-09; ver `reports/fuvest_alternativas_vazias_2026-12-09.md`.
 
 ## Resumo
 

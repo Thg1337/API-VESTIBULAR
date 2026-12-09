@@ -1,6 +1,6 @@
 # API-VESTIBULAR aberta
 
-API REST **pública, somente leitura e sem chave**, com **93 provas e 7.451 questões** de **ENEM, Fuvest, UFRN e FGV**: enunciado, alternativas, gabarito, área, ano e imagens. Os dados são reproduzíveis por scripts abertos.
+API REST **pública, somente leitura e sem chave**, com **93 provas e 7.455 questões** de **ENEM, Fuvest, UFRN e FGV**: enunciado, alternativas, gabarito, área, ano e imagens. Os dados são reproduzíveis por scripts abertos.
 
 > [Leia em English](README.en.md) · [Guia de integração](docs/INTEGRACAO.md) · [Fontes e licenças](DATA_SOURCES.md) · [Notas da API](docs/API_NOTES.md) · [Pesquisa de extração de PDF](docs/PESQUISA_EXTRACAO.md) · [Memória de trabalho](docs/PROGRESS.md)
 
@@ -70,7 +70,7 @@ Todos os JSONs têm uma versão `.gz`. O índice, o mapa e as provas têm nomes 
 - Hífens e pontuação separam tokens. `COVID-19` exige os tokens `covid` e `19`.
 - Use `limit` inteiro entre 1 e 100 (padrão 20) e `offset` inteiro a partir de 0 (padrão 0). No Pages, `search('')` lista o acervo. Na REST, use a rota de listagem da prova para navegar sem consulta textual.
 - Filtros explícitos (`institution`, `source`, `year`, `day`, `area`, `language`, `simulado` etc.) são comparações exatas em AND com o texto; o texto nunca é ampliado por metadados.
-- `simulado: true` inclui alternativas cuja imagem está em `assets[]` com `alternativeLetter` e exclui questões anuladas, sem gabarito verificado ou com alternativa vazia sem imagem. O export atual tem **7.287 questões** nesse filtro; `simulado: false` é o complemento.
+- `simulado: true` inclui alternativas cuja imagem está em `assets[]` com `alternativeLetter` e exclui questões anuladas, sem gabarito verificado ou com alternativa vazia sem imagem. O export atual tem **7.322 questões** nesse filtro; `simulado: false` é o complemento.
 - Para exibir `statementHtml`, use `api.resolveHtml(question.statementHtml)` antes de inserir no DOM. Para uma imagem isolada, use `api.imageUrl(asset.url)`.
 - `hasImage` pode ser `true` mesmo com `assets: []` quando a imagem está inline no HTML; não use `assets.length` como substituto.
 - Se uma chamada falhar por rede ou HTTP 503, a próxima tentativa funciona sem chamar `refresh()`; respostas bem-sucedidas continuam em cache.
@@ -320,10 +320,10 @@ Código MIT. Dados da enem.dev conforme a declaração deles (domínio público,
 
 ## DAO / bancas de vestibular
 
-O ENEM é a base pública (18 provas/3.319 questões). A Fuvest foi implementada e publicada em 2026-12-06 por decisão explícita do responsável, que assumiu a responsabilidade pelo uso: **3.100 questões em 57 exames/dias, 3 anuladas e 2.983 com gabarito verificado**, `license_status = 'incerto'`. Detalhes em `docs/LICENCAS.md` e `reports/fuvest_cobertura.md`.
+O ENEM é a base pública (18 provas/3.319 questões). A Fuvest foi implementada e publicada em 2026-12-06 por decisão explícita do responsável, que assumiu a responsabilidade pelo uso: **3.104 questões em 57 exames/dias, 3 anuladas e 2.987 com gabarito verificado**, `license_status = 'incerto'`. Detalhes em `docs/LICENCAS.md` e `reports/fuvest_cobertura.md`.
 
 A UFRN (COMPERVE) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **312 questões em 6 exames/dias** (2011–2013, dias 1 e 2, variante Inglês), todas com gabarito oficial, `publish = 1`, `license_status = 'incerto'`. A cobertura agora é integral (60/60 e 44/44 por ano), com **88 questões com imagem** e revisão aprovada. Detalhes em `docs/FONTES_ufrn.md` e `reports/ufrn_cobertura.md`.
 
 A FGV (Vestibular Unificado) foi implementada e **publicada em 2026-12-06** pela mesma autorização explícita do responsável: **720 questões em 12 edições** (2027.1, 2026.2, 2026.1, 2025.2, 2025.1, 2024.2, 2024.1, 2023.2, 2023.1, 2022.2, 2022.1 e 2021.1), **717 com gabarito oficial**, **3 anuladas** (2027.1, questão 10; 2026.2, questões 19 e 53) e **78 com imagem**, `publish = 1`, `license_status = 'incerto'`. O gabarito de 2026.1 é preliminar; a banca não publicou versão definitiva (confirmado pelo responsável em 2026-12-07). A edição 2025.1 é escaneada e foi transcrita com OCR local e conferência visual. As edições 2021.1 a 2024.1 usam layouts antigos sem numeração de questões; as alternativas podem ser quadrados Wingdings, linhas sem letra ou A–E em BoldCond, e fórmulas/frações podem perder parte da estrutura. A edição 2023.1 também cobre Direito e Administração Pública, pois usa o mesmo caderno objetivo (hashes idênticos). 2019.1 e 2024.1 Período 3 não têm prova objetiva completa no pacote oficial. As imagens de passagem de 2026.2 (q35, q36, q38 e q44) foram recuperadas do PDF oficial em 2026-12-07. A revisão permanece pendente (`review_status = 'revisar'`) por decisão explícita do responsável. Detalhes em `docs/FONTES_fgv.md` e `reports/fgv_cobertura.md`.
 
-A API pública passa a ter **93 provas/7.451 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.
+A API pública passa a ter **93 provas/7.455 questões** (ENEM + Fuvest + UFRN + FGV). Unicamp e UERJ seguem bloqueadas por `robots.txt`; as demais bancas continuam em avaliação, sem download.

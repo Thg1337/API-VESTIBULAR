@@ -1,6 +1,19 @@
 # Memória de trabalho — API ENEM (open-source)
 
-Atualizado em: 2026-12-09 (lote Fuvest 1999–2004 publicado em `c97dd2c`)
+Atualizado em: 2026-12-09 (82 alternativas vazias da Fuvest fechadas; lote 1999–2004 publicado em `c97dd2c`)
+
+## Atualização 2026-12-09 — 82 alternativas vazias da Fuvest e quatro questões recuperadas
+
+- **82 alternativas em 38 questões fechadas:** todas as alternativas vazias sem asset foram substituídas por texto ou recorte oficial; a condição `alternatives.text` vazio **e** sem asset com a mesma letra agora tem **0 ocorrências** na Fuvest.
+- **Quatro questões oficiais inseridas:** 1980 q34 (id 9711, gráfico da reta AB, gabarito C), 1980 q38 (id 9712, heredograma da hemofilia, gabarito C), 1987 q79 (id 9713, garrafa térmica, gabarito C) e 1991 q38 (id 9714, sistema x + y = m / x² + y² = 4, gabarito C).
+- **Três registros contaminados reconstruídos:** 1980 q3 (id 5748) continha a q34; 1991 q22 (id 4279) continha a q38; 1987 q83 (id 5967) fundia q79 e q83. Cada um voltou ao enunciado, alternativas e gabarito do próprio número.
+- **1977/1985:** 1977 q61 e as 6 questões de 1985 (q1, q2, q39, q40, q42 e q51) receberam enunciados e alternativas oficiais; `answer` permanece `NULL` e `answer_verified = 0`, pois não há chave oficial localizada. As **114 questões sem gabarito** (105 de 1977 e 9 de 1985) não mudaram.
+- **Assets:** 22 WebP novos (12 figuras de enunciado e 10 alternativas visuais A–E), com manifesto em `data/tmp/agents/fuvest_empty_alts/assets/manifest.json`; `alternatives.text` recebeu a URL do WebP nas 10 alternativas visuais.
+- **Estado final local:** **93 provas, 7.455 questões, 36.963 alternativas, 2.965 vínculos de assets, 2.953 WebP e 7.322 questões em `simulado=true`**. Fuvest: **3.104 questões, 3 anuladas, 2.987 com gabarito verificado e 114 sem gabarito**. A Fuvest tem **2.986 questões em `simulado=true`**.
+- **Contexto 1980 q3/q4:** o poema oficial compartilhado das questões 1 a 5 (“Os ritos semibárbaros dos Piagas...”) foi incluído nos enunciados de q3 e q4; a q4 diz “No texto” e ficaria sem referência sem ele.
+- **Validação:** `typecheck`, `lint`, **135 testes em 14 arquivos**, `audit:assets` (**2.953 referências / 2.953 arquivos, 0 faltando, 0 órfãos**) e `export:static` com `PUBLIC_ASSET_BASE_URL=./assets`; `PRAGMA integrity_check=ok` e `foreign_key_check=0`. Export: 93 provas, 7.455 questões, 36.963 alternativas, 2.965 assets e 7.322 simulados; índice v3 com **49.843 termos e 49.843 postings**; JSON total **19.336.053 bytes / 4.596.422 bytes gzip**; **4.862 referências `./assets`**, nenhuma URL absoluta.
+- **Idempotência:** primeira execução com 308 alterações; ajuste de contexto 1980 q3/q4 com 4 alterações; execução final com **0 alterações**. Backups com `integrity_check=ok` em `data/tmp/agents/fuvest_empty_alts/backup/` (pré-lote: `enem_2026-12-09T05-44-34-780Z.db`; pré-contexto: `enem_2026-12-09T05-56-52-810Z.db`). O WAL foi checkpointado para o `data/enem.db` versionado.
+- **Documentação:** relatório detalhado em [`reports/fuvest_alternativas_vazias_2026-12-09.md`](../reports/fuvest_alternativas_vazias_2026-12-09.md). **Não publicado:** nenhum commit, push ou deploy; o Pages segue no estado de `c97dd2c` (7.451 questões) até autorização.
 
 ## Atualização 2026-12-09 — fechamento das 52 lacunas Fuvest 1999–2004
 
