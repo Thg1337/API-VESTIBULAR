@@ -35,14 +35,9 @@ import {
   listSubjects,
   searchQuestions,
 } from './repository.js';
+import { clearRateLimitBuckets, createRateLimiter } from './rate-limit.js';
 
-const RATE_LIMIT = 60;
-const WINDOW_MS = 60_000;
-const buckets = new Map<string, { count: number; resetAt: number }>();
-
-export function clearRateLimitBuckets(): void {
-  buckets.clear();
-}
+export { clearRateLimitBuckets };
 
 type AppContext = Context;
 
@@ -163,10 +158,26 @@ const ok = (schema: z.ZodTypeAny) => ({
   },
 });
 
+export interface CreateAppOptions {
+  /** IPs de proxies confiáveis; por padrão lê TRUSTED_PROXIES (separado por vírgula). */
+  trustedProxies?: readonly string[] | undefined;
+  maxRequests?: number | undefined;
+  windowMs?: number | undefined;
+}
+
 export function createApp(
   db: Database.Database,
   connectionAddress: (context: Context) => string | undefined = () => undefined,
+  options: CreateAppOptions = {},
 ) {
+  const rateLimiter = createRateLimiter({
+    db,
+    resolveIp: connectionAddress,
+    trustedProxies: options.trustedProxies,
+    maxRequests: options.maxRequests,
+    windowMs: options.windowMs,
+  });
+
   const app = new OpenAPIHono({
     defaultHook: (result, c) => {
       if (!result.success) {
@@ -180,30 +191,18 @@ export function createApp(
     c.header('Access-Control-Allow-Origin', '*');
     c.header('Access-Control-Allow-Methods', 'GET, OPTIONS');
     c.header('Access-Control-Allow-Headers', 'Content-Type, If-None-Match, Cache-Control');
-    c.header('Access-Control-Expose-Headers', 'ETag, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset');
+    c.header('Access-Control-Expose-Headers', 'ETag, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset');
     if (c.req.method === 'OPTIONS') return c.body(null, 204);
 
-    const ip = connectionAddress(c) ?? 'local';
-    const now = Date.now();
-    const bucket = buckets.get(ip);
-    if (!bucket || bucket.resetAt <= now) {
-      for (const [address, value] of buckets) {
-        if (value.resetAt <= now) buckets.delete(address);
-      }
-      buckets.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    } else if (bucket.count >= RATE_LIMIT) {
-      c.header('X-RateLimit-Limit', String(RATE_LIMIT));
-      c.header('X-RateLimit-Remaining', '0');
-      c.header('X-RateLimit-Reset', String(Math.ceil((bucket.resetAt - now) / 1000)));
+    const decision = rateLimiter.check(c);
+    c.header('X-RateLimit-Limit', String(decision.limit));
+    c.header('X-RateLimit-Remaining', String(decision.remaining));
+    c.header('X-RateLimit-Reset', String(Math.ceil(decision.resetAt / 1000)));
+    if (!decision.allowed) {
+      c.header('Retry-After', String(decision.retryAfterSeconds));
       return errorResponse(c, 429, 'rate_limit_exceeded', 'Muitas requisições');
-    } else {
-      bucket.count += 1;
     }
 
-    const current = buckets.get(ip);
-    c.header('X-RateLimit-Limit', String(RATE_LIMIT));
-    c.header('X-RateLimit-Remaining', String(Math.max(0, RATE_LIMIT - (current?.count ?? 1))));
-    c.header('X-RateLimit-Reset', String(Math.ceil(((current?.resetAt ?? now) - now) / 1000)));
     await next();
   });
 

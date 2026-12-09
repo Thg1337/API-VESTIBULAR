@@ -365,3 +365,93 @@ describe('idempotência de gravação', () => {
     sqlite.close();
   });
 });
+
+describe('garantias de unicidade e checkpoint por fonte', () => {
+  it('ensureExam é idempotente e separa enem.dev de inep no mesmo ano', () => {
+    const sqlite = freshDatabase();
+    try {
+      const enem = ensureExam(sqlite, 2099);
+      expect(ensureExam(sqlite, 2099)).toBe(enem);
+      expect(ensureExam(sqlite, 2099, 'enem.dev')).toBe(enem);
+
+      const inep = ensureExam(sqlite, 2099, 'inep', 'https://example.test/inep');
+      expect(inep).not.toBe(enem);
+      expect(ensureExam(sqlite, 2099, 'inep')).toBe(inep);
+
+      const exams = sqlite
+        .prepare('select id, year, day, source from exams order by id')
+        .all();
+      expect(exams).toEqual([
+        { id: enem, year: 2099, day: null, source: 'enem.dev' },
+        { id: inep, year: 2099, day: null, source: 'inep' },
+      ]);
+    } finally {
+      sqlite.close();
+    }
+  });
+
+  it('duas conexões no mesmo arquivo não criam duas provas dia NULL para o mesmo ano/fonte', () => {
+    const scratch = resolve('data/tmp');
+    mkdirSync(scratch, { recursive: true });
+    const work = mkdtempSync(join(scratch, 'ingest-ensure-exam-'));
+    const dbPath = join(work, 'enem.db');
+    const first = freshDatabase(dbPath);
+    const second = new Database(dbPath);
+    second.pragma('foreign_keys = ON');
+    try {
+      const created = ensureExam(first, 2099);
+      // A segunda conexão insere com INSERT OR IGNORE e lê o ID já gravado.
+      expect(ensureExam(second, 2099)).toBe(created);
+      expect(ensureExam(first, 2099, 'inep')).not.toBe(created);
+
+      const count = first
+        .prepare("select count(*) as n from exams where year = 2099 and day is null and source = 'enem.dev'")
+        .get() as { n: number };
+      expect(count.n).toBe(1);
+
+      // O índice único parcial rejeita uma inserção direta duplicada.
+      expect(() =>
+        second
+          .prepare("insert into exams (year, day, source) values (2099, null, 'enem.dev')")
+          .run(),
+      ).toThrow(/UNIQUE constraint failed/);
+    } finally {
+      first.close();
+      second.close();
+      rmSync(work, { recursive: true, force: true });
+    }
+  });
+
+  it('grava questões e checkpoints distintos para enem.dev e inep no mesmo ano/número', () => {
+    const sqlite = freshDatabase();
+    try {
+      const enem = ensureExam(sqlite, 2099);
+      const inep = ensureExam(sqlite, 2099, 'inep');
+
+      storeQuestion(sqlite, enem, syntheticQuestion(), true);
+      storeQuestion(sqlite, inep, syntheticQuestion(), true, 'ok', 'inep');
+
+      const enemKey = 'question:2099:1:';
+      const inepKey = 'question:inep:2099:1:';
+      expect(hasCheckpoint(sqlite, enemKey)).toBe(true);
+      expect(hasCheckpoint(sqlite, inepKey)).toBe(true);
+
+      const keys = sqlite
+        .prepare("select key from ingest_state where key like 'question:%' order by key")
+        .pluck()
+        .all();
+      expect(keys).toEqual([enemKey, inepKey]);
+
+      const questions = sqlite
+        .prepare('select id, exam_id, source, external_id from questions order by id')
+        .all() as Array<{ id: number; exam_id: number; source: string; external_id: string }>;
+      expect(questions).toHaveLength(2);
+      expect(questions.map((question) => question.exam_id)).toEqual([enem, inep]);
+      expect(questions.map((question) => question.source)).toEqual(['enem.dev', 'inep']);
+      expect(new Set(questions.map((question) => question.id)).size).toBe(2);
+      expect(findQuestionId(sqlite, enem, 1, '')).not.toBe(findQuestionId(sqlite, inep, 1, ''));
+    } finally {
+      sqlite.close();
+    }
+  });
+});

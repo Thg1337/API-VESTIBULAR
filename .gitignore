@@ -6,6 +6,9 @@ data/cache/*
 data/tmp/
 tools/pdf-ingest/.venv/
 tools/pdf-ingest/tessdata/
+# Ferramentas locais de coleta/crawl não publicadas
+tools/pdf-ingest/fetch_*.mjs
+tools/pdf-ingest/unicamp_*
 dist/
 dist-static/
 dist-static-final/

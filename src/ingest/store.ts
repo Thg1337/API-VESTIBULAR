@@ -44,21 +44,20 @@ export function ensureExam(
   sourceUrl: string | null = source === 'enem.dev' ? `https://api.enem.dev/v1/exams/${year}` : null,
 ): number {
   // O UNIQUE(year, day, source) do SQLite não cobre `day is null`: NULL é distinto
-  // de NULL em índice único. Por isso a busca e a inserção precisam ser
-  // serializadas (BEGIN IMMEDIATE) e filtradas também pela fonte.
+  // de NULL em índice único. A migration 0010 adiciona um índice único parcial
+  // para (year, source) WHERE day IS NULL e a transação IMMEDIATE serializa as
+  // conexões. `insert or ignore` + SELECT preserva o ID de uma prova já existente.
+  const insert = db.prepare(
+    'insert or ignore into exams (year, day, source, source_url) values (?, null, ?, ?)',
+  );
   const find = db.prepare(
     'select id from exams where year = ? and day is null and source = ? order by id asc limit 1',
   );
-  const insert = db.prepare(
-    'insert into exams (year, day, source, source_url) values (?, null, ?, ?)',
-  );
   return db.transaction(() => {
-    const existing = find.get(year, source) as { id: number } | undefined;
-    if (existing) return existing.id; // preserva o ID já existente
     insert.run(year, source, sourceUrl);
-    const created = find.get(year, source) as { id: number } | undefined;
-    if (!created) throw new Error(`Não foi possível obter exam_id de ${year} (${source})`);
-    return created.id;
+    const existing = find.get(year, source) as { id: number } | undefined;
+    if (!existing) throw new Error(`Não foi possível obter exam_id de ${year} (${source})`);
+    return existing.id;
   }).immediate();
 }
 

@@ -71,6 +71,13 @@
       "when": 1796756067418,
       "tag": "0009_simulado_exclusions",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796829090529,
+      "tag": "0010_normal_riptide",
+      "breakpoints": true
     }
   ]
 }

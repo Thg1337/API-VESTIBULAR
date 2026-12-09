@@ -1,4 +1,5 @@
-import { resolve } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
@@ -88,5 +89,64 @@ describe('schema e migrations (Fase 1)', () => {
     ).toThrow();
 
     sqlite.close();
+  });
+
+  it('aplica a migration 0010 em banco temporário e garante uma prova sem dia por ano/fonte', () => {
+    const scratch = resolve('data/tmp');
+    mkdirSync(scratch, { recursive: true });
+    const work = mkdtempSync(join(scratch, 'db-migration-'));
+    const dbPath = join(work, 'enem.db');
+    const sqlite = new Database(dbPath);
+    try {
+      sqlite.pragma('foreign_keys = ON');
+      migrate(drizzle(sqlite), { migrationsFolder: resolve(process.cwd(), 'drizzle') });
+
+      const index = sqlite
+        .prepare(
+          "select sql from sqlite_master where type = 'index' and name = 'exams_year_source_null_day_unique'",
+        )
+        .get() as { sql: string } | undefined;
+      expect(index?.sql).toMatch(/where\s+"exams"\."day"\s+is\s+null/i);
+
+      const listed = sqlite.pragma('index_list(exams)') as Array<{
+        name: string;
+        unique: number;
+        partial: number;
+      }>;
+      expect(listed).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: 'exams_year_source_null_day_unique',
+            unique: 1,
+            partial: 1,
+          }),
+        ]),
+      );
+
+      sqlite
+        .prepare("insert into exams (year, day, source) values (2099, null, 'enem.dev')")
+        .run();
+      expect(() =>
+        sqlite
+          .prepare("insert into exams (year, day, source) values (2099, null, 'enem.dev')")
+          .run(),
+      ).toThrow(/UNIQUE constraint failed/);
+      // Mesmo ano, outra fonte e mesmo ano com dia continuam permitidos.
+      expect(() =>
+        sqlite
+          .prepare("insert into exams (year, day, source) values (2099, null, 'inep')")
+          .run(),
+      ).not.toThrow();
+      expect(() =>
+        sqlite
+          .prepare("insert into exams (year, day, source) values (2099, 1, 'enem.dev')")
+          .run(),
+      ).not.toThrow();
+
+      expect(sqlite.pragma('integrity_check')).toEqual([{ integrity_check: 'ok' }]);
+    } finally {
+      sqlite.close();
+      rmSync(work, { recursive: true, force: true });
+    }
   });
 });

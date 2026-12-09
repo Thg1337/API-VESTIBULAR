@@ -1,7 +1,8 @@
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import Database from 'better-sqlite3';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { loadOrFetchExam } from './cache.js';
@@ -21,6 +22,10 @@ const DB_PATH = resolve(process.cwd(), process.env.DB_PATH ?? 'data/enem.db');
 const REPORTS_DIR = resolve(process.cwd(), 'reports');
 const TMP_DIR = resolve(process.cwd(), 'data', 'tmp');
 const BASE = 'https://download.inep.gov.br/enem/provas_e_gabaritos';
+const USER_AGENT = 'enem-open-api/0.1 (open-source; github.com/Thg1337/API-VESTIBULAR)';
+const DOWNLOAD_TIMEOUT_MS = 120_000;
+// Atraso entre cadernos, configurável para reexecuções locais (0 desativa).
+const DOWNLOAD_DELAY_MS = Math.max(0, Number(process.env.INGEST_DOWNLOAD_DELAY_MS ?? '2000') || 0);
 const DEFAULT_YEARS = [
   2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015,
   2014, 2013, 2012, 2011, 2010, 2009,
@@ -45,16 +50,32 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function downloadPdf(url: string, destination: string): void {
-  const script = "$ProgressPreference='SilentlyContinue'; " +
-    `Invoke-WebRequest -Uri '${url}' -OutFile '${destination.replace(/\\/g, '/')}' ` +
-    "-UseBasicParsing -TimeoutSec 60 -Headers @{'User-Agent'='Mozilla/5.0 (enem-open-api-research/0.1)'}";
-  const result = spawnSync('powershell.exe', ['-NoProfile', '-Command', script], {
-    encoding: 'utf8',
-    timeout: 90_000,
-  });
-  if (result.status !== 0) {
-    throw new Error(`Falha ao baixar ${url}: ${result.stderr?.trim() || `status ${String(result.status)}`}`);
+/**
+ * Baixa um PDF para `destination` sem shell, com timeout de 120s.
+ * O corpo é lido por inteiro antes da gravação: os gabaritos são pequenos e,
+ * assim, o arquivo só aparece no destino depois de um download completo.
+ */
+export async function downloadPdf(url: string, destination: string): Promise<void> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DOWNLOAD_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, {
+      headers: { 'User-Agent': USER_AGENT, Accept: 'application/pdf' },
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ao baixar ${url}`);
+    }
+    await writeFile(destination, Buffer.from(await response.arrayBuffer()));
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error(`Timeout de ${DOWNLOAD_TIMEOUT_MS / 1000}s ao baixar ${url}`, {
+        cause: error,
+      });
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -184,7 +205,7 @@ async function loadOfficialAnswers(
     for (const url of urls.filter((value) => value.includes(`_${day}_`))) {
       const path = resolve(TMP_DIR, `${basename(url)}`);
       try {
-        downloadPdf(url, path);
+        await downloadPdf(url, path);
         const parsed = parseGabaritoText(await pdfText(path), url);
         const currentScore = score(parsed, questions);
         if (currentScore > bestScore) {
@@ -201,7 +222,7 @@ async function loadOfficialAnswers(
       } finally {
         rmSync(path, { force: true });
       }
-      await sleep(2000);
+      await sleep(DOWNLOAD_DELAY_MS);
     }
     if (best && !ambiguous) bestByDay.push(best);
     else if (ambiguous) console.warn(`Gabarito ${year} ${day}: cadernos empatados com respostas diferentes`);
@@ -406,7 +427,6 @@ async function main(): Promise<void> {
   const reports: YearReport[] = [];
   for (const year of YEARS) reports.push(await ingestYear(db, year, lines));
 
-  db.exec('VACUUM');
   const totals = db.prepare('select count(*) as n from questions').get() as { n: number };
   db.close();
 
@@ -421,4 +441,9 @@ async function main(): Promise<void> {
   console.log(`Total de questões no banco: ${totals.n}`);
 }
 
-await main();
+const invokedDirectly =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+
+if (invokedDirectly) {
+  await main();
+}

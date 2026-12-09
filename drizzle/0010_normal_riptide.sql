@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `exams_year_source_null_day_unique` ON `exams` (`year`,`source`) WHERE "exams"."day" is null;

@@ -44,6 +44,11 @@ export const exams = sqliteTable(
   },
   (table) => [
     uniqueIndex('exams_year_day_source_unique').on(table.year, table.day, table.source),
+    // O UNIQUE acima não cobre `day is null` (NULL é distinto de NULL no SQLite).
+    // Garante no máximo uma prova sem dia por ano/fonte (prova única do ENEM/INEP).
+    uniqueIndex('exams_year_source_null_day_unique')
+      .on(table.year, table.source)
+      .where(sql`${table.day} is null`),
     index('exams_year_idx').on(table.year),
   ],
 );
