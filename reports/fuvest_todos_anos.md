@@ -2,7 +2,7 @@
 
 > **Resultado final (2026-12-06):** **2.916 questões** em 57 exames/dias, **2.197 com gabarito**, publicadas na API (`publish = 1`) por decisão explícita do responsável; `license_status = 'incerto'`.
 >
-> **Atualização (2026-12-09):** o banco fechou **3.049 questões**, **2.932 com gabarito verificado** e **3 anuladas**; restam **114 não anuladas sem gabarito** (105 de 1977 e 9 de 1985). O bloco de 2026-12-08 abaixo permanece como histórico.
+> **Atualização (2026-12-09):** o banco fechou **3.100 questões**, **2.983 com gabarito verificado** e **3 anuladas**; restam **114 não anuladas sem gabarito** (105 de 1977 e 9 de 1985). As 52 lacunas de 1999–2004 foram recuperadas (51 inserções e o reparo da q90 de 1999 d2 para q7). O bloco de 2026-12-08 abaixo permanece como histórico.
 >
 > **Atualização (2026-12-08):** o banco fechou **3.012 questões**, **2.890 com gabarito verificado** e **3 anuladas**; restam **119 não anuladas sem gabarito** (1977, 1985, 1993 e 1995). A tabela abaixo permanece como registro do primeiro lote; os totais atuais estão em `reports/fuvest_cobertura.md`.
 >

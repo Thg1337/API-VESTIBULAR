@@ -2,9 +2,9 @@
 
 Instituicao: `fuvest`; `publish = 1`; `license_status = incerto`.
 
-**Total: 3.049 questões em 57 exames/dias; 2.932 com gabarito oficial; 3 anuladas; 114 não anuladas sem gabarito (105 de 1977 e 9 de 1985).**
+**Total: 3.100 questões em 57 exames/dias; 2.983 com gabarito oficial; 3 anuladas; 114 não anuladas sem gabarito (105 de 1977 e 9 de 1985).**
 
-O catálogo `reports/fuvest_questoes_ausentes.csv` cobre apenas o lote de 37 questões recuperadas em 1998–2004 (hoje 0 linhas); ele não é um inventário global. A auditoria de 2026-12-09 identificou **52 questões oficiais ainda ausentes**: 1999 d1 (7), 1999 d2 (18), 2000 d1 (7), 2000 d2 (18), 2003 q100 e 2004 q100. Ver `reports/fuvest_lacunas_1999_2004_2026-12-09.md`.
+O catálogo `reports/fuvest_questoes_ausentes.csv` cobre apenas o lote de 37 questões recuperadas em 1998–2004 (hoje 0 linhas); ele não é um inventário global. As **52 questões oficiais ausentes** identificadas na auditoria de 2026-12-09 (1999 d1: 7; 1999 d2: 18; 2000 d1: 7; 2000 d2: 18; 2003 q100; 2004 q100) foram recuperadas em 2026-12-09 — 51 inserções e o reparo da q90 de 1999 d2 para q7. Ver `reports/fuvest_1999_2004_recuperacao_2026-12-09.md`.
 
 | ano | dia | questoes | com gabarito | anuladas |
 |---|---|---|---|---|
@@ -33,16 +33,16 @@ O catálogo `reports/fuvest_questoes_ausentes.csv` cobre apenas o lote de 37 que
 | 1996 | 1 | 2 | 2 | 0 |
 | 1998 | 1 | 80 | 80 | 0 |
 | 1998 | 2 | 80 | 80 | 0 |
-| 1999 | 1 | 73 | 73 | 0 |
-| 1999 | 2 | 63 | 63 | 0 |
-| 2000 | 1 | 73 | 73 | 0 |
-| 2000 | 2 | 62 | 62 | 0 |
+| 1999 | 1 | 80 | 80 | 0 |
+| 1999 | 2 | 80 | 80 | 0 |
+| 2000 | 1 | 80 | 80 | 0 |
+| 2000 | 2 | 80 | 80 | 0 |
 | 2001 | 1 | 80 | 80 | 0 |
 | 2001 | 2 | 80 | 80 | 0 |
 | 2002 | 1 | 80 | 80 | 0 |
 | 2002 | 2 | 80 | 80 | 0 |
-| 2003 | 1 | 99 | 99 | 0 |
-| 2004 | 1 | 99 | 99 | 0 |
+| 2003 | 1 | 100 | 100 | 0 |
+| 2004 | 1 | 100 | 100 | 0 |
 | 2005 | 1 | 80 | 80 | 0 |
 | 2006 | 1 | 79 | 79 | 0 |
 | 2007 | 1 | 72 | 72 | 0 |
@@ -66,4 +66,4 @@ O catálogo `reports/fuvest_questoes_ausentes.csv` cobre apenas o lote de 37 que
 | 2025 | 1 | 90 | 90 | 0 |
 | 2026 | 1 | 90 | 89 | 1 |
 
-Gerado de `data/enem.db` em 2026-12-08; instituicao publicada na API (`publish = 1`). Anos sem texto extraivel foram recuperados com OCR local quando possivel; o que falhou permanece fora, sem invencao de dados. Detalhes em `reports/fuvest_ocr.md`.
+Gerado de `data/enem.db` em 2026-12-09; instituicao publicada na API (`publish = 1`). Anos sem texto extraivel foram recuperados com OCR local quando possivel; o que falhou permanece fora, sem invencao de dados. Detalhes em `reports/fuvest_ocr.md`.

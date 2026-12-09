@@ -33,18 +33,19 @@ pnpm.cmd import:inep
 
 ## Invariantes de dados
 
-- Estado de referência (2026-12-09, publicado em `9743126`): **93
-  provas, 7.400 questões, 36.688 alternativas, 2.893 vínculos de assets e 2.881
-  WebP**. O export estático tem **7.236 questões no filtro `simulado`**. A Fuvest
-  tem **3.049 questões**, 3 anuladas, **2.932 com gabarito verificado** e **114
-  não anuladas sem gabarito** (105 de 1977 e 9 de 1985, sem chave oficial
-  completa). As 1993 q12/q30 foram reimportadas com os enunciados oficiais e
-  gabaritos A/B.
+- Estado local de referência (2026-12-09; lote Fuvest 1999–2004 ainda não
+  publicado): **93 provas, 7.451 questões, 36.943 alternativas, 2.943 vínculos
+  de assets e 2.931 WebP**. O export estático tem **7.287 questões no filtro
+  `simulado`**. A Fuvest tem **3.100 questões**, 3 anuladas, **2.983 com
+  gabarito verificado** e **114 não anuladas sem gabarito** (105 de 1977 e 9 de
+  1985, sem chave oficial completa). As 1993 q12/q30 foram reimportadas com os
+  enunciados oficiais e gabaritos A/B. O último estado publicado é `9743126`
+  (7.400 questões).
 - Preservar IDs, numeração, idioma, enunciados, alternativas e gabaritos oficiais.
   Nunca inventar texto, gabarito ou figura; dúvida vira pendência registrada.
 - `assets.alternative_letter` é `NULL` para figura de enunciado e `A`–`E` para
   figura de alternativa (CHECK no banco, migration `0006`). No estado atual são
-  1.813 assets de enunciado e 1.080 de alternativa.
+  1.833 assets de enunciado e 1.110 de alternativa.
 - O WebP `data/assets/26/106507b5...` é imagem inline do
   `2023-enem-dev-unico-1.json`, está registrado em `assets` e referenciado pelo
   HTML; não apagar nem tratar como órfão. O antigo placeholder
@@ -73,20 +74,19 @@ pnpm.cmd import:inep
   (`assets` → `files`/`altFiles`, allowlist e CSP de `https://thg1337.github.io`,
   resolução de `./assets/...`), com 95 testes e build passando. Commit local
   `2cb9f73`; falta push no repositório separado.
-- Estado local desta rodada: **93 provas, 7.400 questões, 36.688 alternativas,
-  2.893 assets e 2.881 WebP**, todos os assets referenciados e presentes;
-  `simulado` com **7.236 questões**. O Pages publicado contém este estado no
-  commit `9743126` (CI e Deploy static passaram).
+- Estado local desta rodada: **93 provas, 7.451 questões, 36.943 alternativas,
+  2.943 assets e 2.931 WebP**, todos os assets referenciados e presentes;
+  `simulado` com **7.287 questões**. O Pages publicado continua no estado
+  anterior de `9743126` (7.400 questões); este lote ainda não foi publicado.
 - Pendências Fuvest: **114 questões não anuladas sem gabarito** (105 de 1977 e
   9 de 1985; não há chave oficial localizada) e **82 alternativas vazias em 38
   questões**, sem texto nem asset (41 em 1977–1992 e 41 em 2006–2026; OCR
   degradado/figuras não transcritas).
   É preciso reextrair os PDFs oficiais antes de completar; nada foi inferido.
-- Cobertura Fuvest 1999–2004: a auditoria de 2026-12-09 encontrou **52 questões
-  oficiais ausentes** (1999 d1: 7; 1999 d2: 18; 2000 d1: 7; 2000 d2: 18; 2003
-  q100; 2004 q100). Em 1999 d2 o PDF oficial tem 80 questões, não 90; o `q90`
-  (id 4083) é a cauda da T.07 e não é questão oficial. Detalhes e números em
-  `reports/fuvest_lacunas_1999_2004_2026-12-09.md`.
+- As **52 lacunas Fuvest 1999–2004** foram fechadas em 2026-12-09: **51
+  inserções** (ids 9660–9710) e o reparo da q90 de 1999 d2 para q7 (id 4083).
+  Em 1999 d2 o PDF oficial tem 80 questões, não 90; não existe mais q90. Detalhes
+  em `reports/fuvest_1999_2004_recuperacao_2026-12-09.md`.
 - As 5 questões anuladas oficiais do INEP (`q124/2024 D2`, `q115/q118/q172/2025
   D2`, `q164/2026 D2`) e as 3 da Fuvest estão no banco com `status='anulada'`;
   q170/2025 e q164/2026 têm figuras vinculadas. A 2009 q101 também é anulada e
@@ -102,4 +102,5 @@ pnpm.cmd import:inep
   q147, q151, q171, q110 e q122. Se precisar repetir, reaplicar `fix_q103.py`,
   `fix_2024_tables.py`, `fix_q171.py` e `fix_q110_q122.py` (cópias em
   `C:\Users\thg\AppData\Local\Temp\opencode\`) e reexportar.
-- Detalhes desta rodada: `reports/fechamento_lacunas_2026-12-09.md`.
+- Detalhes desta rodada: `reports/fuvest_1999_2004_recuperacao_2026-12-09.md`; o
+  lote ENEM anterior está em `reports/fechamento_lacunas_2026-12-09.md`.
