@@ -8,7 +8,9 @@ Hono/OpenAPI, banco SQLite/Drizzle e export estático no GitHub Pages.
 - `src/db/schema.ts` — schema Drizzle; migrations em `drizzle/`.
 - `src/api/` — rotas, schemas Zod/OpenAPI, repositório e rate limit.
 - `src/ingest/` — ingestão enem.dev, cache, normalização e checkpoints.
-- `src/inep/`, `src/fuvest/`, `src/fgv/`, `src/ufrn/` — importadores das bancas.
+- `src/inep/`, `src/fuvest/`, `src/fgv/`, `src/ufrn/`, `src/unicamp/` — importadores das bancas.
+- `tools/pdf-ingest/` — extratores, validadores e scripts de publicação em Python;
+  o venv, PDFs e JSONs temporários ficam fora do Git.
 - `scripts/export-static.ts` — gera `dist-static/` (ignorado pelo Git).
 - `tests/` — Vitest: contrato, busca, dados, imagens e idempotência.
 - `data/enem.db` — banco versionado **vivo**; não recriar nem resetar.
@@ -16,6 +18,28 @@ Hono/OpenAPI, banco SQLite/Drizzle e export estático no GitHub Pages.
 - `docs/` — documentação técnica e fontes oficiais.
 - `reports/` — cobertura e auditorias versionadas; relatórios por ano/edição são
   locais e ignorados.
+
+## Documentação no cofre Obsidian
+
+- As notas de documentação ficam no cofre Obsidian, na pasta `API-ENEM`, fora
+  deste repositório. Use o caminho configurado no ambiente local
+  (`CAMINHO_DO_COFRE/API-ENEM`); não versionar o caminho absoluto.
+- Ao mudar rotas, schema, ingestão, comandos, licenças ou decisões, atualize as
+  notas afetadas:
+  - `API - Visão geral` — índice e estado do acervo;
+  - `API - Arquitetura` — camadas, fluxo e operação;
+  - `API - Endpoints` — rotas, parâmetros, formatos e exemplos;
+  - `API - Banco de dados` — schema, contagens e consultas de auditoria;
+  - `API - Ingestão de PDFs` — extratores, importadores e pipeline de imagens;
+  - `API - Como rodar` — requisitos, configuração e comandos;
+  - `API - Qualidade e checklist` — invariantes, validação e CI;
+  - `API - Fontes e licenças` — cobertura, origem e regras de publicação;
+  - `API - Decisões` — escolhas técnicas e pontos em aberto;
+  - `API - Tarefas` — pendências, concluídos e histórico.
+- Registre toda mudança relevante em `API - Tarefas`, com data e commit, e
+  mantenha `A confirmar` no que não foi verificado no código ou no banco.
+- Atualize `Home.md` se uma nota for criada, renomeada ou removida.
+- Nunca copie chaves, senhas, tokens ou valores do `.env` para as notas.
 
 ## Comandos
 
@@ -87,6 +111,10 @@ Para uma verificação completa: `pnpm.cmd check` (typecheck + lint + test).
 - **UERJ e Unesp:** sem dados publicados. Os portais oficiais bloqueiam crawling
   ou estão inacessíveis; fontes terceiras sem licença não foram incorporadas. Veja
   `docs/FONTES_nao_publicadas.md`.
+- **FGV 2024.1 Período 3:** `docs/FONTES_fgv.md` registra que o pacote só teria
+  provas discursivas, mas o pacote oficial contém um caderno objetivo de Ciências
+  com 45 questões (Biologia 1–15, Física 16–30, Química 31–45). A edição não foi
+  importada; confirmar o escopo antes de alterar a validação.
 - **25/65 alternativas visuais do lote INEP 2024–2026** têm `altText` genérico
   ("... alternativa X (figura)"); as 40 restantes têm descrição específica. O
   consumidor deve renderizar `alternatives[].text`.
@@ -99,7 +127,6 @@ Para uma verificação completa: `pnpm.cmd check` (typecheck + lint + test).
 - `.opencode/` — configuração local de agentes;
 - `docs/PROGRESS.md` — memória de trabalho;
 - `docs/FONTES_unicamp.md` e notas de avaliação local;
-- `tools/pdf-ingest/` — scripts auxiliares de depuração/coleta;
 - `reports/` — relatórios gerados por ano/edição;
 - `STORAGE_REPORT.md` — relatório de armazenamento.
 
